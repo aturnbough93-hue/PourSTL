@@ -48,6 +48,22 @@ final class AppSettings {
         didSet { personalDefaults.set(targetPourCostPercent, forKey: Keys.targetPourCost) }
     }
 
+    private var savedTargetPourCost: Double? {
+        let target = personalDefaults.double(forKey: Keys.targetPourCost)
+        return MenuPricing.targetPercentRange.contains(target) ? target : nil
+    }
+
+    var hasSavedCosting: Bool { !ingredientPrices.isEmpty || savedTargetPourCost != nil }
+
+    func importLegacyCosting(from previous: AppSettings) {
+        if !previous.ingredientPrices.isEmpty {
+            ingredientPrices.merge(previous.ingredientPrices) { current, _ in current }
+        }
+        if savedTargetPourCost == nil, let previousTarget = previous.savedTargetPourCost {
+            targetPourCostPercent = previousTarget
+        }
+    }
+
     init(defaults: UserDefaults = .standard, personalDefaults: UserDefaults? = nil) {
         let personalDefaults = personalDefaults ?? defaults
         self.defaults = defaults

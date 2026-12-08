@@ -12,6 +12,7 @@ struct PersonalBarAccess {
 
 struct BarSyncActions {
     let hasLegacyData: () -> Bool
+    let retryLegacyStore: (() -> Void)?
     let syncNow: () async -> Void
     let importLegacy: () async -> Void
 }
@@ -21,7 +22,7 @@ private enum PersonalBarAccessKey: EnvironmentKey {
 }
 
 private enum BarSyncActionsKey: EnvironmentKey {
-    static let defaultValue = BarSyncActions(hasLegacyData: { false }, syncNow: {}, importLegacy: {})
+    static let defaultValue = BarSyncActions(hasLegacyData: { false }, retryLegacyStore: nil, syncNow: {}, importLegacy: {})
 }
 
 extension EnvironmentValues {

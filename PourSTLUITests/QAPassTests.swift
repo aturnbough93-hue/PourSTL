@@ -36,6 +36,21 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
     }
 
+    func testFailedAccountStoreCanBeRetriedOrSignedOutWithoutBlockingTheGuestCatalog() {
+        app.launchArguments = ["-uiTesting", "-uiTestingGuest", "-uiTestingAccountStoreRecovery"]
+        app.launch()
+
+        let retry = app.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        retry.tap()
+        XCTAssertTrue(retry.exists)
+        app.buttons["Sign out and browse as guest"].tap()
+
+        openNegroni()
+        app.buttons["Favorite"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
     // MARK: - Camera fallback
 
     func testRevokedOrMissingCameraOffersManualEntry() throws {

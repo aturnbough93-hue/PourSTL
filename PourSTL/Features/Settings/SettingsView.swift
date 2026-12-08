@@ -39,7 +39,9 @@ struct SettingsView: View {
         case .idle: return "Waiting"
         case .syncing: return "Syncing"
         case .synced: return "Up to date"
+        case .syncedWithConflict: return "Updated from another device"
         case .failed: return "Couldn’t sync"
+        case .recordsRejected: return "Some changes couldn’t sync"
         case .importing: return "Importing"
         }
     }
@@ -77,6 +79,10 @@ struct SettingsView: View {
                             .disabled(syncIsBusy)
                         if syncActions.hasLegacyData() {
                             Button("Import data from this iPhone") { confirmLegacyImport = true }
+                                .disabled(syncIsBusy)
+                        } else if let retry = syncActions.retryLegacyStore {
+                            Text("PourSTL couldn’t open data saved by an earlier install.")
+                            Button("Retry opening previous data", action: retry)
                                 .disabled(syncIsBusy)
                         }
                     }
@@ -191,7 +197,7 @@ struct SettingsView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Import the recipes, favorites, inventory, and shopping items saved by your previous PourSTL install.")
+                Text("Import recipes, favorites, inventory, shopping items, and costing preferences from your previous PourSTL install.")
             }
             .confirmationDialog("Replay onboarding on next launch?", isPresented: $showResetConfirm) {
                 Button("Replay onboarding") {

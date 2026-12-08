@@ -45,7 +45,12 @@ The Release artifact does not carry Xcode's local StoreKit session. Subscription
 
 The **PourSTLQA** scheme uses the same local configuration. Debug UI tests use explicit Free and Pro fixtures, isolated from StoreKit transaction history. They cover dismissing the upgrade sheet without buying, the Free gate on **Costing & Batch Prep**, and the Pro price editor and batch controls. They do not exercise a purchase. StoreKit tests exercise simulated local transactions separately. Release builds use normal StoreKit entitlement checks and ignore the UI test fixtures.
 
-Reproduce CI on a Mac with Xcode:
+Reproduce CI on a Mac with Xcode and Python 3. Fetch the candidate branch and
+use a clean checkout or detached worktree at the commit under review. Record
+`git rev-parse HEAD` with the results. Use a simulator dedicated to PourSTL QA
+because the UI script installs the app and changes its simulator permissions.
+These scripts run without a Devin session, TestFlight credentials, or a
+GitHub Actions runner.
 
 ```bash
 bash scripts/test_ios.sh

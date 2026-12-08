@@ -2,9 +2,10 @@ import Foundation
 import Observation
 import SwiftData
 
-enum BarSyncError: Error {
+enum BarSyncError: Error, Equatable {
     case invalidResponse
     case conflict
+    case recordRejected
     case serviceUnavailable
 }
 
@@ -15,7 +16,9 @@ final class BarCloudSync {
         case idle
         case syncing
         case synced
+        case syncedWithConflict
         case failed
+        case recordsRejected
         case importing
     }
 
@@ -49,10 +52,10 @@ final class BarCloudSync {
         status = .failed
     }
 
-    func hasLegacyData(in source: ModelContainer, for accountID: UUID) -> Bool {
-        guard transport != nil, !defaults.bool(forKey: Self.importCompleted),
-              isEligibleToImport(for: accountID) else { return false }
-        return (try? BarSyncLocalStore(source).hasLegacyValues()) ?? false
+    func canImportLegacy(for accountID: UUID) -> Bool {
+        guard transport != nil, !defaults.bool(forKey: Self.importCompleted) else { return false }
+        guard let savedOwner = defaults.string(forKey: Self.importOwner) else { return true }
+        return UUID(uuidString: savedOwner) == accountID
     }
 
     func synchronize(
@@ -74,9 +77,11 @@ final class BarCloudSync {
             status = .syncing
             let records = try await transport.fetchRecords(account: account)
             try checkCurrent(account, run: run)
-            try await reconcile(records, account: account, run: run, store: store, transport: transport)
+            let resolvedConflict = try await reconcile(
+                records, account: account, run: run, store: store, transport: transport
+            )
             try checkCurrent(account, run: run)
-            status = .synced
+            status = resolvedConflict ? .syncedWithConflict : .synced
             lastPoll = Date()
             retryAfter = nil
         } catch {
@@ -84,59 +89,61 @@ final class BarCloudSync {
         }
     }
 
-    @discardableResult
     func importLegacy(
         account: AccountAuthorization,
         from source: ModelContainer,
-        to container: ModelContainer
-    ) async -> Bool {
+        to container: ModelContainer,
+        legacySettings: AppSettings,
+        accountSettings: AppSettings
+    ) async {
         guard let transport, account.accountID == activeAccountID, !isBusy, !Task.isCancelled,
-              !defaults.bool(forKey: Self.importCompleted),
-              isEligibleToImport(for: account.accountID) else { return false }
+              canImportLegacy(for: account.accountID) else { return }
         let run = epoch
         status = .importing
         do {
             let values = try BarSyncLocalStore(source).legacyValues()
-            guard !values.isEmpty else {
+            guard !values.isEmpty || legacySettings.hasSavedCosting else {
                 status = .idle
-                return false
+                return
             }
-            // Reserve this device's previous local data for the account that
-            // confirmed the import, even if a partially uploaded attempt fails.
-            defaults.set(account.accountID.uuidString, forKey: Self.importOwner)
 
-            var remote = try await transport.fetchRecords(account: account)
-            try checkCurrent(account, run: run)
-            for key in values.keys.sorted() where remote[key] == nil {
-                let uploaded = try await transport.writeRecord(
-                    key, payload: values[key], expectedRevision: 0, account: account
-                )
+            var resolvedConflict = false
+            if !values.isEmpty {
+                var remote = try await transport.fetchRecords(account: account)
                 try checkCurrent(account, run: run)
-                remote[key] = uploaded
+
+                for (key, value) in values.sorted(by: { $0.key < $1.key }) where remote[key] == nil {
+                    let data = try value.checkpointData()
+                    // Hold this account's reservation across an ambiguous upload response.
+                    defaults.set(account.accountID.uuidString, forKey: Self.importOwner)
+                    let uploaded = try await transport.writeRecord(key, data: data, expectedRevision: 0, account: account)
+                    try checkCurrent(account, run: run)
+                    remote[key] = uploaded
+                }
+
+                resolvedConflict = try await reconcile(
+                    remote, account: account, run: run,
+                    store: BarSyncLocalStore(container), transport: transport
+                )
             }
 
-            try await reconcile(
-                remote, account: account, run: run,
-                store: BarSyncLocalStore(container), transport: transport
-            )
             try checkCurrent(account, run: run)
+            defaults.set(account.accountID.uuidString, forKey: Self.importOwner)
+            accountSettings.importLegacyCosting(from: legacySettings)
             defaults.set(true, forKey: Self.importCompleted)
-            lastPoll = Date()
             retryAfter = nil
-            status = .synced
-            return true
+            if values.isEmpty {
+                status = .idle
+            } else {
+                lastPoll = Date()
+                status = resolvedConflict ? .syncedWithConflict : .synced
+            }
         } catch {
             handle(error, run: run)
-            return false
         }
     }
 
     private var isBusy: Bool { status == .syncing || status == .importing }
-
-    private func isEligibleToImport(for accountID: UUID) -> Bool {
-        guard let savedOwner = defaults.string(forKey: Self.importOwner) else { return true }
-        return UUID(uuidString: savedOwner) == accountID
-    }
 
     private func checkCurrent(_ account: AccountAuthorization, run: UUID) throws {
         try Task.checkCancellation()
@@ -148,7 +155,7 @@ final class BarCloudSync {
         if Task.isCancelled || error is CancellationError {
             status = .idle
         } else {
-            status = .failed
+            status = (error as? BarSyncError) == .recordRejected ? .recordsRejected : .failed
             retryAfter = Date().addingTimeInterval(15)
         }
     }
@@ -159,47 +166,30 @@ final class BarCloudSync {
         run: UUID,
         store: BarSyncLocalStore,
         transport: BarSyncTransport
-    ) async throws {
-        let local = try store.snapshot()
-        let pending = Set(local.values.keys).union(local.checkpoints.keys).union(remote.keys)
-        var writes: [(key: BarSyncKey, payload: BarSyncPayload?, revision: Int64)] = []
-        for key in pending.sorted() {
-            // An older app may lack a classic introduced by a newer device.
-            // Preserve its favorite on the server until this catalog can apply it.
-            if key.collection == .favorites, !local.favoriteKeys.contains(key) { continue }
-            let checkpoint = local.checkpoints[key]
-            let server = remote[key]
-            let payload = local.values[key]
-            if try local.hasLocalChanges(for: key) {
-                if let server, server.payload == payload {
-                    // A previous request may have succeeded after the app lost
-                    // its response. The matching server record needs no rewrite.
-                    if server.revision != checkpoint?.revision {
-                        try store.acknowledge(server, replacingLocalValue: false, checkpoint: checkpoint)
-                    }
-                } else {
-                    writes.append((key, payload, server?.revision ?? 0))
-                }
-            } else if let server, server.revision != checkpoint?.revision {
-                try store.acknowledge(server, replacingLocalValue: server.payload != payload, checkpoint: checkpoint)
-            }
-        }
-
+    ) async throws -> Bool {
+        let plan = try store.planUploads(against: remote)
         var hasConflict = false
-        for write in writes {
+        var hasRejection = false
+        for write in plan.uploads {
             try checkCurrent(account, run: run)
+            let checkpoint = try store.stage(write)
             do {
                 let uploaded = try await transport.writeRecord(
-                    write.key, payload: write.payload, expectedRevision: write.revision, account: account
+                    write.key, data: write.data, expectedRevision: write.expectedRevision, account: account
                 )
                 try checkCurrent(account, run: run)
-                try store.acknowledge(uploaded, replacingLocalValue: false, checkpoint: local.checkpoints[write.key])
+                try store.acknowledge(uploaded, replacingLocalValue: false, checkpoint: checkpoint)
+            } catch BarSyncError.recordRejected {
+                try checkCurrent(account, run: run)
+                try store.discardRejectedUpload(checkpoint)
+                hasRejection = true
             } catch BarSyncError.conflict {
-                // Keep the edit pending and let unrelated records finish syncing.
                 hasConflict = true
             }
         }
+        if hasRejection { throw BarSyncError.recordRejected }
         if hasConflict { throw BarSyncError.conflict }
+        return plan.resolvedConflict
     }
 }
 
@@ -242,17 +232,20 @@ private struct BarSyncTransport {
     }
 
     func writeRecord(
-        _ key: BarSyncKey, payload: BarSyncPayload?, expectedRevision: Int64, account: AccountAuthorization
+        _ key: BarSyncKey, data: Data, expectedRevision: Int64, account: AccountAuthorization
     ) async throws -> BarSyncRecord {
         let url = configuration.baseURL.appendingPathComponent("rest/v1/rpc/pourstl_write_sync_record")
         var request = request(url: url, account: account)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(Write(
-            key: key, payload: payload, expectedRevision: expectedRevision
-        ))
-        let data = try await send(request)
-        let record = try JSONDecoder().decode(BarSyncRecord.self, from: data)
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "p_collection": key.collection.rawValue,
+            "p_record_id": key.id,
+            "p_payload": JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed),
+            "p_expected_revision": expectedRevision,
+        ])
+        let response = try await send(request)
+        let record = try JSONDecoder().decode(BarSyncRecord.self, from: response)
         guard record.key == key, record.revision > expectedRevision, Self.isValid(record, for: account) else {
             throw BarSyncError.invalidResponse
         }
@@ -275,28 +268,8 @@ private struct BarSyncTransport {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw BarSyncError.invalidResponse }
         if status == 409 { throw BarSyncError.conflict }
+        if request.httpMethod == "POST", status == 400 || status == 413 { throw BarSyncError.recordRejected }
         guard (200...299).contains(status) else { throw BarSyncError.serviceUnavailable }
         return data
-    }
-
-    private struct Write: Encodable {
-        let key: BarSyncKey
-        let payload: BarSyncPayload?
-        let expectedRevision: Int64
-
-        private enum CodingKeys: String, CodingKey {
-            case collection = "p_collection"
-            case id = "p_record_id"
-            case payload = "p_payload"
-            case expectedRevision = "p_expected_revision"
-        }
-
-        func encode(to encoder: Encoder) throws {
-            var fields = encoder.container(keyedBy: CodingKeys.self)
-            try fields.encode(key.collection, forKey: .collection)
-            try fields.encode(key.id, forKey: .id)
-            try fields.encode(payload, forKey: .payload)
-            try fields.encode(expectedRevision, forKey: .expectedRevision)
-        }
     }
 }

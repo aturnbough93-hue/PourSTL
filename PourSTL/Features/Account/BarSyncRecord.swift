@@ -22,6 +22,7 @@ final class BarSyncCheckpoint {
     var recordID: String
     var revision: Int64
     var payload: Data?
+    var pendingUpload: Data?
 
     init(key: BarSyncKey, revision: Int64, payload: Data?) {
         collection = key.collection.rawValue
@@ -86,6 +87,10 @@ enum BarSyncPayload: Encodable, Equatable {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         return try encoder.encode(self)
+    }
+
+    static func uploadData(for checkpointData: Data?) -> Data {
+        checkpointData ?? Data("null".utf8)
     }
 }
 

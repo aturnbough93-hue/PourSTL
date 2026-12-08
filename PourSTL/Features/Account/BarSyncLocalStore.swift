@@ -4,12 +4,20 @@ import SwiftData
 
 @MainActor
 struct BarSyncLocalStore {
+    struct Upload {
+        let key: BarSyncKey
+        let data: Data
+        let expectedRevision: Int64
+        let checkpoint: BarSyncCheckpoint?
+    }
+
     struct Snapshot {
         let values: [BarSyncKey: BarSyncPayload]
         let checkpoints: [BarSyncKey: BarSyncCheckpoint]
         let favoriteKeys: Set<BarSyncKey>
 
         func hasLocalChanges(for key: BarSyncKey) throws -> Bool {
+            if checkpoints[key]?.pendingUpload != nil { return true }
             let current = try values[key]?.checkpointData()
             return current != checkpoints[key]?.payload
         }
@@ -56,6 +64,77 @@ struct BarSyncLocalStore {
         try readValues(inLegacyStore: true).values
     }
 
+    func planUploads(against remote: [BarSyncKey: BarSyncRecord]) throws -> (
+        uploads: [Upload], resolvedConflict: Bool
+    ) {
+        let local = try snapshot()
+        let keys = Set(local.values.keys).union(local.checkpoints.keys).union(remote.keys)
+        var uploads: [Upload] = []
+        var resolvedConflict = false
+
+        for key in keys.sorted() {
+            // Older catalogs may not know a favorite created by a newer app.
+            if key.collection == .favorites, !local.favoriteKeys.contains(key) { continue }
+            let checkpoint = local.checkpoints[key]
+            let revision = checkpoint?.revision ?? 0
+            let localData = try local.values[key]?.checkpointData()
+            let server = remote[key]
+            guard (server?.revision ?? 0) >= revision else { throw BarSyncError.invalidResponse }
+
+            if let server, server.revision > revision {
+                let serverData = try server.payload?.checkpointData()
+                let recoveredUpload = server.revision - revision == 1
+                    && checkpoint?.pendingUpload == BarSyncPayload.uploadData(for: serverData)
+                // Accept a newer server record, including a tombstone. Only a
+                // confirmed receipt for our own write can carry forward later local edits.
+                let replace = !recoveredUpload && serverData != localData
+                if replace && localData != checkpoint?.payload { resolvedConflict = true }
+                try acknowledge(server, replacingLocalValue: replace, checkpoint: checkpoint)
+                if !recoveredUpload { continue }
+            }
+
+            // Replay the same write after a lost response. The server revision
+            // check makes a replay safe even if the first request is still in flight.
+            if let pending = checkpoint?.pendingUpload {
+                uploads.append(Upload(key: key, data: pending, expectedRevision: revision, checkpoint: checkpoint))
+            } else if localData != checkpoint?.payload {
+                uploads.append(Upload(
+                    key: key, data: BarSyncPayload.uploadData(for: localData),
+                    expectedRevision: checkpoint?.revision ?? 0, checkpoint: checkpoint
+                ))
+            }
+        }
+        return (uploads, resolvedConflict)
+    }
+
+    func stage(_ upload: Upload) throws -> BarSyncCheckpoint {
+        if let checkpoint = upload.checkpoint, checkpoint.pendingUpload == upload.data { return checkpoint }
+        let checkpoint = upload.checkpoint ?? BarSyncCheckpoint(key: upload.key, revision: 0, payload: nil)
+        // Commit the pending write before sending it so a restart can distinguish
+        // a missing local value from a deletion made during the request.
+        if context.hasChanges { try context.save() }
+        do {
+            if upload.checkpoint == nil { context.insert(checkpoint) }
+            checkpoint.pendingUpload = upload.data
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        return checkpoint
+    }
+
+    func discardRejectedUpload(_ checkpoint: BarSyncCheckpoint) throws {
+        if context.hasChanges { try context.save() }
+        checkpoint.pendingUpload = nil
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
     /// Saves the incoming record and its server revision together. Upload
     /// acknowledgements only advance the checkpoint, preserving edits made
     /// while the request was in flight for the next synchronization pass.
@@ -71,6 +150,7 @@ struct BarSyncLocalStore {
             if let checkpoint {
                 checkpoint.revision = record.revision
                 checkpoint.payload = data
+                checkpoint.pendingUpload = nil
             } else {
                 context.insert(BarSyncCheckpoint(key: record.key, revision: record.revision, payload: data))
             }

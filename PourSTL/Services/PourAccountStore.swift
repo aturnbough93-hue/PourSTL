@@ -106,13 +106,19 @@ final class PourAccountStore {
     @ObservationIgnored private var session: AccountSession?
     @ObservationIgnored private var refreshTask: Task<AccountSession, Error>?
     @ObservationIgnored private var sessionRevision = UUID()
+    @ObservationIgnored private let localDeletions = PendingAccountDeletions()
+
+    var pendingLocalDeletionIDs: Set<UUID> { localDeletions.ids }
 
     init() {
-        let configuration = PourAccountConfiguration()
+        let configuration = LaunchConfiguration.testsAccountStoreRecovery ? nil : PourAccountConfiguration()
         self.configuration = configuration
         self.api = configuration.map(AccountAPI.init)
         self.keychain = configuration.map(AccountKeychain.init)
         self.isRestoringSession = configuration != nil
+        if LaunchConfiguration.testsAccountStoreRecovery {
+            account = AccountIdentity(id: UUID(), email: nil, hasAppleIdentity: false)
+        }
     }
 
     func restoreSession() async {
@@ -121,6 +127,10 @@ final class PourAccountStore {
 
         do {
             guard let stored = try keychain?.load() else { return }
+            if localDeletions.ids.contains(stored.identity.id) {
+                try keychain?.remove()
+                return
+            }
             session = stored
             account = stored.identity
             if stored.expiration.timeIntervalSinceNow <= 60 {
@@ -226,7 +236,6 @@ final class PourAccountStore {
     ) async throws {
         guard let api else { throw PourAccountError.unavailable }
         let authorization = try await authorizedAccount()
-        let revision = sessionRevision
         let response = try await api.deleteAccount(
             token: authorization.accessToken,
             appleCode: appleAuthorizationCode,
@@ -235,12 +244,19 @@ final class PourAccountStore {
         guard response.deleted else { throw PourAccountError.invalidResponse }
 
         // Server confirmation is authoritative even if Keychain cleanup fails.
+        localDeletions.enqueue(authorization.accountID)
         deletedAccountID = authorization.accountID
         needsManualAppleRevocation = response.appleRevocation == "manual_required"
-        if revision == sessionRevision {
-            try? keychain?.remove()
+        if account?.id == authorization.accountID {
             clearSession()
         }
+    }
+
+    func finishLocalDeletion(for id: UUID) throws {
+        if try keychain?.load()?.identity.id == id {
+            try keychain?.remove()
+        }
+        localDeletions.remove(id)
     }
 
     private func signIn(_ operation: (AccountAPI) async throws -> AccountSession) async throws {
@@ -257,6 +273,7 @@ final class PourAccountStore {
 
     private func persist(_ session: AccountSession) throws {
         guard let keychain else { throw PourAccountError.unavailable }
+        guard !localDeletions.ids.contains(session.identity.id) else { throw PourAccountError.signedOut }
         try keychain.save(session)
         self.session = session
         account = session.identity
@@ -268,6 +285,37 @@ final class PourAccountStore {
         sessionRevision = UUID()
         session = nil
         account = nil
+    }
+}
+
+struct PendingAccountDeletions {
+    let defaults: UserDefaults
+    private static let key = "pourstl.pendingLocalAccountDeletions"
+    private static let legacyKey = "pourstl.pendingLocalAccountDeletion"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    var ids: Set<UUID> {
+        var ids = Set((defaults.stringArray(forKey: Self.key) ?? []).compactMap(UUID.init(uuidString:)))
+        if let legacy = defaults.string(forKey: Self.legacyKey), let id = UUID(uuidString: legacy) {
+            ids.insert(id)
+        }
+        return ids
+    }
+
+    func enqueue(_ id: UUID) {
+        save(ids.union([id]))
+    }
+
+    func remove(_ id: UUID) {
+        save(ids.subtracting([id]))
+    }
+
+    private func save(_ ids: Set<UUID>) {
+        defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.key)
+        defaults.removeObject(forKey: Self.legacyKey)
     }
 }
 

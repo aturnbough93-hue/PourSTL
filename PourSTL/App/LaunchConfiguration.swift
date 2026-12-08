@@ -27,6 +27,7 @@ enum LaunchConfiguration {
     static var isUITesting: Bool { debugFlag("-uiTesting") }
     static var usesLocalPersonalBar: Bool { isUITesting && !debugFlag("-uiTestingGuest") }
     static var testsWithPro: Bool { isUITesting && debugFlag("-uiTestingPro") }
+    static var testsAccountStoreRecovery: Bool { isUITesting && debugFlag("-uiTestingAccountStoreRecovery") }
 
     static var settingsDefaults: UserDefaults {
         #if DEBUG

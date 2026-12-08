@@ -99,6 +99,7 @@ final class PersistentStoreController {
     }
 
     static func openAccountContainer(_ id: UUID) throws -> ModelContainer {
+        if LaunchConfiguration.testsAccountStoreRecovery { throw CocoaError(.fileReadNoPermission) }
         let folder = accountFolder(id)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let schema = Schema([
@@ -138,7 +139,6 @@ final class PersistentStoreController {
 struct PourSTLApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
-    @AppStorage("pourstl.pendingLocalAccountDeletion") private var pendingDeletion = ""
     @State private var legacyStore = PersistentStoreController()
     @State private var guestStore = PersistentStoreController(
         openContainer: PersistentStoreController.openGuestContainer
@@ -153,6 +153,7 @@ struct PourSTLApp: App {
     @State private var showSignIn = false
     @State private var finishedSessionRestore = false
     @State private var removalError = false
+    @State private var recoverySignOutError = false
     @State private var showDeletionConfirmation = false
 
     init() {
@@ -176,7 +177,10 @@ struct PourSTLApp: App {
                             .modelContainer(container)
                             .id(selectedAccountID)
                     } else if activeStore.hasAttemptedOpen {
-                        StoreRecoveryView { activeStore.retry() }
+                        StoreRecoveryView(
+                            retry: activeStore.retry,
+                            signOut: selectedAccountID == nil ? nil : signOutFromRecovery
+                        )
                     } else {
                         openProgress
                     }
@@ -194,7 +198,8 @@ struct PourSTLApp: App {
                 requestSignIn: { showSignIn = true }
             ))
             .environment(\.barSyncActions, BarSyncActions(
-                hasLegacyData: hasLegacyData, syncNow: syncNow, importLegacy: importLegacy
+                hasLegacyData: hasLegacyData, retryLegacyStore: retryLegacyStore,
+                syncNow: syncNow, importLegacy: importLegacy
             ))
             .preferredColorScheme(settings.appearance.colorScheme)
             .tint(PourColor.accent)
@@ -204,7 +209,7 @@ struct PourSTLApp: App {
                 }
                 selectStore(for: account.account?.id)
                 finishedSessionRestore = true
-                if !pendingDeletion.isEmpty { removeDeletedAccountData() }
+                removeDeletedAccountData()
             }
             .task {
                 // XCTest hosts this app. Tests open the StoreKit session themselves.
@@ -248,13 +253,17 @@ struct PourSTLApp: App {
             } message: {
                 Text("Your account was deleted online. Try again to remove its saved data from this iPhone.")
             }
+            .alert("Couldn’t sign out", isPresented: $recoverySignOutError) {
+                Button("Close", role: .cancel) {}
+            } message: {
+                Text("PourSTL couldn’t clear the sign-in stored on this iPhone. Try signing out again.")
+            }
             .onChange(of: account.account?.id) { _, id in
                 selectStore(for: id)
                 if id != nil { showSignIn = false }
             }
             .onChange(of: account.deletedAccountID) { _, id in
-                guard let id else { return }
-                pendingDeletion = id.uuidString
+                guard id != nil else { return }
                 removeDeletedAccountData()
                 if !account.needsManualAppleRevocation && !removalError { showDeletionConfirmation = true }
             }
@@ -308,19 +317,37 @@ struct PourSTLApp: App {
     }
 
     private func removeDeletedAccountData() {
-        guard let id = UUID(uuidString: pendingDeletion), account.account?.id != id else { return }
+        let ids = account.pendingLocalDeletionIDs
+        guard !ids.isEmpty else { return }
         selectStore(for: account.account?.id)
-        do {
-            try PersistentStoreController.removeAccountData(id)
-            pendingDeletion = ""
-        } catch {
-            removalError = true
+        removalError = false
+        for id in ids where account.account?.id != id {
+            do {
+                try PersistentStoreController.removeAccountData(id)
+                try account.finishLocalDeletion(for: id)
+            } catch {
+                removalError = true
+            }
+        }
+    }
+
+    private func signOutFromRecovery() {
+        Task {
+            do { try await account.signOut() }
+            catch { recoverySignOutError = true }
         }
     }
 
     private func hasLegacyData() -> Bool {
-        guard let id = selectedAccountID, let container = legacyStore.container else { return false }
-        return sync.hasLegacyData(in: container, for: id)
+        guard let id = selectedAccountID, sync.canImportLegacy(for: id),
+              let container = legacyStore.container else { return false }
+        return AppSettings().hasSavedCosting || ((try? BarSyncLocalStore(container).hasLegacyValues()) ?? false)
+    }
+
+    private var retryLegacyStore: (() -> Void)? {
+        guard let id = selectedAccountID, sync.canImportLegacy(for: id),
+              legacyStore.hasAttemptedOpen, legacyStore.container == nil else { return nil }
+        return legacyStore.retry
     }
 
     private func syncNow() async {
@@ -342,14 +369,14 @@ struct PourSTLApp: App {
     private func importLegacy() async {
         guard let id = selectedAccountID, let source = legacyStore.container,
               let destination = accountStore?.container, account.account?.id == id else { return }
+        let destinationSettings = settings
         do {
             let authorization = try await account.authorizedAccount()
             guard authorization.accountID == id, !Task.isCancelled else { return }
-            if await sync.importLegacy(account: authorization, from: source, to: destination),
-               selectedAccountID == id {
-                let previous = AppSettings()
-                settings.ingredientPrices.merge(previous.ingredientPrices) { current, _ in current }
-            }
+            await sync.importLegacy(
+                account: authorization, from: source, to: destination,
+                legacySettings: AppSettings(), accountSettings: destinationSettings
+            )
         } catch {
             sync.reportConnectivityIssue(for: id)
         }
@@ -363,6 +390,7 @@ private struct SyncScope: Equatable {
 
 private struct StoreRecoveryView: View {
     let retry: () -> Void
+    let signOut: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -380,6 +408,10 @@ private struct StoreRecoveryView: View {
                     .foregroundStyle(PourColor.textSecondary)
                 Button("Retry", action: retry)
                     .buttonStyle(PourPrimaryButtonStyle())
+                if let signOut {
+                    Button("Sign out and browse as guest", action: signOut)
+                        .frame(minHeight: 44)
+                }
                 Link("Get help", destination: SiteLinks.support)
                     .font(.body.weight(.semibold))
                     .frame(minHeight: 44)
