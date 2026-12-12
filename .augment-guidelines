@@ -1,0 +1,32 @@
+# PourSTL guidelines for Augment
+
+You are working on https://github.com/aturnbough93-hue/PourSTL. Read COORDINATION.md and the Notion handoff before editing: https://app.notion.com/p/42a11b6780d18167ac2dd094d3f43c13
+
+## Product
+
+PourSTL is an offline-first iPhone bartender assistant. Free tools stay on device. Do not add Android, Flutter, or React Native.
+
+- Bundle ID: `bar.pourstl.app`
+- Tests: `bar.pourstl.app.tests`
+- UI tests: `bar.pourstl.app.uitests`
+- Minimum iOS: 17.0
+- UI: SwiftUI
+- Subscriptions: `bar.pourstl.app.pro.monthly` and `bar.pourstl.app.pro.yearly`
+
+## Current job (2026-12-12)
+
+Andrew’s Apple Developer account is active. Enrollment is no longer the blocker. The active candidate is PR #92 (`codex/pourstl-accounts-cloud-sync`, `6b6c9e2`): guest recipe browsing, Sign in with Apple, verified email, session, account deletion, and Supabase sync of inventory, custom recipes, favorites, and shopping.
+
+Your slice: review that PR for compile and account-flow bugs that do not need a Mac. Open a follow-up branch off that head. Do not merge #92. Native tests still need `scripts/test_ios.sh` and `scripts/qa_simulator_pass.sh` on a Mac.
+
+## Do not
+
+- Invent or commit an Apple Team ID, App Store Connect API key, or Supabase secret.
+- Change the bundle ID.
+- Turn on external TestFlight or invite testers.
+- Claim a simulator or device check passed unless you ran it and saved the result bundle and commit.
+- Put secrets in the repository. Actions secrets are `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, and `APPLE_TEAM_ID`.
+
+## When you finish a change
+
+Comment on the PR with what you ran. Add a short note to COORDINATION.md. Durable decisions go in the Notion TestFlight handoff, not only in chat.
