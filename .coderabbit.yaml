@@ -12,6 +12,9 @@ reviews:
     approve_on_skipped_review: false
   suggested_reviewers: true
   auto_assign_reviewers: false
+  tools:
+    languagetool:
+      enabled_only: false
   merge_risk_instructions: |
     Call out changes that could lose a local bar, mix accounts, grant or
     revoke Pro incorrectly, or expose signing material. Identify which
