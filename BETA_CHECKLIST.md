@@ -60,7 +60,7 @@ source review or a historical simulator run.
 
 ## TestFlight Specific
 - [ ] Apple agreements, App ID `bar.pourstl.app`, and the manual App Store Connect app record exist (see docs/TESTFLIGHT.md)
-- [ ] `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, and `APPLE_TEAM_ID` are stored as Actions/Devin secrets, never in the repository
+- [ ] `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY`, and `APPLE_TEAM_ID` are stored as GitHub Actions secrets, never in the repository
 - [ ] Archive + upload performed with the manual **TestFlight upload** workflow or `scripts/testflight_upload.sh`; record build number and commit
 - [ ] Build reaches App Store Connect `VALID` and is assigned to the intended internal group
 - [ ] Beta App Description + What to Test filled from `appstore/testflight/`

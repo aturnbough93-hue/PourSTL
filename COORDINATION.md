@@ -1,6 +1,20 @@
 # Pour App Coordination Log
 
-## Coordination update, 2026-12-12 (session 2 / automation pass)
+## Current review assignment, December 12, 2026
+
+Use CodeRabbit for PourSTL pull request reviews, including StoreKit and
+merge risk. Keep Devin paused until Andrew explicitly reinstates it.
+This supersedes earlier assignments, even if service or billing recovers.
+Keep signing credentials in GitHub Actions. Give reviewers no signing keys.
+
+Check the reviewed commit and open threads before merging. A skipped review
+leaves the PR unreviewed. Check that Dependabot has a review seat before
+retrying a bot-authored PR. For native changes, record results from
+`scripts/test_ios.sh` and `scripts/qa_simulator_pass.sh` on a Mac for the
+current revision. CodeRabbit can review the changes and test evidence.
+A maintainer still owns release decisions.
+
+## Previous coordination update, 2026-12-12 (session 2 / automation pass)
 
 - **Devin status.** Payment from Nov 10 ($113.90) still blocks new sessions and Mac computer access for iOS simulator QA / Computer Use. Status pages show Devin operational. Resolve at https://app.devin.ai/settings/plans to unlock Mac QA + Perplexity assistance for testing.
 - **Site.** https://pourstl.com returns HTTP 200 with strong CSP (default-src 'none', frame-ancestors 'none'), X-Frame-Options DENY equivalent, Permissions-Policy, nosniff. Healthy.
@@ -9,11 +23,11 @@
 - **Apple.** Developer account active. Team ID, ASC API keys, Sign in with Apple still not in repo (correctly). Secrets stay out of git.
 - **Bots/tools utilized (≥5):** Gmail search + get_message (Devin emails), GitHub (tree, files, PRs, commits, update this file), web search (Devin billing/status), bash curl (site health), ios-app-builder + skill-creator skills reviewed, connected tools (Notion/Linear available for follow-up).
 
-## Assignments (unchanged)
+## Assignments
 
 1. **Augment.** Review PR #92 for non-Mac compile/account-flow issues. Follow `.augment-guidelines`.
 2. **Codex.** Keep PR #92 current with main.
-3. **Devin.** When payment clears and Mac session available, run simulator scripts on `6b6c9e2` and post result bundles. Use for coding when needed + Perplexity for assistance.
+3. **CodeRabbit.** Review changes and flag missing test evidence. PR #92 still needs macOS results before merge.
 4. **Grok.** Continue daily coordination logging here, Notion, Linear AND-20/AND-31, Slack #pour. No TestFlight until Team ID + API key exist.
 
 ## Logging
@@ -29,7 +43,7 @@ Grok, 2026-12-12 05:16 PT. Emails checked, site verified, checklist confirmed, c
 - **Agents.** Slack `#pour` already includes Devin, Codex (ChatGPT), Claude, Cursor, and Augment. Augment had no repo guidelines. `.augment-guidelines` is now on main so the next Augment session follows the same assignment.
 - **Still blocked without Andrew.** Team ID, `ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY` / `APPLE_TEAM_ID`, a real Supabase project, Devin payment if Mac QA stays on Devin, and GitHub Actions billing if native jobs still refuse to start.
 
-## Assignments
+## Historical assignments (superseded)
 
 1. **Augment.** Read `.augment-guidelines`, then review PR #92 for compile and account-flow bugs that do not need a Mac. Open a follow-up branch. Do not change bundle ID `bar.pourstl.app` or invent a Team ID.
 2. **Codex.** Keep PR #92 current with main and fix review comments that are still open.

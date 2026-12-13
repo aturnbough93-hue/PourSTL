@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Retain the repository's other CodeRabbit settings.
+inheritance: true
+reviews:
+  profile: assertive
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+  auto_approvals:
+    enabled: false
+    approve_on_skipped_review: false
+  suggested_reviewers: true
+  auto_assign_reviewers: false
+  merge_risk_instructions: |
+    Call out changes that could lose a local bar, mix accounts, grant or
+    revoke Pro incorrectly, or expose signing material. Identify which
+    changes need a maintainer's decision. Distinguish tests run on the
+    current commit from missing or historical results. For native changes
+    check for macOS XCTest and simulator QA evidence on that commit.
+  path_instructions:
+    - path: "PourSTL/**/*.swift"
+      instructions: |
+        Trace any affected guest and signed-in paths across launch, sign-out,
+        and account switches. Check that a failed store open or sync preserves
+        unsaved work and can be retried. Free offline features must stay
+        usable without a purchase or network connection. For StoreKit changes
+        check verified transactions, expiry, revocation and restore behavior.
+    - path: ".github/workflows/**"
+      instructions: |
+        Check that action updates support the selected runner and that
+        pull request builds cannot publish releases or access signing keys.
+        Flag changes that silently skip native tests or simulator artifacts.
+    - path: "functions/**"
+      instructions: |
+        Check that analytics changes preserve consent and data minimization.
+        Compare any change to what the site tells visitors about data use.
