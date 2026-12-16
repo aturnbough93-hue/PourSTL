@@ -1,9 +1,13 @@
 # Pour App Coordination Log
 
-## Current review assignment, December 14, 2026
+## Current coding and review assignments
 
-Use CodeRabbit for PourSTL pull request reviews, including StoreKit and
-merge risk. Keep Devin paused until Andrew explicitly reinstates it.
+When Andrew refers to his business website, he means [PourSTL](https://pourstl.com).
+Its source is in the [PourSTL repository’s website directory](https://github.com/aturnbough93-hue/PourSTL/tree/main/website).
+
+Codex takes over Devin’s coding and pull request review assignments for PourSTL.
+CodeRabbit provides advisory reviews, including StoreKit and merge risk.
+Keep Devin paused until Andrew explicitly reinstates it.
 This supersedes earlier assignments, even if service or billing recovers.
 Keep signing credentials in GitHub Actions. Give reviewers no signing keys.
 

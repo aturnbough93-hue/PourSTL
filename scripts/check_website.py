@@ -5,6 +5,8 @@ These checks complement rendered browser QA; they do not prove WCAG conformance
 or that the hosting provider has applied the response-header configuration.
 """
 
+import base64
+import hashlib
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -16,6 +18,8 @@ import xml.etree.ElementTree as ET
 
 
 SITE = Path(__file__).resolve().parents[1] / "website"
+# Digest of the approved X base snippet for pixel rnmwp, including its newlines.
+X_BASE_HASH = "'sha256-9fDzAb+1AfACia+nXQatF41Rqdp4FBPZ2qbJjTLB56Y='"
 
 
 class Page(HTMLParser):
@@ -27,11 +31,14 @@ class Page(HTMLParser):
         self.scripts = []
         self.inline_script = []
         self.in_script = False
+        self.in_head = False
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         self.tags.append((tag, values))
+        if tag == "head":
+            self.in_head = True
         if "id" in values:
             self.ids.append(values["id"])
         for name in ("href", "src"):
@@ -42,12 +49,14 @@ class Page(HTMLParser):
             self.in_script = True
 
     def handle_endtag(self, tag):
-        if tag == "script":
+        if tag == "head":
+            self.in_head = False
+        elif tag == "script":
             self.in_script = False
 
     def handle_data(self, text):
         if self.in_script and text.strip():
-            self.inline_script.append(text)
+            self.inline_script.append((self.in_head, text))
 
 
 def csp_directives(policy):
@@ -146,14 +155,16 @@ class WebsiteChecks(unittest.TestCase):
         referenced = set(re.findall(r"var\(\s*(--[a-z0-9-]+)\s*\)", css))
         self.assertEqual(referenced - defined, set(), "Undefined CSS custom properties in try.css")
 
-    def test_scripts_are_compatible_with_self_only_csp(self):
+    def test_scripts_are_compatible_with_csp(self):
         for path, page in self.pages.items():
             with self.subTest(page=path.name):
-                self.assertFalse(page.inline_script, "Inline script blocked by script-src 'self'")
-                for script in page.scripts:
-                    self.assertTrue(script.get("src"), "Script must be external")
-                    self.assertIsNotNone(local_target(path, script["src"]),
-                                         "Remote script not permitted")
+                self.assertEqual([script for script in page.scripts if not script.get("src")], [{}],
+                                 "Expected a single inline script for the X base tag")
+                self.assertEqual(len(page.inline_script), 1)
+                in_head, body = page.inline_script[0]
+                self.assertTrue(in_head, "X base tag must be inside <head>")
+                digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+                self.assertEqual(f"'sha256-{digest}'", X_BASE_HASH, "Unexpected inline script")
                 for _, attrs in page.tags:
                     self.assertFalse(any(name.startswith("on") for name in attrs),
                                      "Inline event handlers are blocked by CSP")
@@ -166,18 +177,18 @@ class WebsiteChecks(unittest.TestCase):
                                              f"Remote {tag} resource blocked by CSP")
                 for reference in page.links:
                     self.assertNotEqual(urlsplit(reference).scheme.lower(), "javascript")
-        self.assertTrue(self.pages[SITE / "index.html"].scripts,
+        self.assertTrue(any(script.get("src") == "site.js" for script in self.pages[SITE / "index.html"].scripts),
                         "Homepage navigation script missing")
 
     def test_security_headers_are_configured_for_all_pages(self):
         lines = (SITE / "_headers").read_text().splitlines()
         self.assertEqual(lines[0], "/*")
         headers = dict(line.strip().split(":", 1) for line in lines[1:] if line.strip())
-        self.assert_csp_allows_cloudflare_analytics(csp_directives(headers["Content-Security-Policy"]))
+        self.assert_site_csp(csp_directives(headers["Content-Security-Policy"]))
         self.assertNotIn("*", headers["Content-Security-Policy"])
         for source in self.sources.values():
             for policy in meta_csp_policies(source):
-                self.assert_csp_allows_cloudflare_analytics(csp_directives(policy))
+                self.assert_site_csp(csp_directives(policy))
         self.assertEqual(headers["X-Content-Type-Options"].strip(), "nosniff")
         self.assertEqual(headers["X-Frame-Options"].strip(), "DENY")
 
@@ -204,14 +215,17 @@ class WebsiteChecks(unittest.TestCase):
                 self.assertEqual(directives["style-src"], ["'self'", "'unsafe-inline'"])
                 self.assertEqual(directives["connect-src"], ["https://cloudflareinsights.com"])
 
-    def assert_csp_allows_cloudflare_analytics(self, directives):
+    def assert_site_csp(self, directives):
+        x_endpoints = ["https://analytics.twitter.com", "https://t.co"]
         for name, value in {
                 "default-src": ["'none'"],
-                "script-src": ["'self'", "https://static.cloudflareinsights.com"],
-                "connect-src": ["'self'", "https://cloudflareinsights.com"],
+                "script-src": ["'self'", X_BASE_HASH, "https://static.cloudflareinsights.com",
+                               "https://static.ads-twitter.com/uwt.js"],
+                "img-src": ["'self'", *x_endpoints],
+                "connect-src": ["'self'", "https://cloudflareinsights.com", *x_endpoints],
                 "frame-ancestors": ["'none'"], "object-src": ["'none'"],
                 "base-uri": ["'none'"], "form-action": ["'none'"]}.items():
-            self.assertEqual(directives.get(name), value, name)
+            self.assertCountEqual(directives.get(name, []), value, name)
 
     def test_privacy_support_and_sitemap_remain_reachable(self):
         homepage = self.pages[SITE / "index.html"]

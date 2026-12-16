@@ -12,7 +12,7 @@ python3 -m http.server 8080
 ```
 
 Use the HTTP server so root-relative links and icons resolve correctly. No
-package installation is required; images and scripts are served locally.
+package installation is required.
 This server exposes the app as `/try.html`, not Pages' clean `/try` route, so
 the service worker's `/try` cache entry cannot be installed and the Home Screen
 start URL does not resolve. Use the Cloudflare Pages branch preview to verify
@@ -112,19 +112,18 @@ Git. Existing directories without the generator marker are never overwritten.
 
 Keep iPhone download calls to action pointed at the status section until a public distribution link exists. The web app is available now at `/try`. Phone frames are illustrative previews, not simulator screenshots. Planned features must stay clearly labeled.
 
-`privacy.html` describes current data handling. Update it when adding network services, analytics, accounts, permissions, or backup/export behavior. The repository does not vendor third-party scripts. The content security policy allows the host to inject Cloudflare Web Analytics and blocks other remote APIs.
+`privacy.html` describes current data handling. Update it when adding network services, analytics, accounts, permissions, or backup/export behavior. Every HTML page includes the X conversion tracking base code for pixel `rnmwp` immediately after its charset declaration.
 
 ## Hosting security headers
 
 Cloudflare Pages reads `_headers` from the generated publish directory. It
-allows this origin plus Cloudflare Web Analytics
-(`https://static.cloudflareinsights.com` for scripts, and `'self'` plus
-`https://cloudflareinsights.com` for connections). Proxied automatic injection
-posts the beacon to this site's `/cdn-cgi/rum`, which needs `'self'`. Other
-network calls and framing stay blocked, and camera, microphone, geolocation,
-and payment permissions stay disabled. Inline styles
-remain allowed because
-the static page uses inline presentation styles; inline scripts are blocked.
+allows Cloudflare Web Analytics to load from `static.cloudflareinsights.com`
+and send beacons to `cloudflareinsights.com` or this site's `/cdn-cgi/rum`.
+For X conversion tracking, the policy allows the inline base code by SHA-256
+hash, the `uwt.js` script, and measurement requests to `analytics.twitter.com`
+and `t.co`. If the inline code changes, update its hash in `_headers`.
+Inline styles remain enabled. Framing, camera, microphone, geolocation,
+and payment permissions remain disabled.
 `python3 -m http.server` does not apply these headers. Check the real deployed
 response headers after publishing.
 
