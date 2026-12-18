@@ -13,6 +13,44 @@ final class QAPassTests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-demoInventory"]
     }
 
+    func testGuestCanBrowseRecipesAndNeedsAnAccountToSave() {
+        app.launchArguments = ["-uiTesting"]
+        launch(extra: ["-uiTestingGuest"])
+
+        let search = app.searchFields["Search drinks, ingredients, tags"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        search.typeText("Negroni")
+        if app.keyboards.buttons["Search"].exists {
+            app.keyboards.buttons["Search"].tap()
+        }
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Negroni, Rocks,")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        for _ in 0..<10 where !card.isHittable { app.swipeUp() }
+        XCTAssertTrue(card.isHittable)
+        card.tap()
+
+        let favorite = app.buttons["Favorite"]
+        XCTAssertTrue(favorite.waitForExistence(timeout: 8))
+        favorite.tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
+    func testFailedAccountStoreCanBeRetriedOrSignedOutWithoutBlockingTheGuestCatalog() {
+        app.launchArguments = ["-uiTesting", "-uiTestingGuest", "-uiTestingAccountStoreRecovery"]
+        app.launch()
+
+        let retry = app.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        retry.tap()
+        XCTAssertTrue(retry.exists)
+        app.buttons["Sign out and browse as guest"].tap()
+
+        openNegroni()
+        app.buttons["Favorite"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
     // MARK: - Camera fallback
 
     func testRevokedOrMissingCameraOffersManualEntry() throws {
