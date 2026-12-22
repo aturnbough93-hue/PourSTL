@@ -6,6 +6,7 @@ struct TimerSheet: View {
     var recipeName: String? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var selectedSeconds: TimeInterval = 30
     @State private var endsAt: Date? = nil
@@ -18,13 +19,15 @@ struct TimerSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 28) {
-                presetChips
-                ring
-                controls
-                Spacer()
+            ScrollView {
+                VStack(spacing: 28) {
+                    presetChips
+                    ring
+                    controls
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
             }
-            .padding()
             .background(PourColor.background)
             .navigationTitle(recipeName ?? "Timer")
             .navigationBarTitleDisplayMode(.inline)
@@ -65,39 +68,58 @@ struct TimerSheet: View {
         .frame(minHeight: 40)
     }
 
+    private var ringSide: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 220 : 260
+    }
+
     private var ring: some View {
-        TimelineView(.periodic(from: .now, by: 0.05)) { context in
-            let remaining = remaining(at: context.date)
-            let progress = didComplete ? 0 : (isRunning ? remaining / selectedSeconds : 1)
-            ZStack {
-                Circle()
-                    .stroke(PourColor.surface, lineWidth: 14)
-                Circle()
-                    .trim(from: 0, to: max(0, min(1, progress)))
-                    .stroke(
-                        PourColor.accent,
-                        style: StrokeStyle(lineWidth: 14, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .linear(duration: 0.05), value: progress)
-                VStack(spacing: 4) {
-                    Text(formatRemaining(remaining))
-                        .font(.system(size: 52, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(PourColor.textPrimary)
-                        .accessibilityAddTraits(.updatesFrequently)
-                    Text(didComplete ? "Complete" : (isRunning ? "remaining" : "ready"))
-                        .font(.subheadline)
-                        .foregroundStyle(PourColor.textTertiary)
+        Group {
+            if isRunning {
+                TimelineView(.periodic(from: .now, by: 0.05)) { context in
+                    ringContent(at: context.date)
                 }
+            } else {
+                ringContent(at: .now)
             }
-            .onChange(of: Int(remaining.rounded(.up))) { _, whole in
-                fireHaptics(at: whole)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(didComplete ? "Timer complete" : "Timer, \(formatRemaining(remaining)) remaining")
         }
-        .frame(width: 260, height: 260)
+        .frame(maxWidth: ringSide)
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .padding(.top, 8)
+    }
+
+    private func ringContent(at date: Date) -> some View {
+        let remaining = remaining(at: date)
+        let progress = didComplete ? 0 : (isRunning ? remaining / selectedSeconds : 1)
+        return ZStack {
+            Circle()
+                .stroke(PourColor.surface, lineWidth: 14)
+            Circle()
+                .trim(from: 0, to: max(0, min(1, progress)))
+                .stroke(
+                    PourColor.accent,
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .linear(duration: 0.05), value: progress)
+            VStack(spacing: 4) {
+                Text(formatRemaining(remaining))
+                    .font(.largeTitle.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(PourColor.textPrimary)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text(didComplete ? "Complete" : (isRunning ? "remaining" : "ready"))
+                    .font(.subheadline)
+                    .foregroundStyle(PourColor.textTertiary)
+            }
+            .padding(.horizontal, 24)
+        }
+        .onChange(of: Int(remaining.rounded(.up))) { _, whole in
+            fireHaptics(at: whole)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(didComplete ? "Timer complete" : "Timer, \(formatRemaining(remaining)) remaining")
+        .accessibilityAddTraits(isRunning ? .updatesFrequently : [])
     }
 
     private var controls: some View {

@@ -7,10 +7,14 @@ struct RecipeEditorView: View {
     /// Only a custom recipe can be updated in place.
     let recipe: Recipe?
     private let variationSource: Recipe?
+    private let onDeleted: (() -> Void)?
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var showSaveError = false
+    @State private var showDeleteConfirm = false
+    @State private var showDeleteError = false
     @State private var name = ""
     @State private var glassType = "Coupe"
     @State private var method = "Shaken"
@@ -37,10 +41,11 @@ struct RecipeEditorView: View {
 
     private let methods = ["Shaken", "Stirred", "Built", "Muddled", "Blended", "Layered", "Hot"]
 
-    init(recipe: Recipe? = nil, makingVariation: Bool = false) {
+    init(recipe: Recipe? = nil, makingVariation: Bool = false, onDeleted: (() -> Void)? = nil) {
         let isVariation = makingVariation || recipe?.isCustom == false
         self.recipe = isVariation ? nil : recipe
         self.variationSource = isVariation ? recipe : nil
+        self.onDeleted = onDeleted
         if let recipe {
             _name = State(initialValue: isVariation ? "\(recipe.name) variation" : recipe.name)
             _glassType = State(initialValue: recipe.glassType.isEmpty ? "Coupe" : recipe.glassType)
@@ -88,33 +93,7 @@ struct RecipeEditorView: View {
                 Section {
                     ForEach($lines) { $line in
                         VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 8) {
-                                TextField("Ingredient", text: $line.name)
-                                    .frame(maxWidth: .infinity)
-                                    .accessibilityLabel("Ingredient name")
-                                TextField("1.5", value: $line.amount, format: .number)
-                                    .keyboardType(.decimalPad)
-                                    .multilineTextAlignment(.trailing)
-                                    .frame(width: 60)
-                                    .accessibilityLabel("Measure for \(line.name.isEmpty ? "ingredient" : line.name)")
-                                Picker("Unit", selection: $line.unit) {
-                                    ForEach(BarUnit.allCases, id: \.self) { unit in
-                                        Text(unit.displayName.isEmpty ? "each" : unit.displayName).tag(unit)
-                                    }
-                                }
-                                .labelsHidden()
-                                .accessibilityLabel("Unit for \(line.name.isEmpty ? "ingredient" : line.name)")
-                                Button {
-                                    lines.removeAll { $0.id == line.id }
-                                    Haptics.lightTick()
-                                } label: {
-                                    Image(systemName: "minus.circle")
-                                        .foregroundStyle(PourColor.destructive)
-                                        .frame(minWidth: 44, minHeight: 44)
-                                }
-                                .accessibilityLabel("Remove \(line.name.isEmpty ? "ingredient" : line.name)")
-                                .accessibilityAddTraits(.isButton)
-                            }
+                            ingredientMeasureRow($line)
                             HStack(spacing: 8) {
                                 TextField("Note (e.g. \"to top\")", text: $line.note)
                                     .font(.caption)
@@ -131,6 +110,7 @@ struct RecipeEditorView: View {
                                         .padding(.vertical, 4)
                                         .background(line.isOptional ? PourColor.accentFill : PourColor.surface, in: Capsule())
                                 }
+                                .buttonStyle(.borderless)
                                 .accessibilityLabel("\(line.name.isEmpty ? "Ingredient" : line.name) optional, \(line.isOptional ? "on" : "off")")
                                 .accessibilityAddTraits(.isButton)
                             }
@@ -143,6 +123,7 @@ struct RecipeEditorView: View {
                     } label: {
                         Label("Add ingredient", systemImage: "plus.circle")
                     }
+                    .buttonStyle(.borderless)
                     .accessibilityLabel("Add ingredient")
                     .accessibilityAddTraits(.isButton)
                 } header: {
@@ -155,6 +136,19 @@ struct RecipeEditorView: View {
                     TextEditor(text: $instructions)
                         .frame(minHeight: 100)
                         .accessibilityLabel("Instructions")
+                }
+
+                if recipe != nil {
+                    Section {
+                        Button("Delete recipe", role: .destructive) {
+                            showDeleteConfirm = true
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Delete recipe")
+                        .accessibilityAddTraits(.isButton)
+                    } footer: {
+                        Text("Removes this custom recipe from your library.")
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -178,6 +172,67 @@ struct RecipeEditorView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Your edits are still here. Check available device storage and try again.")
+            }
+            .alert("Recipe wasn’t deleted", isPresented: $showDeleteError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("The recipe is still in your library. Check available device storage and try again.")
+            }
+            .confirmationDialog("Delete this recipe?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+                Button("Delete recipe", role: .destructive) { deleteRecipe() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This removes the recipe from your library. This can’t be undone.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func ingredientMeasureRow(_ line: Binding<EditableLine>) -> some View {
+        let amountField = TextField("1.5", value: line.amount, format: .number)
+            .keyboardType(.decimalPad)
+            .multilineTextAlignment(.trailing)
+            .frame(minWidth: 60)
+            .fixedSize(horizontal: true, vertical: false)
+            .accessibilityLabel("Measure for \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
+        let unitPicker = Picker("Unit", selection: line.unit) {
+            ForEach(BarUnit.allCases, id: \.self) { unit in
+                Text(unit.displayName.isEmpty ? "each" : unit.displayName).tag(unit)
+            }
+        }
+        .labelsHidden()
+        .accessibilityLabel("Unit for \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
+        let removeButton = Button {
+            lines.removeAll { $0.id == line.wrappedValue.id }
+            Haptics.lightTick()
+        } label: {
+            Image(systemName: "minus.circle")
+                .foregroundStyle(PourColor.destructive)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Remove \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
+        .accessibilityAddTraits(.isButton)
+
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                TextField("Ingredient", text: line.name)
+                    .accessibilityLabel("Ingredient name")
+                HStack(spacing: 8) {
+                    amountField
+                    unitPicker
+                    Spacer(minLength: 0)
+                    removeButton
+                }
+            }
+        } else {
+            HStack(spacing: 8) {
+                TextField("Ingredient", text: line.name)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel("Ingredient name")
+                amountField
+                unitPicker
+                removeButton
             }
         }
     }
@@ -204,6 +259,7 @@ struct RecipeEditorView: View {
                     .background(selected ? PourColor.accentFill : PourColor.surface, in: RoundedRectangle(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? .clear : PourColor.border))
                 }
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Glass type, \(glass)\(selected ? ", selected" : "")")
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
             }
@@ -265,6 +321,20 @@ struct RecipeEditorView: View {
         } catch {
             modelContext.rollback()
             showSaveError = true
+        }
+    }
+
+    private func deleteRecipe() {
+        guard let recipe, recipe.isCustom else { return }
+        modelContext.delete(recipe)
+        do {
+            try modelContext.save()
+            Haptics.success()
+            onDeleted?()
+            dismiss()
+        } catch {
+            modelContext.rollback()
+            showDeleteError = true
         }
     }
 }
