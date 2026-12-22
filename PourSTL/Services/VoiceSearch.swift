@@ -91,6 +91,7 @@ final class VoiceSearchController: ObservableObject {
     private var appliedQuery: String?
     private var listenGeneration = 0
     private var isPreparing = false
+    private var userEditedQuery = false
 
     init(recognizer: VoiceRecognizing = LiveVoiceRecognizer()) {
         self.recognizer = recognizer
@@ -160,6 +161,7 @@ final class VoiceSearchController: ObservableObject {
         let generation = listenGeneration
         transcript = ""
         typedFallback = ""
+        userEditedQuery = false
         phase = .listening
         recognizer.start(
             onPartial: { [weak self] text in
@@ -197,8 +199,14 @@ final class VoiceSearchController: ObservableObject {
         recognizer.stop()
         transcript = ""
         typedFallback = ""
+        userEditedQuery = false
         appliedQuery = nil
         phase = .idle
+    }
+
+    func updateTypedQuery(_ text: String) {
+        typedFallback = text
+        userEditedQuery = true
     }
 
     func applyTranscript(_ text: String) {
@@ -208,7 +216,7 @@ final class VoiceSearchController: ObservableObject {
 
     private func applySpokenText(_ text: String) {
         transcript = text
-        if VoiceSearchQuery.cleaned(typedFallback).isEmpty {
+        if !userEditedQuery {
             typedFallback = text
         }
     }
@@ -249,10 +257,13 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var tapInstalled = false
+    private var sessionID = 0
+    private let audioQueue = DispatchQueue(label: "bar.pourstl.app.voice-search")
 
     override init() {
         super.init()
         recognizer?.delegate = self
+        installAudioQueueSpecific()
     }
 
     var isAvailable: Bool { recognizer?.isAvailable == true }
@@ -287,74 +298,97 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
         onFinal: @escaping (String) -> Void,
         onError: @escaping (String) -> Void
     ) {
-        stop()
-        guard let recognizer, recognizer.isAvailable else {
-            onError("Speech recognition isn’t available right now.")
-            return
-        }
-        guard recognizer.supportsOnDeviceRecognition else {
-            onError("On-device speech recognition isn’t available on this device.")
-            return
-        }
-
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.shouldReportPartialResults = true
-        request.requiresOnDeviceRecognition = true
-        self.request = request
-
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
-        } catch {
-            stop()
-            onError("PourSTL couldn’t start the microphone.")
-            return
-        }
-
-        let input = audioEngine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else {
-            stop()
-            onError("This device has no usable microphone input.")
-            return
-        }
-        if tapInstalled {
-            input.removeTap(onBus: 0)
-            tapInstalled = false
-        }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            request.append(buffer)
-        }
-        tapInstalled = true
-
-        audioEngine.prepare()
-        do {
-            try audioEngine.start()
-        } catch {
-            stop()
-            onError("PourSTL couldn’t start listening.")
-            return
-        }
-
-        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
-            if let result {
-                let text = result.bestTranscription.formattedString
-                if result.isFinal {
-                    onFinal(text)
-                    self?.stop()
-                } else {
-                    onPartial(text)
-                }
+        onAudioQueue {
+            self.stopOnAudioQueue()
+            self.sessionID += 1
+            let session = self.sessionID
+            guard let recognizer = self.recognizer, recognizer.isAvailable else {
+                onError("Speech recognition isn’t available right now.")
+                return
             }
-            if let error {
-                onError(error.localizedDescription)
-                self?.stop()
+            guard recognizer.supportsOnDeviceRecognition else {
+                onError("On-device speech recognition isn’t available on this device.")
+                return
+            }
+
+            let request = SFSpeechAudioBufferRecognitionRequest()
+            request.shouldReportPartialResults = true
+            request.requiresOnDeviceRecognition = true
+            self.request = request
+
+            let audioSession = AVAudioSession.sharedInstance()
+            do {
+                try audioSession.setCategory(.record, mode: .measurement, options: .duckOthers)
+                try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+            } catch {
+                self.stopOnAudioQueue()
+                onError("PourSTL couldn’t start the microphone.")
+                return
+            }
+
+            let input = self.audioEngine.inputNode
+            let format = input.outputFormat(forBus: 0)
+            guard format.sampleRate > 0, format.channelCount > 0 else {
+                self.stopOnAudioQueue()
+                onError("This device has no usable microphone input.")
+                return
+            }
+            if self.tapInstalled {
+                input.removeTap(onBus: 0)
+                self.tapInstalled = false
+            }
+            input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+                request.append(buffer)
+            }
+            self.tapInstalled = true
+
+            self.audioEngine.prepare()
+            do {
+                try self.audioEngine.start()
+            } catch {
+                self.stopOnAudioQueue()
+                onError("PourSTL couldn’t start listening.")
+                return
+            }
+
+            self.task = recognizer.recognitionTask(with: request) { [weak self] result, error in
+                guard let self else { return }
+                self.audioQueue.async {
+                    guard self.sessionID == session else { return }
+                    if let result {
+                        let text = result.bestTranscription.formattedString
+                        if result.isFinal {
+                            onFinal(text)
+                            self.stopOnAudioQueue()
+                        } else {
+                            onPartial(text)
+                        }
+                    }
+                    if error != nil {
+                        onError(error?.localizedDescription ?? "Speech recognition failed.")
+                        self.stopOnAudioQueue()
+                    }
+                }
             }
         }
     }
 
     func stop() {
+        onAudioQueue {
+            self.sessionID += 1
+            self.stopOnAudioQueue()
+        }
+    }
+
+    private func onAudioQueue(_ work: @escaping () -> Void) {
+        if DispatchQueue.getSpecific(key: Self.audioQueueKey) != nil {
+            work()
+        } else {
+            audioQueue.sync(execute: work)
+        }
+    }
+
+    private func stopOnAudioQueue() {
         if audioEngine.isRunning {
             audioEngine.stop()
         }
@@ -368,6 +402,12 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
         request = nil
         currentTask?.cancel()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private static let audioQueueKey = DispatchSpecificKey<UInt8>()
+
+    private func installAudioQueueSpecific() {
+        audioQueue.setSpecific(key: Self.audioQueueKey, value: 1)
     }
 }
 

@@ -180,9 +180,35 @@ final class VoiceSearchTests: XCTestCase {
         await waitUntil { controller.transcript == "Paper Plane" }
         XCTAssertEqual(controller.activeQuery, "Paper Plane")
 
-        controller.typedFallback = "Negroni"
+        controller.updateTypedQuery("Negroni")
         XCTAssertEqual(controller.activeQuery, "Negroni")
         XCTAssertEqual(controller.commitQuery(), "Negroni")
+    }
+
+    @MainActor
+    func testLaterSpeechResultsUpdateTheQueryUntilTheUserEdits() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+
+        fake.emitPartial("Paper")
+        await waitUntil { controller.activeQuery == "Paper" }
+        fake.emitPartial("Paper Plane")
+        await waitUntil { controller.activeQuery == "Paper Plane" }
+        fake.emitFinal("Paper Plane please")
+        await waitUntil { controller.phase == .stopped }
+        XCTAssertEqual(controller.activeQuery, "Paper Plane please")
+        XCTAssertEqual(controller.typedFallback, "Paper Plane please")
+
+        controller.startListening()
+        fake.emitPartial("Gimlet")
+        await waitUntil { controller.activeQuery == "Gimlet" }
+        controller.updateTypedQuery("Negroni")
+        fake.emitFinal("Gimlet sour")
+        await waitUntil { controller.phase == .stopped }
+        XCTAssertEqual(controller.transcript, "Gimlet sour")
+        XCTAssertEqual(controller.activeQuery, "Negroni")
     }
 
     @MainActor

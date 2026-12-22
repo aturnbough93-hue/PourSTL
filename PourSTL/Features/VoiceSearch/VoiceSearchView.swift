@@ -136,7 +136,7 @@ struct VoiceSearchView: View {
 
     private var typedSearchFields: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Drink, ingredient, or brand", text: $controller.typedFallback)
+            TextField("Drink, ingredient, or brand", text: typedQuery)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .padding(.horizontal, 14)
@@ -194,6 +194,13 @@ struct VoiceSearchView: View {
         guard let query = controller.commitQuery() else { return }
         onApply(query)
         dismiss()
+    }
+
+    private var typedQuery: Binding<String> {
+        Binding(
+            get: { controller.typedFallback },
+            set: { controller.updateTypedQuery($0) }
+        )
     }
 }
 
