@@ -89,6 +89,8 @@ final class VoiceSearchController: ObservableObject {
 
     private let recognizer: VoiceRecognizing
     private var appliedQuery: String?
+    private var listenGeneration = 0
+    private var isPreparing = false
 
     init(recognizer: VoiceRecognizing = LiveVoiceRecognizer()) {
         self.recognizer = recognizer
@@ -99,9 +101,9 @@ final class VoiceSearchController: ObservableObject {
     }
 
     var activeQuery: String {
-        let spoken = VoiceSearchQuery.cleaned(transcript)
-        if !spoken.isEmpty { return spoken }
-        return VoiceSearchQuery.cleaned(typedFallback)
+        let typed = VoiceSearchQuery.cleaned(typedFallback)
+        if !typed.isEmpty { return typed }
+        return VoiceSearchQuery.cleaned(transcript)
     }
 
     func prepare(
@@ -110,9 +112,15 @@ final class VoiceSearchController: ObservableObject {
     ) async {
         if let simulated {
             readiness = simulated
-            phase = simulated == .needsPermission ? .requestingPermission : .idle
+            if phase != .listening {
+                phase = simulated == .needsPermission ? .requestingPermission : .idle
+            }
             return
         }
+
+        guard !isPreparing else { return }
+        isPreparing = true
+        defer { isPreparing = false }
 
         var speech = recognizer.speechAuthorization()
         var microphone = recognizer.microphoneAuthorization()
@@ -125,7 +133,9 @@ final class VoiceSearchController: ObservableObject {
         readiness = decision
         guard decision == .needsPermission, requestPermissions else { return }
 
-        phase = .requestingPermission
+        if phase != .listening {
+            phase = .requestingPermission
+        }
         if speech == .notDetermined {
             speech = await recognizer.requestSpeechAuthorization()
         }
@@ -139,40 +149,51 @@ final class VoiceSearchController: ObservableObject {
             microphone: microphone
         )
         readiness = decision
-        phase = .idle
+        if phase != .listening {
+            phase = .idle
+        }
     }
 
     func startListening() {
         guard readiness == .ready else { return }
+        listenGeneration += 1
+        let generation = listenGeneration
         transcript = ""
+        typedFallback = ""
         phase = .listening
         recognizer.start(
             onPartial: { [weak self] text in
                 Task { @MainActor in
-                    self?.transcript = text
+                    guard let self, self.listenGeneration == generation else { return }
+                    self.applySpokenText(text)
                 }
             },
             onFinal: { [weak self] text in
                 Task { @MainActor in
-                    guard let self else { return }
-                    if !text.isEmpty { self.transcript = text }
-                    if self.phase == .listening { self.phase = .stopped }
+                    guard let self, self.listenGeneration == generation else { return }
+                    self.applySpokenText(text)
+                    self.finishListening()
                 }
             },
             onError: { [weak self] message in
                 Task { @MainActor in
-                    self?.phase = .failed(message)
+                    guard let self, self.listenGeneration == generation else { return }
+                    guard self.phase == .listening else { return }
+                    self.recognizer.stop()
+                    self.phase = .failed(message)
                 }
             }
         )
     }
 
     func stopListening() {
+        listenGeneration += 1
         recognizer.stop()
         if phase == .listening { phase = .stopped }
     }
 
     func cancel() {
+        listenGeneration += 1
         recognizer.stop()
         transcript = ""
         typedFallback = ""
@@ -181,8 +202,20 @@ final class VoiceSearchController: ObservableObject {
     }
 
     func applyTranscript(_ text: String) {
-        transcript = text
+        applySpokenText(text)
         phase = .stopped
+    }
+
+    private func applySpokenText(_ text: String) {
+        transcript = text
+        if VoiceSearchQuery.cleaned(typedFallback).isEmpty {
+            typedFallback = text
+        }
+    }
+
+    private func finishListening() {
+        recognizer.stop()
+        if phase == .listening { phase = .stopped }
     }
 
     @discardableResult
@@ -215,6 +248,7 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
     private let audioEngine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
+    private var tapInstalled = false
 
     override init() {
         super.init()
@@ -273,6 +307,7 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
+            stop()
             onError("PourSTL couldn’t start the microphone.")
             return
         }
@@ -280,34 +315,41 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
         let input = audioEngine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
+            stop()
             onError("This device has no usable microphone input.")
             return
         }
-        input.removeTap(onBus: 0)
+        if tapInstalled {
+            input.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             request.append(buffer)
         }
+        tapInstalled = true
 
         audioEngine.prepare()
         do {
             try audioEngine.start()
         } catch {
-            input.removeTap(onBus: 0)
+            stop()
             onError("PourSTL couldn’t start listening.")
             return
         }
 
-        task = recognizer.recognitionTask(with: request) { result, error in
+        task = recognizer.recognitionTask(with: request) { [weak self] result, error in
             if let result {
                 let text = result.bestTranscription.formattedString
                 if result.isFinal {
                     onFinal(text)
+                    self?.stop()
                 } else {
                     onPartial(text)
                 }
             }
             if let error {
                 onError(error.localizedDescription)
+                self?.stop()
             }
         }
     }
@@ -315,12 +357,16 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
     func stop() {
         if audioEngine.isRunning {
             audioEngine.stop()
+        }
+        if tapInstalled {
             audioEngine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
         }
         request?.endAudio()
-        task?.cancel()
+        let currentTask = task
         task = nil
         request = nil
+        currentTask?.cancel()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

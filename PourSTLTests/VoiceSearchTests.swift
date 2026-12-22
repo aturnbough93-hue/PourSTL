@@ -107,6 +107,7 @@ final class VoiceSearchTests: XCTestCase {
         XCTAssertTrue(controller.canApply)
         XCTAssertEqual(controller.commitQuery(), "Paper Plane")
         XCTAssertEqual(controller.phase, .stopped)
+        XCTAssertTrue(fake.didStop)
 
         controller.cancel()
         XCTAssertEqual(controller.transcript, "")
@@ -170,6 +171,72 @@ final class VoiceSearchTests: XCTestCase {
     }
 
     @MainActor
+    func testTypedCorrectionOverridesSpokenTranscript() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        fake.emitPartial("Paper Plane")
+        await waitUntil { controller.transcript == "Paper Plane" }
+        XCTAssertEqual(controller.activeQuery, "Paper Plane")
+
+        controller.typedFallback = "Negroni"
+        XCTAssertEqual(controller.activeQuery, "Negroni")
+        XCTAssertEqual(controller.commitQuery(), "Negroni")
+    }
+
+    @MainActor
+    func testFinalResultStopsTheRecognizer() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        fake.emitFinal("Gimlet")
+        await waitUntil { controller.phase == .stopped }
+        XCTAssertEqual(controller.transcript, "Gimlet")
+        XCTAssertTrue(fake.didStop)
+        XCTAssertFalse(fake.isCapturing)
+    }
+
+    @MainActor
+    func testRecognitionErrorStopsTheRecognizer() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        fake.emitError("No speech detected")
+        await waitUntil { controller.phase == .failed("No speech detected") }
+        XCTAssertTrue(fake.didStop)
+        XCTAssertFalse(fake.isCapturing)
+    }
+
+    @MainActor
+    func testIntentionalStopIgnoresCancellationError() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        controller.stopListening()
+        XCTAssertEqual(controller.phase, .stopped)
+        fake.emitError("Recognition request was canceled")
+        await waitUntil { fake.didStop }
+        XCTAssertEqual(controller.phase, .stopped)
+    }
+
+    @MainActor
+    func testPrepareDoesNotResetAnActiveListeningSession() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        XCTAssertEqual(controller.phase, .listening)
+
+        await controller.prepare(requestPermissions: false)
+        XCTAssertEqual(controller.phase, .listening)
+        XCTAssertEqual(controller.readiness, .ready)
+    }
+
+    @MainActor
     func testSimulatedReadinessSkipsTheLiveRecognizer() async {
         let fake = FakeVoiceRecognizer()
         let controller = VoiceSearchController(recognizer: fake)
@@ -209,7 +276,10 @@ private final class FakeVoiceRecognizer: VoiceRecognizing {
     var didStop = false
     var didRequestSpeech = false
     var didRequestMicrophone = false
+    var isCapturing = false
     private var onPartial: ((String) -> Void)?
+    private var onFinal: ((String) -> Void)?
+    private var onError: ((String) -> Void)?
 
     var isAvailable: Bool { available }
     var supportsOnDeviceRecognition: Bool { onDevice }
@@ -233,14 +303,26 @@ private final class FakeVoiceRecognizer: VoiceRecognizing {
         onError: @escaping (String) -> Void
     ) {
         didStart = true
+        isCapturing = true
         self.onPartial = onPartial
+        self.onFinal = onFinal
+        self.onError = onError
     }
 
     func stop() {
         didStop = true
+        isCapturing = false
     }
 
     func emitPartial(_ text: String) {
         onPartial?(text)
+    }
+
+    func emitFinal(_ text: String) {
+        onFinal?(text)
+    }
+
+    func emitError(_ message: String) {
+        onError?(message)
     }
 }

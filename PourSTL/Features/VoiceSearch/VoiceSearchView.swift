@@ -44,7 +44,7 @@ struct VoiceSearchView: View {
         .task { await prepare() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await prepare() }
+                Task { await prepare(startListeningIfNeeded: false) }
             } else if phase != .active, controller.phase == .listening {
                 controller.stopListening()
             }
@@ -170,7 +170,7 @@ struct VoiceSearchView: View {
         return "Tap Listen again, or type a search below."
     }
 
-    private func prepare() async {
+    private func prepare(startListeningIfNeeded: Bool = true) async {
         if let simulated = LaunchConfiguration.simulatedVoiceReadiness() {
             await controller.prepare(simulated: simulated, requestPermissions: false)
             if let transcript = LaunchConfiguration.simulatedVoiceTranscript() {
@@ -180,10 +180,9 @@ struct VoiceSearchView: View {
             return
         }
         await controller.prepare()
-        if !didPrepare {
-            didPrepare = true
-            startIfPossible()
-        }
+        guard startListeningIfNeeded, !didPrepare else { return }
+        didPrepare = true
+        startIfPossible()
     }
 
     private func startIfPossible() {
