@@ -42,7 +42,7 @@ A maintainer still owns release decisions.
 1. **Augment.** Review PR #92 for non-Mac compile and account-flow issues. Follow `.augment-guidelines`. Product copy comes from pourstl.com.
 2. **Codex.** Keep PR #92 current with main. Do not describe the product from pages.dev or the November handoff.
 3. **CodeRabbit.** Review changes and flag missing test evidence. PR #92 still needs macOS results before merge.
-4. **Grok.** Log from https://pourstl.com, this file, Linear AND-20 and AND-31, and Notion. Do not publish a TestFlight link.
+4. **Grok.** Log from https://pourstl.com, this file, Linear AND-20 and AND-31, and Notion. Do not publish a TestFlight link. Also log docs/DEVIN_CONTRIBUTIONS.md for the Devin contributions summary.
 5. **Devin (when payment is cleared and Andrew reinstates it).** Run Mac simulator QA on the current revision. Do not treat barpour.pages.dev as the site.
 
 ## Logging
