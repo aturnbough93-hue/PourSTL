@@ -11,6 +11,8 @@ struct RecipeEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var amountFieldMinWidth: CGFloat = 60
+    @ScaledMetric(relativeTo: .body) private var amountFieldMaxWidth: CGFloat = 120
 
     @State private var showSaveError = false
     @State private var showDeleteConfirm = false
@@ -192,7 +194,8 @@ struct RecipeEditorView: View {
         let amountField = TextField("1.5", value: line.amount, format: .number)
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
-            .frame(minWidth: 60, maxWidth: dynamicTypeSize.isAccessibilitySize ? 160 : 88)
+            .frame(minWidth: amountFieldMinWidth, maxWidth: amountFieldMaxWidth)
+            .layoutPriority(1)
             .accessibilityLabel("Measure for \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
         let unitPicker = Picker("Unit", selection: line.unit) {
             ForEach(BarUnit.allCases, id: \.self) { unit in
