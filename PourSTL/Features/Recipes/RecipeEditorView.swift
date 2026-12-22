@@ -12,7 +12,6 @@ struct RecipeEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var amountFieldMinWidth: CGFloat = 60
-    @ScaledMetric(relativeTo: .body) private var amountFieldMaxWidth: CGFloat = 120
 
     @State private var showSaveError = false
     @State private var showDeleteConfirm = false
@@ -194,8 +193,6 @@ struct RecipeEditorView: View {
         let amountField = TextField("1.5", value: line.amount, format: .number)
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
-            .frame(minWidth: amountFieldMinWidth, maxWidth: amountFieldMaxWidth)
-            .layoutPriority(1)
             .accessibilityLabel("Measure for \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
         let unitPicker = Picker("Unit", selection: line.unit) {
             ForEach(BarUnit.allCases, id: \.self) { unit in
@@ -220,8 +217,9 @@ struct RecipeEditorView: View {
             VStack(alignment: .leading, spacing: 8) {
                 TextField("Ingredient", text: line.name)
                     .accessibilityLabel("Ingredient name")
+                amountField
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 HStack(spacing: 8) {
-                    amountField
                     unitPicker
                     Spacer(minLength: 0)
                     removeButton
@@ -233,6 +231,7 @@ struct RecipeEditorView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("Ingredient name")
                 amountField
+                    .frame(minWidth: amountFieldMinWidth)
                 unitPicker
                 removeButton
             }
