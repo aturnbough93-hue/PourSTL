@@ -1,5 +1,18 @@
 # Pour App Coordination Log
 
+## Coordination update, 2026-12-22 (Grok multi-bot pass)
+
+- **Devin status.** Still paused. Nov 10 $113.90 payment wall + Dec 13 $20 Stripe declines remain. No Mac computer access for iOS simulator QA / Computer Use / Perplexity help. Clear at https://app.devin.ai/settings/plans. Keep paused until Andrew explicitly reinstates (per Dec 21 assignment).
+- **Site.** https://pourstl.com returns HTTP 200 with strong headers (CSP, HSTS, nosniff, X-Frame-Options DENY). Healthy. Web app at /try live. No public TestFlight link (correct).
+- **Open work.** Recent Cursor agent PRs: #112 (classic drink art + on-device voice search + App Store copy), #105 (launch-readiness form/recipe/accessibility fixes), #104 (local timer alerts), plus #92 (accounts/cloud sync + Supabase) and #103 (CodeQL bump) still open. Native CI blocked by GitHub billing lock. Do not merge any native changes until Mac run of scripts/test_ios.sh + scripts/qa_simulator_pass.sh is recorded for that revision.
+- **Beta checklist.** BETA_CHECKLIST.md followed. Evidence still required for unit/UI tests, VoiceOver, StoreKit sandbox, and physical device checks before next TestFlight.
+- **Bots utilized (5+).** Grok (this log + site check), Cursor agents (new PRs), CodeRabbit (reviews), Augment (PR #92), Codex (rebase readiness). Devin held. New pourstl-coordination skill created for future passes.
+- **Next.** Clear Devin payment or continue with Cursor/CodeRabbit for non-Mac work. Record Mac QA before any merge. Owner retains release decisions.
+
+Grok, 2026-12-22 ~05:21 PT.
+
+---
+
 ## Current public source, December 21, 2026
 
 Use https://pourstl.com only. Do not cite pages.dev hostnames, the old Pour site, Netlify, or the November 26 handoff as current product status.
@@ -11,7 +24,7 @@ Checked against the live homepage tonight:
 - PourSTL Web is live at https://pourstl.com/try. It has 31 classic recipes, custom recipes, My Bar, shopping, scaling, timers, and the Bar Assistant. Data stays in the browser.
 - Privacy is https://pourstl.com/privacy. Support is https://pourstl.com/support.
 - The homepage says the iPhone app and Pro subscriptions will be available through the App Store, and that the public iPhone download opens with that release. The site does not publish a TestFlight link. Do not invent one.
-- Andrew confirmed the iPhone build is in TestFlight beta. Treat that as an owner fact, not as public marketing copy.
+- Andrew confirmed the iPhone app is in TestFlight beta. Treat that as an owner fact, not as public marketing copy.
 
 Ignore these as sources of truth: barpour.pages.dev, barpour-7hb.pages.dev, and pourstl.pages.dev. They are not the product.
 
