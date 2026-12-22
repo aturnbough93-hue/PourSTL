@@ -102,6 +102,9 @@ final class VoiceSearchController: ObservableObject {
     }
 
     var activeQuery: String {
+        if userEditedQuery {
+            return VoiceSearchQuery.cleaned(typedFallback)
+        }
         let typed = VoiceSearchQuery.cleaned(typedFallback)
         if !typed.isEmpty { return typed }
         return VoiceSearchQuery.cleaned(transcript)

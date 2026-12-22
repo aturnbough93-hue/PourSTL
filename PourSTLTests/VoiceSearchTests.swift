@@ -212,6 +212,23 @@ final class VoiceSearchTests: XCTestCase {
     }
 
     @MainActor
+    func testClearedCorrectionDoesNotSearchTheSpokenTranscript() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare()
+        controller.startListening()
+        fake.emitFinal("Paper Plane")
+        await waitUntil { controller.phase == .stopped }
+        XCTAssertEqual(controller.activeQuery, "Paper Plane")
+
+        controller.updateTypedQuery("")
+        XCTAssertEqual(controller.typedFallback, "")
+        XCTAssertEqual(controller.activeQuery, "")
+        XCTAssertFalse(controller.canApply)
+        XCTAssertNil(controller.commitQuery())
+    }
+
+    @MainActor
     func testFinalResultStopsTheRecognizer() async {
         let fake = FakeVoiceRecognizer()
         let controller = VoiceSearchController(recognizer: fake)

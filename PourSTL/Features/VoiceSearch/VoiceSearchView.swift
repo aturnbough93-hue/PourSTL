@@ -139,10 +139,12 @@ struct VoiceSearchView: View {
             TextField("Drink, ingredient, or brand", text: typedQuery)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .disabled(controller.phase == .listening)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 52)
                 .background(PourColor.surface, in: RoundedRectangle(cornerRadius: 14))
                 .accessibilityLabel("Spoken search")
+                .accessibilityHint(controller.phase == .listening ? "Stop listening before editing the search" : "Edit the search query")
                 .onSubmit { applyAndDismiss() }
             Button("Search recipes") { applyAndDismiss() }
                 .buttonStyle(PourPrimaryButtonStyle())
