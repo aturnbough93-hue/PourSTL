@@ -46,7 +46,8 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(retry.exists)
         app.buttons["Sign out and browse as guest"].tap()
 
-        openNegroni()
+        // This launch omits `-demoInventory`, so the guest catalog card is unstocked.
+        openNegroni(availability: "not stocked")
         app.buttons["Favorite"].tap()
         XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
     }
@@ -738,9 +739,11 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 25))
     }
 
-    private func openNegroni() {
+    private func openNegroni(availability: String = "can make") {
         // The horizontal availability chips can exist outside the viewport.
         // Filter to a visible library card instead of relying on AX scrolling.
+        // Demo-inventory callers keep the default "can make" label; guest launches
+        // with an empty bar must pass the matching unstocked availability.
         let search = app.searchFields["Search drinks, ingredients, tags"]
         XCTAssertTrue(search.waitForExistence(timeout: 15))
         search.tap()
@@ -752,7 +755,7 @@ final class QAPassTests: XCTestCase {
         if app.keyboards.buttons["Search"].exists {
             app.keyboards.buttons["Search"].tap()
         }
-        let card = app.buttons["Negroni, Rocks, can make"]
+        let card = app.buttons["Negroni, Rocks, \(availability)"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         // AX5 layouts are much taller than the default size.
         for _ in 0..<10 where !card.isHittable { app.swipeUp() }
