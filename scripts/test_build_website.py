@@ -7,7 +7,8 @@ import tempfile
 import unittest
 
 from build_website import (CANONICAL_ORIGINS, MARKER, MARKER_CONTENT, OLD_ORIGIN, REPOSITORY,
-                           build_site, deployment_settings, rewrite_metadata, validate_origin)
+                           build_site, clean_internal_href, deployment_settings,
+                           rewrite_internal_links, rewrite_metadata, validate_origin)
 
 
 def fingerprints(directory):
@@ -67,11 +68,51 @@ class CloudflareBuildTests(unittest.TestCase):
             self.assertIn(f"<loc>{origin}/{page}</loc>", sitemap)
             self.assertNotIn(f"{origin}/{page}.html", sitemap)
             self.assertIn(f'content="{origin}/assets/og-image.jpg"', html)
+        self.assert_extensionless_internal_links(self.output)
         self.assertEqual((self.output / "demo-core.js").read_bytes(), (self.source / "demo-core.js").read_bytes())
 
     def test_metadata_rewriting_preserves_copy_and_regular_links(self):
         html = f'<p>{OLD_ORIGIN}/privacy.html</p><a href="{OLD_ORIGIN}/privacy.html">Old site</a>'
         self.assertEqual(rewrite_metadata(html, "https://different.example.com"), html)
+        self.assertEqual(rewrite_internal_links(html), html)
+
+    def test_internal_page_links_are_rewritten_to_extensionless_routes(self):
+        html = (
+            '<a href="try.html">App</a>'
+            '<a href="privacy.html">Privacy</a>'
+            '<a href="support.html">Support</a>'
+            '<a href="/try.html">Root html</a>'
+            '<a href="./privacy.html#top">Fragment</a>'
+            '<a href="/try">Already clean</a>'
+            '<a href="/#plans">Plans</a>'
+            '<a href="https://pourstl.com/privacy.html">Absolute</a>'
+        )
+        rewritten = rewrite_internal_links(html)
+        self.assertIn('<a href="/try">App</a>', rewritten)
+        self.assertIn('<a href="/privacy">Privacy</a>', rewritten)
+        self.assertIn('<a href="/support">Support</a>', rewritten)
+        self.assertIn('<a href="/try">Root html</a>', rewritten)
+        self.assertIn('<a href="/privacy#top">Fragment</a>', rewritten)
+        self.assertIn('<a href="/try">Already clean</a>', rewritten)
+        self.assertIn('<a href="/#plans">Plans</a>', rewritten)
+        self.assertIn('<a href="https://pourstl.com/privacy.html">Absolute</a>', rewritten)
+        self.assertEqual(clean_internal_href("try.html"), "/try")
+        self.assertEqual(clean_internal_href("/support.html"), "/support")
+
+    def assert_extensionless_internal_links(self, directory):
+        for name in ("index.html", "privacy.html", "try.html", "support.html", "404.html"):
+            html = (directory / name).read_text()
+            with self.subTest(page=name):
+                for stale in ("try.html", "privacy.html", "support.html"):
+                    self.assertNotIn(f'href="{stale}"', html)
+                    self.assertNotIn(f'href="/{stale}"', html)
+                    self.assertNotIn(f"href='{stale}'", html)
+        homepage = (directory / "index.html").read_text()
+        self.assertIn('href="/try"', homepage)
+        self.assertIn('href="/privacy"', homepage)
+        self.assertIn('href="/support"', homepage)
+        self.assertIn('href="/privacy"', (directory / "try.html").read_text())
+        self.assertIn('href="/support"', (directory / "try.html").read_text())
 
     def test_infers_stable_project_origin_and_explicit_custom_domain_takes_precedence(self):
         for deployment in ["https://abc123.confirmed-pourstl.pages.dev", "https://feature.confirmed-pourstl.pages.dev/", "https://confirmed-pourstl.pages.dev"]:
@@ -165,6 +206,7 @@ class CloudflareBuildTests(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", sitemap)
         self.assertIn("Sitemap: https://pourstl.com/sitemap.xml", robots)
         self.assertNotIn("pourstl.pages.dev", robots)
+        self.assert_extensionless_internal_links(self.output)
 
     def test_pourstl_preview_keeps_disallow_and_custom_canonical(self):
         """Preview builds stay noindex, but the canonical origin is still pourstl.com."""

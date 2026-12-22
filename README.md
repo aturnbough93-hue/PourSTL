@@ -126,6 +126,7 @@ project.yml       XcodeGen spec (regenerate with `xcodegen` if needed)
 ## Browser testing
 
 Open [PourSTL Web](https://pourstl.com/try) or use `/try.html` on the local server.
+In-page links use the clean `/try`, `/privacy`, and `/support` routes.
 Use a Cloudflare Pages preview, not the local server, to test offline caching
 and Home Screen installation.
 Use the seeded catalog, save custom recipes and favorites, stock My Bar, and
