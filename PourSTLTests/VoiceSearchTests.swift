@@ -1,0 +1,172 @@
+import XCTest
+@testable import PourSTL
+
+final class VoiceSearchTests: XCTestCase {
+    func testPolicyRequiresRecognizerSpeechAndMicrophone() {
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: false, speech: .authorized, microphone: .authorized),
+            .unavailable
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .restricted, microphone: .authorized),
+            .restricted
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .denied, microphone: .authorized),
+            .denied
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .denied),
+            .denied
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .notDetermined, microphone: .authorized),
+            .needsPermission
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .notDetermined),
+            .needsPermission
+        )
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .authorized),
+            .ready
+        )
+    }
+
+    func testQueryCleaningCollapsesWhitespace() {
+        XCTAssertEqual(VoiceSearchQuery.cleaned("  Negroni   gin "), "Negroni gin")
+        XCTAssertEqual(VoiceSearchQuery.cleaned("\n"), "")
+    }
+
+    @MainActor
+    func testControllerAppliesSpokenSearchAndClearsOnCancel() async {
+        let fake = FakeVoiceRecognizer()
+        fake.available = true
+        fake.speech = .authorized
+        fake.microphone = .authorized
+        let controller = VoiceSearchController(recognizer: fake)
+
+        await controller.prepare()
+        XCTAssertEqual(controller.readiness, .ready)
+
+        controller.startListening()
+        XCTAssertEqual(controller.phase, .listening)
+        fake.emitPartial("  Paper   Plane ")
+        await waitUntil { controller.transcript == "  Paper   Plane " }
+        XCTAssertTrue(controller.canApply)
+        XCTAssertEqual(controller.commitQuery(), "Paper Plane")
+        XCTAssertEqual(controller.phase, .stopped)
+
+        controller.cancel()
+        XCTAssertEqual(controller.transcript, "")
+        XCTAssertEqual(controller.typedFallback, "")
+        XCTAssertFalse(controller.canApply)
+        XCTAssertEqual(controller.phase, .idle)
+        XCTAssertTrue(fake.didStop)
+    }
+
+    @MainActor
+    func testDeniedPermissionsStayOnFallbackWithoutListening() async {
+        let fake = FakeVoiceRecognizer()
+        fake.available = true
+        fake.speech = .denied
+        fake.microphone = .authorized
+        let controller = VoiceSearchController(recognizer: fake)
+
+        await controller.prepare()
+        XCTAssertEqual(controller.readiness, .denied)
+        controller.startListening()
+        XCTAssertEqual(controller.phase, .idle)
+        XCTAssertFalse(fake.didStart)
+
+        controller.typedFallback = "gin"
+        XCTAssertEqual(controller.commitQuery(), "gin")
+    }
+
+    @MainActor
+    func testUnavailableRecognizerDoesNotRequestPermission() async {
+        let fake = FakeVoiceRecognizer()
+        fake.available = false
+        fake.speech = .notDetermined
+        fake.microphone = .notDetermined
+        let controller = VoiceSearchController(recognizer: fake)
+
+        await controller.prepare()
+        XCTAssertEqual(controller.readiness, .unavailable)
+        XCTAssertFalse(fake.didRequestSpeech)
+        XCTAssertFalse(fake.didRequestMicrophone)
+    }
+
+    @MainActor
+    func testSimulatedReadinessSkipsTheLiveRecognizer() async {
+        let fake = FakeVoiceRecognizer()
+        let controller = VoiceSearchController(recognizer: fake)
+        await controller.prepare(simulated: .denied, requestPermissions: false)
+        XCTAssertEqual(controller.readiness, .denied)
+        XCTAssertFalse(fake.didRequestSpeech)
+        controller.applyTranscript("Negroni")
+        XCTAssertEqual(controller.commitQuery(), "Negroni")
+    }
+
+    func testSpeechUsageDescriptionsMatchThePromptCopy() {
+        XCTAssertEqual(
+            Bundle.main.object(forInfoDictionaryKey: "NSSpeechRecognitionUsageDescription") as? String,
+            "PourSTL uses speech recognition to search recipes from what you say. Audio is processed on this device and is not stored."
+        )
+        XCTAssertEqual(
+            Bundle.main.object(forInfoDictionaryKey: "NSMicrophoneUsageDescription") as? String,
+            "PourSTL uses the microphone for voice search of recipes. Audio stays on this device and is not stored."
+        )
+    }
+
+    @MainActor
+    private func waitUntil(_ condition: @escaping () -> Bool) async {
+        for _ in 0..<20 {
+            if condition() { return }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+}
+
+private final class FakeVoiceRecognizer: VoiceRecognizing {
+    var available = true
+    var speech: SpeechAuthorizationState = .authorized
+    var microphone: MicrophoneAuthorizationState = .authorized
+    var didStart = false
+    var didStop = false
+    var didRequestSpeech = false
+    var didRequestMicrophone = false
+    private var onPartial: ((String) -> Void)?
+
+    var isAvailable: Bool { available }
+
+    func speechAuthorization() -> SpeechAuthorizationState { speech }
+    func microphoneAuthorization() -> MicrophoneAuthorizationState { microphone }
+
+    func requestSpeechAuthorization() async -> SpeechAuthorizationState {
+        didRequestSpeech = true
+        return speech
+    }
+
+    func requestMicrophoneAuthorization() async -> MicrophoneAuthorizationState {
+        didRequestMicrophone = true
+        return microphone
+    }
+
+    func start(
+        onPartial: @escaping (String) -> Void,
+        onFinal: @escaping (String) -> Void,
+        onError: @escaping (String) -> Void
+    ) {
+        didStart = true
+        self.onPartial = onPartial
+    }
+
+    func stop() {
+        didStop = true
+    }
+
+    func emitPartial(_ text: String) {
+        onPartial?(text)
+    }
+}

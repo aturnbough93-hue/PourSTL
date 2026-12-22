@@ -1,6 +1,6 @@
 # PourSTL 1.0 App Store listing draft
 
-- **Name** — PourSTL
+- **Name** — Pour: Bartender's Assistant
 - **Subtitle** — Cocktail recipes & bar prep
 - **Primary category** — Food & Drink
 - **Keywords** — cocktails, bartender, mixology, drinks, recipes, bar inventory, batch, costing, timer
@@ -11,17 +11,24 @@
 
 ## Description
 
-Find a classic to make with the bottles you already have. PourSTL gives home bartenders and working bars cocktail recipes, a personal inventory, and tools to get drinks ready for service.
+Find a classic to make with the bottles you already have. Pour: Bartender's Assistant gives home bartenders and working bars cocktail recipes, a personal inventory, and tools to get drinks ready for service.
 
-**Free** includes the recipe library, custom recipes and favorites, barcode and manual inventory entry, ingredient matching, shopping lists, haptic timers, and the offline Bar Assistant. Scale recipes up to 24 servings and switch between ounces and milliliters.
+**Free** includes the recipe library, custom recipes and favorites, barcode and manual inventory entry, voice search, ingredient matching, shopping lists, haptic timers, and the offline Bar Assistant. Scale recipes up to 24 servings and switch between ounces and milliliters.
 
 **PourSTL Pro** adds ingredient cost estimates per drink and per batch, batch scaling up to 200 servings, event planning, menu pricing, par-level tools, and CSV prep sheets. Enter package prices and measured yields to reuse them across your recipes. Export scaled quantities, optional ingredients, and ingredient notes when you’re planning an event or sharing prep with your crew.
 
 PourSTL keeps recipes, bar inventory, and ingredient prices on your iPhone. An account is unnecessary. Pro subscriptions are purchased and managed through the App Store.
 
+PourSTL Pro is an auto-renewing subscription. Payment is charged to your Apple ID account at confirmation of purchase. The subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or turn off auto-renewal in your App Store account settings after purchase.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://pourstl.com/privacy
+
+Please drink responsibly.
+
 ## App Review notes draft
 
-- The main tools are available immediately after onboarding. From Home, open a classic recipe to try scaling, sharing and the timer. My Bar supports manual entry and camera-based barcode scanning.
+- The main tools are available immediately after onboarding. From Home, open a classic recipe to try scaling, sharing and the timer. My Bar supports manual entry and camera-based barcode scanning. Home → More features → Voice search listens for a drink, ingredient, or brand and fills the recipe search.
 - In a recipe, scroll to **Costing & Batch Prep** to open the Pro subscription screen. Existing subscribers can restore from **Settings → PourSTL Pro → Restore purchases**. Once Pro is active, open the recipe again to set a batch size, enter a package price and yield, and export the CSV to Files.
 - The app’s bundle identifier is `bar.pourstl.app`. The planned monthly and yearly product IDs are `bar.pourstl.app.pro.monthly` and `bar.pourstl.app.pro.yearly`. Confirm the owner’s App Store Connect record and prices before submission. Xcode’s local StoreKit fixture is separate from the live products.
 

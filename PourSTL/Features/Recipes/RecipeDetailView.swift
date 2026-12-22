@@ -537,17 +537,15 @@ struct RecipeDetailView: View {
             RoundedRectangle(cornerRadius: 20)
                 .fill(PourColor.surface)
                 .overlay {
-                    Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                        .font(.system(size: 96, weight: .regular))
-                        .foregroundStyle(PourColor.accent.opacity(0.25))
-                        .accessibilityHidden(true)
+                    DrinkArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(PourColor.border))
-                .frame(minHeight: 180)
+                .frame(minHeight: recipe.isCustom ? 180 : 240)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(recipe.name)

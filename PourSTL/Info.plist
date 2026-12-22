@@ -38,6 +38,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>PourSTL uses the camera to scan bottle barcodes into My Bar. Codes are matched on this device and are not sent anywhere.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PourSTL uses the microphone for voice search of recipes. Audio stays on this device and is not stored.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>PourSTL uses speech recognition to search recipes from what you say. Audio is processed on this device and is not stored.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

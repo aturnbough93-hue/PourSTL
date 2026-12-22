@@ -375,6 +375,40 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Negroni"].exists)
     }
 
+    func testVoiceSearchFallbackAppliesTypedQuery() throws {
+        launch()
+        let more = app.buttons["More features"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let voice = app.buttons["Voice search"]
+        XCTAssertTrue(voice.waitForExistence(timeout: 5))
+        voice.tap()
+        XCTAssertTrue(app.navigationBars["Voice Search"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Voice search is coming soon. For now, type a drink, ingredient, or brand into search on Home."].exists)
+        XCTAssertTrue(app.staticTexts["Voice search isn’t available"].waitForExistence(timeout: 8))
+        let field = app.textFields["Spoken search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Negroni")
+        app.buttons["Search recipes"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Margarita,")).firstMatch.exists)
+    }
+
+    func testDeniedVoiceSearchOffersSettingsAndTypedFallback() throws {
+        launch(extra: ["-speechStatus=denied"])
+        let more = app.buttons["More features"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.buttons["Voice search"].tap()
+        XCTAssertTrue(app.staticTexts["Microphone or speech access is off"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        XCTAssertTrue(app.textFields["Spoken search"].exists)
+        app.buttons["Cancel voice search"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL"].waitForExistence(timeout: 8))
+    }
+
     func testAssistantAnswersFromTheDemoBar() throws {
         launch()
         let more = app.buttons["More features"]

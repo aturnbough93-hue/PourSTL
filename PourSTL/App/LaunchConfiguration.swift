@@ -17,6 +17,24 @@ enum LaunchConfiguration {
         }
     }
 
+    static func speechStatus(in arguments: [String]) -> VoiceSearchReadiness? {
+        guard let raw = arguments.first(where: { $0.hasPrefix("-speechStatus=") }) else { return nil }
+        switch String(raw.dropFirst("-speechStatus=".count)) {
+        case "denied": return .denied
+        case "restricted": return .restricted
+        case "authorized": return .ready
+        case "unavailable": return .unavailable
+        case "notDetermined": return .needsPermission
+        default: return nil
+        }
+    }
+
+    static func voiceTranscript(in arguments: [String]) -> String? {
+        guard let raw = arguments.first(where: { $0.hasPrefix("-voiceTranscript=") }) else { return nil }
+        let value = String(raw.dropFirst("-voiceTranscript=".count))
+        return value.isEmpty ? nil : value.replacingOccurrences(of: "_", with: " ")
+    }
+
     /// A simulated authorization is only applied for `-uiTesting`. The policy still
     /// decides the screen, and a normal launch always gets `nil` here.
     static func simulatedReadiness(arguments: [String], uiTesting: Bool) -> BarcodeCameraReadiness? {
@@ -46,6 +64,24 @@ enum LaunchConfiguration {
 
     static func simulatedReadiness() -> BarcodeCameraReadiness? {
         simulatedReadiness(arguments: ProcessInfo.processInfo.arguments, uiTesting: isUITesting)
+    }
+
+    /// UI tests never open the microphone. Without `-speechStatus=`, voice search
+    /// uses the typed fallback so the simulator pass stays deterministic.
+    static func simulatedVoiceReadiness(
+        arguments: [String] = ProcessInfo.processInfo.arguments,
+        uiTesting: Bool = isUITesting
+    ) -> VoiceSearchReadiness? {
+        guard uiTesting else { return nil }
+        return speechStatus(in: arguments) ?? .unavailable
+    }
+
+    static func simulatedVoiceTranscript(
+        arguments: [String] = ProcessInfo.processInfo.arguments,
+        uiTesting: Bool = isUITesting
+    ) -> String? {
+        guard uiTesting else { return nil }
+        return voiceTranscript(in: arguments)
     }
 
     private static func debugFlag(_ name: String) -> Bool {
