@@ -1,7 +1,13 @@
 # PourSTL handoff
 
-Updated November 26, 2026. This file records the active release work so it can be
-continued from GitHub. Do not rely on old coordination entries as current state.
+Current public source, December 21, 2026: **https://pourstl.com** only.
+PourSTL Web is **https://pourstl.com/try**. Do not use pages.dev hostnames,
+the old Pour site, or the November notes below as the live product status.
+The homepage says the public iPhone download opens with the App Store release
+and does not publish a TestFlight link. Andrew has confirmed an iPhone
+TestFlight beta; do not invent a public beta URL.
+
+The sections under this note are historical and were last written November 26, 2026.
 
 ## Current source
 
@@ -22,10 +28,9 @@ assistant closes. Neither app calls the standalone Worker.
 
 - The canonical site **https://pourstl.com** is served by the GitHub-connected Cloudflare Pages project **pourstl**, including the browser app at `/try` and the `/privacy` and `/support` pages. Cloudflare builds branch previews and deploys `main` to production. See the website README for the build settings and verification steps.
 - The standalone [Bar Assistant Worker](../workers/bar-assistant/README.md) from [#30](https://github.com/aturnbough93-hue/PourSTL/pull/30) is deployed separately from Pages. Its bearer-token-protected `POST https://assistant.pourstl.com/v1/assistant/turn` endpoint uses Workers AI for general bartending questions and has no access to app data. Agent Tracing is configured for 100% sampling and records questions and answers. After deploying, [verify tracing in Cloudflare](../workers/bar-assistant/README.md#cloudflare-tracing).
-- **https://pourstl.com** is registered with **IONOS SE** and is already the canonical public URL. The Pages setup does not change DNS or add redirects. The assigned Pages hostname stays `pourstl.pages.dev` and is not the canonical URL.
+- **https://pourstl.com** is registered with **IONOS SE** and is already the canonical public URL. The Pages setup does not change DNS or add redirects. Assigned Pages hostnames are not product URLs.
 - Wrangler currently has account/user read and Pages write permissions. An earlier zone-create attempt failed with missing `com.cloudflare.api.account.zone.create`. This change does not edit DNS or nameservers.
-- Public NS for `pourstl.com` resolve to `amanda.ns.cloudflare.com` and `matt.ns.cloudflare.com`. The earlier IONOS nameservers were `ns1085.ui-dns.biz`, `ns1093.ui-dns.org`, `ns1095.ui-dns.com`, and `ns1122.ui-dns.de`.
-- The earlier temporary site at `barpour-7hb.pages.dev` remains available. The preferred legacy `barpour.pages.dev` was registered outside this account and is not managed here.
+- Public NS for `pourstl.com` resolve to `amanda.ns.cloudflare.com` and `matt.ns.cloudflare.com`.
 
 Exact IONOS/Cloudflare DNS steps: [DOMAIN_SETUP.md](DOMAIN_SETUP.md).
 Deployment/build details: [website README](../website/README.md). No API token, certificate or private key is committed.
@@ -65,16 +70,14 @@ and preferences in the browser. The service worker provides offline access
 after it caches the app. See the website README for build and verification steps.
 
 See [personal testing](PERSONAL_TESTING.md) for the downloadable simulator build
-and manual checklist. The owner currently has neither a Mac nor an Apple
-Developer account. PourSTL Web runs in a browser. Native simulator apps
-need a Mac with Xcode. Physical iPhone installation needs Xcode provisioning or
-an Apple Developer/TestFlight release. No iPhone installer or TestFlight link
-has been delivered.
+and manual checklist. Physical installation is through TestFlight or the App Store,
+not through an old pages.dev site. The public download story on https://pourstl.com
+is the App Store release. Do not claim a public TestFlight link unless that page publishes one.
 
 ## Finish and record
 
 1. Repository rename and metadata are complete. Canonical GitHub links use /PourSTL; old /pour links redirect. Preserve the owner’s About description without adding “offline”.
-2. Canonical metadata uses https://pourstl.com. Cloudflare deploys the `main` branch to Pages project `pourstl`. The assigned Pages hostname is pourstl.pages.dev.
+2. Canonical metadata uses https://pourstl.com. Cloudflare deploys the `main` branch to Pages project `pourstl`.
 3. Inspect the latest renamed app unit/Release/UI workflows. Fix genuine failures; record tested commit, SDK/runtime, counts and current screenshots.
 4. Confirm the simulator package for the tested commit is downloadable with its manifest, checksum, and guide.
-5. Verify the Pages deployment from `main`: homepage CTA, browser app (including Bar Assistant after the app is cached), assets, security headers, and a real 404. Record the results and remaining owner steps.
+5. Verify the Pages deployment from `main` at https://pourstl.com: homepage CTA, browser app (including Bar Assistant after the app is cached), assets, security headers, and a real 404. Record the results and remaining owner steps.
