@@ -231,7 +231,7 @@ struct RecipeEditorView: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel("Ingredient name")
                 amountField
-                    .frame(minWidth: amountFieldMinWidth)
+                    .frame(width: amountFieldMinWidth)
                 unitPicker
                 removeButton
             }
