@@ -80,12 +80,12 @@ physical iPhone installation and TestFlight need Apple provisioning/signing.
 - Shopping list with purchased tracking
 - Local venues: create a venue, check in/out, and persist the selected workplace
 - Custom recipe editor with glass-type picker mapped to SF Symbols
-- Timer view: large circular progress ring, haptic ticks at 10s/5s/done
+- Timer view: large circular progress ring, haptic ticks at 10s/5s/done, and an optional local alert if the iPhone is locked
 - Settings: manual dark/light/system appearance (persisted), preferred measurement unit (oz/ml) applied app-wide
 - Settings → Support offers three browser links: [Get support](https://pourstl.com/support), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com). The store-recovery screen’s **Get help** opens the same support page.
 - Ingredient normalization: local alias map ("London Dry Gin", "Beefeater" → gin) powering matching, "What can I make", and search
 - Empty / error states throughout; local recipe and bar tools work offline
-- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, assistant responses, and StoreKit entitlement/purchase/restore behavior
+- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, timer alerts, assistant responses, and StoreKit entitlement/purchase/restore behavior
 - `pourstl://` deep links (`pourstl://recipe?name=Negroni`, `pourstl://tab/bar`); legacy `pour://` links remain supported
 - Bar Assistant on iPhone: free, on-device rules for supported recipe and inventory questions, scaled measures, and ingredient stand-ins. Questions clear when the sheet closes; the app does not call the Worker. Availability checks ingredient presence, not quantities or dietary suitability.
 

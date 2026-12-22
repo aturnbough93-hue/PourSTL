@@ -1,0 +1,176 @@
+import Foundation
+import Observation
+import UserNotifications
+
+/// Copy and identifiers for the on-device timer completion alert.
+enum TimerAlertCopy {
+    static let identifier = "bar.pourstl.app.timer.complete"
+
+    static func title(recipeName: String?) -> String {
+        let trimmed = recipeName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? "Timer complete" : "\(trimmed) timer"
+    }
+
+    static func body(recipeName: String?) -> String {
+        let trimmed = recipeName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? "Your prep timer is done." : "\(trimmed) is ready."
+    }
+
+    static let deniedCaption =
+        "Alerts are off. Keep PourSTL open to feel the timer finish, or allow notifications in Settings."
+}
+
+enum TimerNotificationAuthorization: Equatable {
+    case notDetermined
+    case denied
+    case authorized
+    case provisional
+}
+
+/// Schedules a local alert when a running timer finishes. Nothing is sent off the device.
+protocol TimerNotificationScheduling: AnyObject {
+    func currentAuthorization() async -> TimerNotificationAuthorization
+    func requestAuthorization() async -> TimerNotificationAuthorization
+    func scheduleCompletion(at date: Date, recipeName: String?) async
+    func cancelPending() async
+}
+
+enum TimerAlertPolicy {
+    /// `UNTimeIntervalNotificationTrigger` requires a positive interval.
+    static let minimumInterval: TimeInterval = 0.1
+
+    static func fireInterval(endsAt: Date, now: Date) -> TimeInterval? {
+        let remaining = endsAt.timeIntervalSince(now)
+        guard remaining > 0 else { return nil }
+        return max(remaining, minimumInterval)
+    }
+
+    static func shouldSchedule(authorization: TimerNotificationAuthorization, uiTesting: Bool) -> Bool {
+        guard !uiTesting else { return false }
+        switch authorization {
+        case .authorized, .provisional:
+            return true
+        case .notDetermined, .denied:
+            return false
+        }
+    }
+}
+
+/// Arms and cancels the timer alert around start, stop, completion, and sheet dismissal.
+@MainActor
+@Observable
+final class TimerAlertController {
+    private let scheduler: TimerNotificationScheduling
+    private let uiTesting: Bool
+    private(set) var authorization: TimerNotificationAuthorization = .notDetermined
+
+    init(
+        scheduler: TimerNotificationScheduling = SystemTimerNotificationScheduler.shared,
+        uiTesting: Bool = LaunchConfiguration.isUITesting
+    ) {
+        self.scheduler = scheduler
+        self.uiTesting = uiTesting
+    }
+
+    var showsDeniedCaption: Bool {
+        !uiTesting && authorization == .denied
+    }
+
+    func prepareForStart() async {
+        guard !uiTesting else {
+            authorization = .denied
+            return
+        }
+        var status = await scheduler.currentAuthorization()
+        if status == .notDetermined {
+            status = await scheduler.requestAuthorization()
+        }
+        authorization = status
+    }
+
+    func arm(endsAt: Date, recipeName: String?, now: Date = Date()) async {
+        guard TimerAlertPolicy.shouldSchedule(authorization: authorization, uiTesting: uiTesting) else {
+            await scheduler.cancelPending()
+            return
+        }
+        guard TimerAlertPolicy.fireInterval(endsAt: endsAt, now: now) != nil else {
+            await scheduler.cancelPending()
+            return
+        }
+        await scheduler.scheduleCompletion(at: endsAt, recipeName: recipeName)
+    }
+
+    func cancel() async {
+        await scheduler.cancelPending()
+    }
+}
+
+final class SystemTimerNotificationScheduler: TimerNotificationScheduling {
+    static let shared = SystemTimerNotificationScheduler()
+
+    private let center: UNUserNotificationCenter
+
+    init(center: UNUserNotificationCenter = .current()) {
+        self.center = center
+    }
+
+    func currentAuthorization() async -> TimerNotificationAuthorization {
+        Self.map(await center.notificationSettings().authorizationStatus)
+    }
+
+    func requestAuthorization() async -> TimerNotificationAuthorization {
+        do {
+            let granted = try await center.requestAuthorization(options: [.alert, .sound])
+            return granted ? .authorized : .denied
+        } catch {
+            return .denied
+        }
+    }
+
+    func scheduleCompletion(at date: Date, recipeName: String?) async {
+        await cancelPending()
+        guard let interval = TimerAlertPolicy.fireInterval(endsAt: date, now: Date()) else { return }
+        let content = UNMutableNotificationContent()
+        content.title = TimerAlertCopy.title(recipeName: recipeName)
+        content.body = TimerAlertCopy.body(recipeName: recipeName)
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: TimerAlertCopy.identifier,
+            content: content,
+            trigger: trigger
+        )
+        try? await center.add(request)
+    }
+
+    func cancelPending() async {
+        center.removePendingNotificationRequests(withIdentifiers: [TimerAlertCopy.identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [TimerAlertCopy.identifier])
+    }
+
+    static func map(_ status: UNAuthorizationStatus) -> TimerNotificationAuthorization {
+        switch status {
+        case .notDetermined: return .notDetermined
+        case .denied: return .denied
+        case .authorized, .ephemeral: return .authorized
+        case .provisional: return .provisional
+        @unknown default: return .denied
+        }
+    }
+}
+
+/// Foreground timer UI already shows completion and plays haptics, so the banner stays quiet
+/// while PourSTL is open. Background and locked-phone alerts still present normally.
+final class TimerNotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = TimerNotificationPresenter()
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        if notification.request.identifier == TimerAlertCopy.identifier {
+            return []
+        }
+        return [.banner, .sound]
+    }
+}
