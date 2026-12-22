@@ -213,9 +213,12 @@ struct TimerSheet: View {
             Haptics.success()
         }
         endsAt = nil
-        updateLiveFeedback()
-        // Leave a delivered alert in Notification Center when the scene is not active.
-        cancelAlert(clearDelivered: scenePhase == .active)
+        // Keep live feedback until the pending alert is removed so a late willPresent
+        // cannot banner a completion the timer sheet already signaled.
+        Task {
+            await alerts.cancel(clearDelivered: scenePhase == .active)
+            updateLiveFeedback()
+        }
     }
 
     private func dismissTimer() {
@@ -229,7 +232,9 @@ struct TimerSheet: View {
     }
 
     private func refreshAlertsAfterBecomingActive() async {
-        await alerts.refreshAfterSettingsChange(runningEndsAt: endsAt, recipeName: recipeName)
+        let runningEndsAt = endsAt
+        await alerts.refreshAfterSettingsChange(runningEndsAt: runningEndsAt, recipeName: recipeName)
+        guard endsAt == runningEndsAt else { return }
     }
 
     private func updateLiveFeedback() {

@@ -120,12 +120,31 @@ final class TimerNotificationTests: XCTestCase {
 
         await alerts.prepareForStart()
         async let arming: Void = alerts.arm(endsAt: endsAt, recipeName: "Negroni")
-        try? await Task.sleep(nanoseconds: 10_000_000)
+        await scheduler.waitUntilSchedulingStarted()
         await alerts.cancel(clearDelivered: true)
         await arming
 
         XCTAssertTrue(scheduler.scheduled.isEmpty)
         XCTAssertGreaterThanOrEqual(scheduler.cancelCount, 1)
+    }
+
+    @MainActor
+    func testSettingsRefreshDoesNotRearmAfterCancel() async {
+        let scheduler = FakeTimerNotificationScheduler()
+        scheduler.authorization = .denied
+        scheduler.authorizationDelayNanoseconds = 40_000_000
+        let alerts = TimerAlertController(scheduler: scheduler, uiTesting: false)
+        let endsAt = Date().addingTimeInterval(20)
+
+        await alerts.prepareForStart()
+        scheduler.authorization = .authorized
+        scheduler.resetAuthorizationReadFlag()
+        async let refresh: Void = alerts.refreshAfterSettingsChange(runningEndsAt: endsAt, recipeName: "Negroni")
+        await scheduler.waitUntilAuthorizationReadStarted()
+        await alerts.cancel(clearDelivered: true)
+        await refresh
+
+        XCTAssertTrue(scheduler.scheduled.isEmpty)
     }
 
     @MainActor
@@ -172,8 +191,33 @@ private final class FakeTimerNotificationScheduler: TimerNotificationScheduling 
     var cancelCount = 0
     var clearDeliveredCount = 0
     var scheduleDelayNanoseconds: UInt64 = 0
+    var authorizationDelayNanoseconds: UInt64 = 0
+    private var schedulingStarted = false
+    private var authorizationReadStarted = false
 
-    func currentAuthorization() async -> TimerNotificationAuthorization { authorization }
+    func currentAuthorization() async -> TimerNotificationAuthorization {
+        authorizationReadStarted = true
+        if authorizationDelayNanoseconds > 0 {
+            try? await Task.sleep(nanoseconds: authorizationDelayNanoseconds)
+        }
+        return authorization
+    }
+
+    func waitUntilSchedulingStarted() async {
+        while !schedulingStarted {
+            await Task.yield()
+        }
+    }
+
+    func waitUntilAuthorizationReadStarted() async {
+        while !authorizationReadStarted {
+            await Task.yield()
+        }
+    }
+
+    func resetAuthorizationReadFlag() {
+        authorizationReadStarted = false
+    }
 
     func requestAuthorization() async -> TimerNotificationAuthorization {
         requestCount += 1
@@ -182,6 +226,7 @@ private final class FakeTimerNotificationScheduler: TimerNotificationScheduling 
     }
 
     func scheduleCompletion(at date: Date, recipeName: String?) async {
+        schedulingStarted = true
         if scheduleDelayNanoseconds > 0 {
             try? await Task.sleep(nanoseconds: scheduleDelayNanoseconds)
         }

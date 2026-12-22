@@ -107,8 +107,9 @@ final class TimerAlertController {
     /// Re-reads Settings without prompting, then arms a running timer if alerts are now allowed.
     func refreshAfterSettingsChange(runningEndsAt: Date?, recipeName: String?) async {
         guard !uiTesting else { return }
+        let token = generation
         authorization = await scheduler.currentAuthorization()
-        guard let runningEndsAt else { return }
+        guard token == generation, let runningEndsAt else { return }
         await arm(endsAt: runningEndsAt, recipeName: recipeName)
     }
 
@@ -221,9 +222,9 @@ final class TimerNotificationPresenter: NSObject, UNUserNotificationCenterDelega
                     && UIApplication.shared.applicationState == .active
             }
             return TimerAlertPolicy.shouldPresentAlert(liveTimerProvidesFeedback: liveFeedback)
-                ? [.banner, .sound]
+                ? [.banner, .sound, .list]
                 : []
         }
-        return [.banner, .sound]
+        return [.banner, .sound, .list]
     }
 }
