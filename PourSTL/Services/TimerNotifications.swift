@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 import UserNotifications
 
 /// Copy and identifiers for the on-device timer completion alert.
@@ -33,6 +34,7 @@ protocol TimerNotificationScheduling: AnyObject {
     func requestAuthorization() async -> TimerNotificationAuthorization
     func scheduleCompletion(at date: Date, recipeName: String?) async
     func cancelPending() async
+    func clearDelivered() async
 }
 
 enum TimerAlertPolicy {
@@ -54,6 +56,18 @@ enum TimerAlertPolicy {
             return false
         }
     }
+
+    /// Keep the banner quiet only while the live timer UI is actually providing feedback.
+    static func shouldPresentAlert(liveTimerProvidesFeedback: Bool) -> Bool {
+        !liveTimerProvidesFeedback
+    }
+}
+
+/// Tracks whether the on-screen timer is currently able to signal completion.
+@MainActor
+final class TimerAlertSession {
+    static let shared = TimerAlertSession()
+    var liveTimerProvidesFeedback = false
 }
 
 /// Arms and cancels the timer alert around start, stop, completion, and sheet dismissal.
@@ -63,6 +77,8 @@ final class TimerAlertController {
     private let scheduler: TimerNotificationScheduling
     private let uiTesting: Bool
     private(set) var authorization: TimerNotificationAuthorization = .notDetermined
+    private var generation = 0
+    private var serial: Task<Void, Never>?
 
     init(
         scheduler: TimerNotificationScheduling = SystemTimerNotificationScheduler.shared,
@@ -88,20 +104,48 @@ final class TimerAlertController {
         authorization = status
     }
 
-    func arm(endsAt: Date, recipeName: String?, now: Date = Date()) async {
-        guard TimerAlertPolicy.shouldSchedule(authorization: authorization, uiTesting: uiTesting) else {
-            await scheduler.cancelPending()
-            return
-        }
-        guard TimerAlertPolicy.fireInterval(endsAt: endsAt, now: now) != nil else {
-            await scheduler.cancelPending()
-            return
-        }
-        await scheduler.scheduleCompletion(at: endsAt, recipeName: recipeName)
+    /// Re-reads Settings without prompting, then arms a running timer if alerts are now allowed.
+    func refreshAfterSettingsChange(runningEndsAt: Date?, recipeName: String?) async {
+        guard !uiTesting else { return }
+        authorization = await scheduler.currentAuthorization()
+        guard let runningEndsAt else { return }
+        await arm(endsAt: runningEndsAt, recipeName: recipeName)
     }
 
-    func cancel() async {
-        await scheduler.cancelPending()
+    func arm(endsAt: Date, recipeName: String?, now: Date = Date()) async {
+        let token = generation
+        await enqueue {
+            guard token == self.generation else { return }
+            guard TimerAlertPolicy.shouldSchedule(authorization: self.authorization, uiTesting: self.uiTesting) else {
+                await self.scheduler.cancelPending()
+                return
+            }
+            guard TimerAlertPolicy.fireInterval(endsAt: endsAt, now: now) != nil else {
+                await self.scheduler.cancelPending()
+                return
+            }
+            await self.scheduler.scheduleCompletion(at: endsAt, recipeName: recipeName)
+        }
+    }
+
+    func cancel(clearDelivered: Bool) async {
+        generation += 1
+        await enqueue {
+            await self.scheduler.cancelPending()
+            if clearDelivered {
+                await self.scheduler.clearDelivered()
+            }
+        }
+    }
+
+    private func enqueue(_ work: @escaping @MainActor () async -> Void) async {
+        let previous = serial
+        let task = Task { @MainActor in
+            await previous?.value
+            await work()
+        }
+        serial = task
+        await task.value
     }
 }
 
@@ -145,6 +189,9 @@ final class SystemTimerNotificationScheduler: TimerNotificationScheduling {
 
     func cancelPending() async {
         center.removePendingNotificationRequests(withIdentifiers: [TimerAlertCopy.identifier])
+    }
+
+    func clearDelivered() async {
         center.removeDeliveredNotifications(withIdentifiers: [TimerAlertCopy.identifier])
     }
 
@@ -160,7 +207,7 @@ final class SystemTimerNotificationScheduler: TimerNotificationScheduling {
 }
 
 /// Foreground timer UI already shows completion and plays haptics, so the banner stays quiet
-/// while PourSTL is open. Background and locked-phone alerts still present normally.
+/// while that live timer is active. Inactive scenes, relaunch, and background still present.
 final class TimerNotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = TimerNotificationPresenter()
 
@@ -169,7 +216,13 @@ final class TimerNotificationPresenter: NSObject, UNUserNotificationCenterDelega
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         if notification.request.identifier == TimerAlertCopy.identifier {
-            return []
+            let liveFeedback = await MainActor.run {
+                TimerAlertSession.shared.liveTimerProvidesFeedback
+                    && UIApplication.shared.applicationState == .active
+            }
+            return TimerAlertPolicy.shouldPresentAlert(liveTimerProvidesFeedback: liveFeedback)
+                ? [.banner, .sound]
+                : []
         }
         return [.banner, .sound]
     }

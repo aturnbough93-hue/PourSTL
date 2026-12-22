@@ -33,6 +33,11 @@ final class TimerNotificationTests: XCTestCase {
         XCTAssertFalse(TimerAlertPolicy.shouldSchedule(authorization: .authorized, uiTesting: true))
     }
 
+    func testBannerPresentsUnlessTheLiveTimerIsProvidingFeedback() {
+        XCTAssertFalse(TimerAlertPolicy.shouldPresentAlert(liveTimerProvidesFeedback: true))
+        XCTAssertTrue(TimerAlertPolicy.shouldPresentAlert(liveTimerProvidesFeedback: false))
+    }
+
     func testAuthorizationStatusMapping() {
         XCTAssertEqual(SystemTimerNotificationScheduler.map(.notDetermined), .notDetermined)
         XCTAssertEqual(SystemTimerNotificationScheduler.map(.denied), .denied)
@@ -97,10 +102,51 @@ final class TimerNotificationTests: XCTestCase {
 
         await alerts.prepareForStart()
         await alerts.arm(endsAt: Date().addingTimeInterval(45), recipeName: "Daiquiri")
-        await alerts.cancel()
-
         XCTAssertEqual(scheduler.scheduled.count, 1)
+        await alerts.cancel(clearDelivered: true)
+
+        XCTAssertTrue(scheduler.scheduled.isEmpty)
         XCTAssertEqual(scheduler.cancelCount, 1)
+        XCTAssertEqual(scheduler.clearDeliveredCount, 1)
+    }
+
+    @MainActor
+    func testCancelDuringArmDoesNotLeaveAStaleAlert() async {
+        let scheduler = FakeTimerNotificationScheduler()
+        scheduler.authorization = .authorized
+        scheduler.scheduleDelayNanoseconds = 50_000_000
+        let alerts = TimerAlertController(scheduler: scheduler, uiTesting: false)
+        let endsAt = Date().addingTimeInterval(30)
+
+        await alerts.prepareForStart()
+        async let arming: Void = alerts.arm(endsAt: endsAt, recipeName: "Negroni")
+        try? await Task.sleep(nanoseconds: 10_000_000)
+        await alerts.cancel(clearDelivered: true)
+        await arming
+
+        XCTAssertTrue(scheduler.scheduled.isEmpty)
+        XCTAssertGreaterThanOrEqual(scheduler.cancelCount, 1)
+    }
+
+    @MainActor
+    func testSettingsRefreshRearmsARunningTimer() async {
+        let scheduler = FakeTimerNotificationScheduler()
+        scheduler.authorization = .denied
+        let alerts = TimerAlertController(scheduler: scheduler, uiTesting: false)
+        let endsAt = Date().addingTimeInterval(20)
+
+        await alerts.prepareForStart()
+        await alerts.arm(endsAt: endsAt, recipeName: "Negroni")
+        XCTAssertTrue(scheduler.scheduled.isEmpty)
+        XCTAssertTrue(alerts.showsDeniedCaption)
+
+        scheduler.authorization = .authorized
+        await alerts.refreshAfterSettingsChange(runningEndsAt: endsAt, recipeName: "Negroni")
+
+        XCTAssertEqual(alerts.authorization, .authorized)
+        XCTAssertFalse(alerts.showsDeniedCaption)
+        XCTAssertEqual(scheduler.scheduled.count, 1)
+        XCTAssertEqual(scheduler.scheduled.first?.date, endsAt)
     }
 
     @MainActor
@@ -124,6 +170,8 @@ private final class FakeTimerNotificationScheduler: TimerNotificationScheduling 
     var requestCount = 0
     var scheduled: [(date: Date, recipeName: String?)] = []
     var cancelCount = 0
+    var clearDeliveredCount = 0
+    var scheduleDelayNanoseconds: UInt64 = 0
 
     func currentAuthorization() async -> TimerNotificationAuthorization { authorization }
 
@@ -134,10 +182,18 @@ private final class FakeTimerNotificationScheduler: TimerNotificationScheduling 
     }
 
     func scheduleCompletion(at date: Date, recipeName: String?) async {
+        if scheduleDelayNanoseconds > 0 {
+            try? await Task.sleep(nanoseconds: scheduleDelayNanoseconds)
+        }
         scheduled.append((date, recipeName))
     }
 
     func cancelPending() async {
         cancelCount += 1
+        scheduled.removeAll()
+    }
+
+    func clearDelivered() async {
+        clearDeliveredCount += 1
     }
 }

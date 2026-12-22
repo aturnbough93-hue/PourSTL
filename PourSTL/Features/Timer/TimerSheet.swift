@@ -13,7 +13,6 @@ struct TimerSheet: View {
     @State private var endsAt: Date? = nil
     @State private var lastWholeSecond: Int? = nil
     @State private var didComplete = false
-    @State private var alertGeneration = 0
     @State private var alerts = TimerAlertController()
 
     private let presets: [TimeInterval] = [15, 30, 45, 60, 90, 120]
@@ -47,13 +46,21 @@ struct TimerSheet: View {
                 }
             }
         }
+        .onAppear { updateLiveFeedback() }
         .onChange(of: scenePhase) { _, phase in
+            updateLiveFeedback()
             if phase == .active {
                 completeIfNeeded(at: Date())
+                Task { await refreshAlertsAfterBecomingActive() }
             }
         }
+        .onChange(of: isRunning) { _, _ in
+            updateLiveFeedback()
+        }
         .onDisappear {
-            cancelAlert()
+            endsAt = nil
+            TimerAlertSession.shared.liveTimerProvidesFeedback = false
+            cancelAlert(clearDelivered: true)
         }
     }
 
@@ -175,11 +182,10 @@ struct TimerSheet: View {
         lastWholeSecond = Int(selectedSeconds)
         didComplete = false
         Haptics.mediumTap()
-        alertGeneration += 1
-        let generation = alertGeneration
+        updateLiveFeedback()
         Task {
             await alerts.prepareForStart()
-            guard generation == alertGeneration, endsAt == ends else { return }
+            guard endsAt == ends else { return }
             await alerts.arm(endsAt: ends, recipeName: recipeName)
         }
     }
@@ -187,7 +193,8 @@ struct TimerSheet: View {
     private func stopTimer() {
         endsAt = nil
         lastWholeSecond = nil
-        cancelAlert()
+        updateLiveFeedback()
+        cancelAlert(clearDelivered: true)
         Haptics.warning()
     }
 
@@ -206,17 +213,27 @@ struct TimerSheet: View {
             Haptics.success()
         }
         endsAt = nil
-        cancelAlert()
+        updateLiveFeedback()
+        // Leave a delivered alert in Notification Center when the scene is not active.
+        cancelAlert(clearDelivered: scenePhase == .active)
     }
 
     private func dismissTimer() {
-        cancelAlert()
+        endsAt = nil
+        cancelAlert(clearDelivered: true)
         dismiss()
     }
 
-    private func cancelAlert() {
-        alertGeneration += 1
-        Task { await alerts.cancel() }
+    private func cancelAlert(clearDelivered: Bool) {
+        Task { await alerts.cancel(clearDelivered: clearDelivered) }
+    }
+
+    private func refreshAlertsAfterBecomingActive() async {
+        await alerts.refreshAfterSettingsChange(runningEndsAt: endsAt, recipeName: recipeName)
+    }
+
+    private func updateLiveFeedback() {
+        TimerAlertSession.shared.liveTimerProvidesFeedback = isRunning && scenePhase == .active
     }
 
     private func formatPreset(_ seconds: TimeInterval) -> String {
