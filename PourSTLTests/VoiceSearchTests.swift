@@ -4,32 +4,83 @@ import XCTest
 final class VoiceSearchTests: XCTestCase {
     func testPolicyRequiresRecognizerSpeechAndMicrophone() {
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: false, speech: .authorized, microphone: .authorized),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: false,
+                supportsOnDeviceRecognition: true,
+                speech: .authorized,
+                microphone: .authorized
+            ),
             .unavailable
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .restricted, microphone: .authorized),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .restricted,
+                microphone: .authorized
+            ),
             .restricted
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .denied, microphone: .authorized),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .denied,
+                microphone: .authorized
+            ),
             .denied
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .denied),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .authorized,
+                microphone: .denied
+            ),
             .denied
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .notDetermined, microphone: .authorized),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .notDetermined,
+                microphone: .authorized
+            ),
             .needsPermission
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .notDetermined),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .authorized,
+                microphone: .notDetermined
+            ),
             .needsPermission
         )
         XCTAssertEqual(
-            VoiceSearchPolicy.readiness(recognizerAvailable: true, speech: .authorized, microphone: .authorized),
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: true,
+                speech: .authorized,
+                microphone: .authorized
+            ),
             .ready
+        )
+    }
+
+    func testPolicyTreatsMissingOnDeviceRecognitionAsUnavailable() {
+        XCTAssertEqual(
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: true,
+                supportsOnDeviceRecognition: false,
+                speech: .authorized,
+                microphone: .authorized
+            ),
+            .unavailable
+        )
+        XCTAssertEqual(
+            VoiceSearchReadiness.unavailable.fallbackMessage,
+            "On-device voice search isn’t available on this device. Type a drink, ingredient, or brand instead."
         )
     }
 
@@ -98,6 +149,27 @@ final class VoiceSearchTests: XCTestCase {
     }
 
     @MainActor
+    func testUnsupportedOnDeviceRecognitionStaysUnavailableWithoutListening() async {
+        let fake = FakeVoiceRecognizer()
+        fake.available = true
+        fake.onDevice = false
+        fake.speech = .authorized
+        fake.microphone = .authorized
+        let controller = VoiceSearchController(recognizer: fake)
+
+        await controller.prepare()
+        XCTAssertEqual(controller.readiness, .unavailable)
+        controller.startListening()
+        XCTAssertEqual(controller.phase, .idle)
+        XCTAssertFalse(fake.didStart)
+        XCTAssertFalse(fake.didRequestSpeech)
+        XCTAssertFalse(fake.didRequestMicrophone)
+
+        controller.typedFallback = "Negroni"
+        XCTAssertEqual(controller.commitQuery(), "Negroni")
+    }
+
+    @MainActor
     func testSimulatedReadinessSkipsTheLiveRecognizer() async {
         let fake = FakeVoiceRecognizer()
         let controller = VoiceSearchController(recognizer: fake)
@@ -130,6 +202,7 @@ final class VoiceSearchTests: XCTestCase {
 
 private final class FakeVoiceRecognizer: VoiceRecognizing {
     var available = true
+    var onDevice = true
     var speech: SpeechAuthorizationState = .authorized
     var microphone: MicrophoneAuthorizationState = .authorized
     var didStart = false
@@ -139,6 +212,7 @@ private final class FakeVoiceRecognizer: VoiceRecognizing {
     private var onPartial: ((String) -> Void)?
 
     var isAvailable: Bool { available }
+    var supportsOnDeviceRecognition: Bool { onDevice }
 
     func speechAuthorization() -> SpeechAuthorizationState { speech }
     func microphoneAuthorization() -> MicrophoneAuthorizationState { microphone }

@@ -12,8 +12,6 @@ targets:
       - path: PourSTL
         excludes:
           - Info.plist
-      - path: PourSTL.storekit
-        buildPhase: resources
     info:
       path: PourSTL/Info.plist
       properties:

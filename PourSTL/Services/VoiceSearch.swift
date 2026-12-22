@@ -40,7 +40,7 @@ enum VoiceSearchReadiness: Equatable {
         case .restricted:
             return "This device doesn’t allow PourSTL to use speech recognition. Type a drink, ingredient, or brand instead."
         case .unavailable:
-            return "Voice search can’t run on this device right now. Type a drink, ingredient, or brand instead."
+            return "On-device voice search isn’t available on this device. Type a drink, ingredient, or brand instead."
         }
     }
 
@@ -50,10 +50,11 @@ enum VoiceSearchReadiness: Equatable {
 enum VoiceSearchPolicy {
     static func readiness(
         recognizerAvailable: Bool,
+        supportsOnDeviceRecognition: Bool,
         speech: SpeechAuthorizationState,
         microphone: MicrophoneAuthorizationState
     ) -> VoiceSearchReadiness {
-        guard recognizerAvailable else { return .unavailable }
+        guard recognizerAvailable, supportsOnDeviceRecognition else { return .unavailable }
         if speech == .restricted { return .restricted }
         if speech == .denied || microphone == .denied { return .denied }
         if speech == .notDetermined || microphone == .notDetermined { return .needsPermission }
@@ -117,6 +118,7 @@ final class VoiceSearchController: ObservableObject {
         var microphone = recognizer.microphoneAuthorization()
         var decision = VoiceSearchPolicy.readiness(
             recognizerAvailable: recognizer.isAvailable,
+            supportsOnDeviceRecognition: recognizer.supportsOnDeviceRecognition,
             speech: speech,
             microphone: microphone
         )
@@ -132,6 +134,7 @@ final class VoiceSearchController: ObservableObject {
         }
         decision = VoiceSearchPolicy.readiness(
             recognizerAvailable: recognizer.isAvailable,
+            supportsOnDeviceRecognition: recognizer.supportsOnDeviceRecognition,
             speech: speech,
             microphone: microphone
         )
@@ -194,6 +197,7 @@ final class VoiceSearchController: ObservableObject {
 
 protocol VoiceRecognizing: AnyObject {
     var isAvailable: Bool { get }
+    var supportsOnDeviceRecognition: Bool { get }
     func speechAuthorization() -> SpeechAuthorizationState
     func microphoneAuthorization() -> MicrophoneAuthorizationState
     func requestSpeechAuthorization() async -> SpeechAuthorizationState
@@ -218,6 +222,7 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
     }
 
     var isAvailable: Bool { recognizer?.isAvailable == true }
+    var supportsOnDeviceRecognition: Bool { recognizer?.supportsOnDeviceRecognition == true }
 
     func speechAuthorization() -> SpeechAuthorizationState {
         SpeechAuthorizationState(SFSpeechRecognizer.authorizationStatus())
@@ -253,12 +258,14 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
             onError("Speech recognition isn’t available right now.")
             return
         }
+        guard recognizer.supportsOnDeviceRecognition else {
+            onError("On-device speech recognition isn’t available on this device.")
+            return
+        }
 
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-        if recognizer.supportsOnDeviceRecognition {
-            request.requiresOnDeviceRecognition = true
-        }
+        request.requiresOnDeviceRecognition = true
         self.request = request
 
         let session = AVAudioSession.sharedInstance()
