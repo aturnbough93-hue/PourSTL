@@ -1,5 +1,20 @@
 # Pour App Coordination Log
 
+## Current public source, December 21, 2026
+
+Use https://pourstl.com only. Do not cite pages.dev hostnames, the old Pour site, Netlify, or the November 26 handoff as current product status.
+
+Checked against the live homepage tonight:
+
+- Product name is PourSTL.
+- The public site is https://pourstl.com.
+- PourSTL Web is live at https://pourstl.com/try. It has 31 classic recipes, custom recipes, My Bar, shopping, scaling, timers, and the Bar Assistant. Data stays in the browser.
+- Privacy is https://pourstl.com/privacy. Support is https://pourstl.com/support.
+- The homepage says the iPhone app and Pro subscriptions will be available through the App Store, and that the public iPhone download opens with that release. The site does not publish a TestFlight link. Do not invent one.
+- Andrew confirmed the iPhone build is in TestFlight beta. Treat that as an owner fact, not as public marketing copy.
+
+Ignore these as sources of truth: barpour.pages.dev, barpour-7hb.pages.dev, and pourstl.pages.dev. They are not the product.
+
 ## Current review assignment, December 21, 2026
 
 Use CodeRabbit for PourSTL pull request reviews, including StoreKit and
@@ -14,49 +29,25 @@ retrying a bot-authored PR. For native changes, record results from
 current revision. CodeRabbit can review the changes and test evidence.
 A maintainer still owns release decisions.
 
-## Coordination update, 2026-12-21 (automation pass)
+## Coordination update, 2026-12-21 (pourstl.com pass)
 
-- **Devin status.** Payment from Nov 10 ($113.90) still blocks new sessions and Mac computer access for iOS simulator QA / Computer Use. Same wall. Clear it at https://app.devin.ai/settings/plans to unlock the Mac for testing + Perplexity assistance when coding or QA is needed. No new Cognition payment emails since the Dec 18 decline notices. Public pricing: Pro $20, Max $200, Teams from $80. Devin operational.
-- **Site.** https://pourstl.com returns HTTP 200 with solid security headers (strong CSP default-src 'none', frame-ancestors 'none', Permissions-Policy, nosniff, HSTS, X-Frame-Options DENY). Healthy.
-- **Repo / open work.** PR #92 (accounts/cloud sync + Supabase) still open. PR #103 (Bump github/codeql-action from 3 to 4) open. Native CI still not starting because of the GitHub billing lock. Do not merge until a Mac run of scripts/test_ios.sh + scripts/qa_simulator_pass.sh is recorded.
-- **Beta checklist.** BETA_CHECKLIST.md followed. Native verification (VoiceOver, AX5, physical device, sandbox purchases) still pending Mac/Devin. Automated checks (CI, simulator QA workflows) in place. ios-app-builder skill reviewed and ready for any SwiftUI source updates.
-- **Apple.** Developer account active. Team ID, ASC API keys, Sign in with Apple stay out of the repo (correctly). Secrets stay out of git. Linear AND-20 still In Progress for TestFlight setup. AND-31 tracker In Progress.
-- **Bots/tools utilized (≥5):** Gmail search + get_message (Devin + Grok automation emails including payment declines), GitHub (tree, files, list PRs, get_file_contents, push this update), web search (Devin billing/status/pricing), bash curl (site health + headers), Linear (list issues AND-20/AND-31 etc.), ios-app-builder + skill-creator skills reviewed.
-
-## Assignments
-
-1. **Augment.** Review PR #92 for non-Mac compile/account-flow issues. Follow `.augment-guidelines`.
-2. **Codex.** Keep PR #92 current with main.
-3. **CodeRabbit.** Review changes and flag missing test evidence. PR #92 still needs macOS results before merge.
-4. **Grok.** Continue daily coordination logging here, Notion, Linear AND-20/AND-31, Slack #pour. No TestFlight until Team ID + API key exist. Utilize unassigned bots for quality/security checks. Use ios-app-builder skill for any iOS source updates.
-5. **Devin (when payment cleared).** Run Mac simulator QA + Perplexity assistance on current revision.
-
-## Logging
-
-Grok, 2026-12-21 ~05:25 PT. Emails checked (Devin payment last declines + automation notes), site verified healthy, checklist confirmed, changes logged in this commit. All available bots coordinated. Skills (ios-app-builder, skill-creator) ready for builds.
-
----
-
-## Coordination update, 2026-12-20 (automation pass)
-
-- **Devin status.** Payment from Nov 10 ($113.90) still blocks new sessions and Mac computer access for iOS simulator QA / Computer Use. Same wall. Clear it at https://app.devin.ai/settings/plans to unlock the Mac for testing + Perplexity assistance when coding or QA is needed. No new emails from Cognition since Dec 6 reminder. Status pages and public info show Devin operational with current pricing (Pro $20, Max $200).
-- **Site.** https://pourstl.com returns HTTP 200 with solid security headers (strong CSP default-src 'none', frame-ancestors 'none', Permissions-Policy, nosniff, HSTS, X-Frame-Options DENY). Healthy.
-- **Repo / open work.** PR #92 (accounts/cloud sync + Supabase) still open. PR #103 (Bump github/codeql-action from 3 to 4) open. Native CI not starting because of the GitHub billing lock. Do not merge until a Mac run of scripts/test_ios.sh + scripts/qa_simulator_pass.sh is recorded.
-- **Beta checklist.** BETA_CHECKLIST.md followed. Native verification (VoiceOver, AX5, physical device, sandbox purchases) still pending Mac/Devin. Automated checks (CI, simulator QA workflows) in place.
-- **Apple.** Developer account active. Team ID, ASC API keys, Sign in with Apple stay out of the repo (correctly). Secrets stay out of git. Recent email notes PourSTL Team ID + COBRA urgent. Linear AND-20 still In Progress for TestFlight setup.
-- **Bots/tools utilized (≥5):** Gmail search (Devin + Grok automation emails including Team ID/COBRA), GitHub (tree, files, list PRs, get_file_contents, create_or_update this file), web search (Devin billing/status), bash curl (site health + headers), ios-app-builder + skill-creator skills reviewed, Linear/Notion available for follow-up.
+- **Public product.** https://pourstl.com is the only site. Web app is at /try. iPhone public download is still described on the site as the App Store release.
+- **TestFlight.** Owner says the iPhone app is in TestFlight beta. That fact is not on the website. Bots must not offer a beta URL.
+- **Repo / open work.** PR #92 (accounts and cloud sync) is still open. PR #103 (CodeQL action bump) is still open. Do not merge native work without a recorded Mac run of the iOS test and simulator QA scripts.
+- **Apple tracker.** AND-20 stays the TestFlight setup issue. Do not repeat "no Team ID" or "no Apple account" from the November handoff.
+- **Bots.** Grok, Codex, CodeRabbit, Augment, and Devin (when reinstated) read this file, https://pourstl.com, Linear, and Notion. Older coordination lines that say "No TestFlight until Team ID + API key exist" are retired.
 
 ## Assignments
 
-1. **Augment.** Review PR #92 for non-Mac compile/account-flow issues. Follow `.augment-guidelines`.
-2. **Codex.** Keep PR #92 current with main.
+1. **Augment.** Review PR #92 for non-Mac compile and account-flow issues. Follow `.augment-guidelines`. Product copy comes from pourstl.com.
+2. **Codex.** Keep PR #92 current with main. Do not describe the product from pages.dev or the November handoff.
 3. **CodeRabbit.** Review changes and flag missing test evidence. PR #92 still needs macOS results before merge.
-4. **Grok.** Continue daily coordination logging here, Notion, Linear AND-20/AND-31, Slack #pour. No TestFlight until Team ID + API key exist. Utilize unassigned bots for quality/security checks. Use ios-app-builder skill for any iOS source updates.
-5. **Devin (when payment cleared).** Run Mac simulator QA + Perplexity assistance on current revision.
+4. **Grok.** Log from https://pourstl.com, this file, Linear AND-20 and AND-31, and Notion. Do not publish a TestFlight link.
+5. **Devin (when payment is cleared and Andrew reinstates it).** Run Mac simulator QA on the current revision. Do not treat barpour.pages.dev as the site.
 
 ## Logging
 
-Grok, 2026-12-20 ~05:20 PT. Emails checked (Devin payment last reminder + automation notes + Team ID/COBRA), site verified healthy, checklist confirmed, changes logged in this commit. All available bots coordinated. Skills (ios-app-builder, skill-creator) ready for builds.
+Grok, 2026-12-21 ~21:54 PT. Live homepage re-read. Canonical URL locked to https://pourstl.com. Stale pages.dev and November "no TestFlight" instructions retired in this file.
 
 ---
 
