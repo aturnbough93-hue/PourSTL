@@ -192,8 +192,7 @@ struct RecipeEditorView: View {
         let amountField = TextField("1.5", value: line.amount, format: .number)
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
-            .frame(minWidth: 60)
-            .fixedSize(horizontal: true, vertical: false)
+            .frame(minWidth: 60, maxWidth: dynamicTypeSize.isAccessibilitySize ? 160 : 88)
             .accessibilityLabel("Measure for \(line.wrappedValue.name.isEmpty ? "ingredient" : line.wrappedValue.name)")
         let unitPicker = Picker("Unit", selection: line.unit) {
             ForEach(BarUnit.allCases, id: \.self) { unit in

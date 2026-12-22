@@ -472,12 +472,26 @@ struct RecipeDetailView: View {
             if recipeDeleted {
                 PourColor.background
                     .ignoresSafeArea()
+                    .onAppear {
+                        if !showEdit { dismiss() }
+                    }
             } else {
                 recipeContent
             }
         }
-        .onChange(of: recipeDeleted) { _, deleted in
-            if deleted { dismiss() }
+        .sheet(isPresented: $showEdit, onDismiss: {
+            if recipeDeleted { dismiss() }
+        }) {
+            if recipeDeleted {
+                PourColor.background
+            } else {
+                RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
+                    recipeDeleted = true
+                }
+            }
+        }
+        .onChange(of: showEdit) { _, isPresented in
+            if !isPresented && recipeDeleted { dismiss() }
         }
     }
 
@@ -523,13 +537,6 @@ struct RecipeDetailView: View {
             }
         }
         .sheet(isPresented: $showTimer) { TimerSheet(recipeName: recipe.name) }
-        .sheet(isPresented: $showEdit, onDismiss: {
-            if recipeDeleted { dismiss() }
-        }) {
-            RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
-                recipeDeleted = true
-            }
-        }
         .sheet(isPresented: $showServiceTools) {
             RecipeServiceTools(recipe: recipe, servings: $servings, unit: effectiveUnit, opensMenuPricing: openMenuPricing)
         }

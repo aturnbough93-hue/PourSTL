@@ -398,8 +398,9 @@ struct DrinkCard: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .padding(10)
+                    .frame(maxWidth: .infinity, minHeight: 110, alignment: .bottomLeading)
             }
-            .frame(maxWidth: .infinity, minHeight: 110)
+            .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {
