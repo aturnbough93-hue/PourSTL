@@ -1,5 +1,18 @@
 # Pour App Coordination Log
 
+## Coordination update, 2026-12-23 (Grok multi-bot pass)
+
+- **Devin status.** Still paused per Dec 21 assignment. Payment wall (Nov 10 $113.90 + Dec 13 $20 Stripe declines) remains. New emails confirm Devin for iOS is live on the App Store (Cognition), plus prior authorizations, but no reinstatement from Andrew. No Mac computer access for iOS simulator QA / Computer Use / Perplexity help. Clear at https://app.devin.ai/settings/plans. Keep paused until Andrew explicitly reinstates.
+- **Site.** https://pourstl.com returns HTTP 200 with strong headers (CSP, HSTS, nosniff, X-Frame-Options DENY). Healthy. Web app at /try live. No public TestFlight link (correct).
+- **Open work.** Open PRs: #112 (classic drink art + on-device voice search + App Store copy), #105 (launch-readiness form/recipe/accessibility fixes), #104 (local timer alerts), #103 (CodeQL bump), #92 (accounts/cloud sync + Supabase). Native CI blocked by GitHub billing lock. Do not merge any native changes until Mac run of scripts/test_ios.sh + scripts/qa_simulator_pass.sh is recorded for that revision.
+- **Beta checklist.** BETA_CHECKLIST.md followed. Evidence still required for unit/UI tests on iOS 17+ simulator, VoiceOver/Dynamic Type/Reduce Motion, StoreKit sandbox, and physical device checks before next TestFlight.
+- **Bots utilized (5+).** Grok (this log + site check + email review for Devin), Cursor agents (open PRs #112/#105/#104), CodeRabbit (reviews), Augment (PR #92), Codex (PR #92 rebase readiness). Devin held. Perplexity assistance noted for when Devin is reinstated for testing. ios-app-builder patterns confirmed for SwiftUI changes.
+- **Next.** Clear Devin payment or continue with Cursor/CodeRabbit for non-Mac work. Record Mac QA before any merge. Owner retains release decisions. All changes logged in GitHub.
+
+Grok, 2026-12-23 ~05:16 PT.
+
+---
+
 ## Coordination update, 2026-12-22 (Grok multi-bot pass)
 
 - **Devin status.** Still paused. Nov 10 $113.90 payment wall + Dec 13 $20 Stripe declines remain. No Mac computer access for iOS simulator QA / Computer Use / Perplexity help. Clear at https://app.devin.ai/settings/plans. Keep paused until Andrew explicitly reinstates (per Dec 21 assignment).
