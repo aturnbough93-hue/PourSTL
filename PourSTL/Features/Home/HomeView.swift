@@ -21,7 +21,6 @@ struct HomeView: View {
     }
     @State private var path = NavigationPath()
     @State private var showAssistant = false
-    @State private var showVoiceStub = false
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
@@ -98,11 +97,6 @@ struct HomeView: View {
                         Button { showAssistant = true } label: {
                             Label("Bar Assistant", systemImage: "sparkles")
                         }
-                        Section("Coming soon") {
-                            Button { showVoiceStub = true } label: {
-                                Label("Voice search", systemImage: "mic")
-                            }
-                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundStyle(PourColor.textSecondary)
@@ -126,8 +120,7 @@ struct HomeView: View {
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }
             .sheet(isPresented: $showEventUpsell) { ProUpsellView() }
-            .sheet(isPresented: $showVoiceStub) { VoiceSearchPlaceholderView() }
-            .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showSettings, onDismiss: replayOnboardingIfRequested) { SettingsView() }
             .sheet(isPresented: $showVenueSheet) { VenueSheet() }
             .sheet(isPresented: $showNewRecipe) { RecipeEditorView() }
         }
@@ -137,6 +130,12 @@ struct HomeView: View {
         .onChange(of: recipes.count) { _, _ in
             openPendingRecipe()
         }
+    }
+
+    private func replayOnboardingIfRequested() {
+        guard settings.shouldReplayOnboarding else { return }
+        settings.shouldReplayOnboarding = false
+        settings.hasCompletedOnboarding = false
     }
 
     private func openPendingRecipe() {
@@ -392,14 +391,16 @@ struct DrinkCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
-                    .frame(height: 110)
 
                 Text(recipe.name)
                     .font(.headline)
                     .foregroundStyle(.white)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                     .padding(10)
+                    .frame(maxWidth: .infinity, minHeight: 110, alignment: .bottomLeading)
             }
+            .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {

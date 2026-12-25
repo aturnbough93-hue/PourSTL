@@ -151,6 +151,7 @@ struct Measure: Equatable {
     /// Display string in the measure's own unit.
     func formattedNative() -> String {
         if unit == .topUp { return BarUnit.topUp.displayName }
+        if unit == .rinse && amount == 0 { return BarUnit.rinse.displayName }
         let value = Self.displayAmount(amount, for: unit)
         let label = Self.pluralized(unit, amount: value)
         return label.isEmpty ? Self.formatNumber(value) : "\(Self.formatNumber(value)) \(label)"

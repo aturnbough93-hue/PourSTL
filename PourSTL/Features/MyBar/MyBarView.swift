@@ -555,6 +555,7 @@ struct InventoryEditSheet: View {
                                             .padding(.vertical, 7)
                                             .background(PourColor.surface, in: Capsule())
                                     }
+                                    .buttonStyle(.borderless)
                                     .accessibilityLabel("Add \(suggestion)")
                                     .accessibilityAddTraits(.isButton)
                                 }

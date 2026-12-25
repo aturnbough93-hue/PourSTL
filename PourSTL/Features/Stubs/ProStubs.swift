@@ -2,39 +2,6 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
-struct VoiceSearchPlaceholderView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Image(systemName: "mic")
-                    .font(.system(size: 56, weight: .regular))
-                    .foregroundStyle(PourColor.accent)
-                    .accessibilityHidden(true)
-                Text("Voice search")
-                    .font(.pourTitle2)
-                    .foregroundStyle(PourColor.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Voice search is coming soon. For now, type a drink, ingredient, or brand into search on Home.")
-                    .font(.body)
-                    .foregroundStyle(PourColor.textSecondary)
-                    .multilineTextAlignment(.center)
-                Button("OK") { dismiss() }
-                    .buttonStyle(PourPrimaryButtonStyle())
-                    .padding(.top, 12)
-                    .accessibilityLabel("OK")
-                    .accessibilityAddTraits(.isButton)
-            }
-            .padding(32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(PourColor.background)
-            .navigationTitle("Voice Search")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-}
-
 struct ProUpsellView: View {
     @Environment(ProEntitlementStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -602,7 +569,7 @@ struct VenueSheet: View {
             List {
                 if venues.isEmpty {
                     Section {
-                        Text("No venues yet. Add your workplace to check in and surface its menu during a shift.")
+                        Text("No venues yet. Add your workplace to check in. Home shows a Checked in banner for the venue you select.")
                             .font(.subheadline)
                             .foregroundStyle(PourColor.textSecondary)
                             .listRowBackground(PourColor.card)
@@ -625,6 +592,7 @@ struct VenueSheet: View {
                                 Button(venue.isCheckedIn ? "Check out" : "Check in") {
                                     toggleCheckIn(venue)
                                 }
+                                .buttonStyle(.borderless)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(PourColor.accent)
                                 .accessibilityLabel(venue.isCheckedIn ? "Check out of \(venue.name)" : "Check in to \(venue.name)")
@@ -652,6 +620,7 @@ struct VenueSheet: View {
                                 Haptics.success()
                             }
                         }
+                        .buttonStyle(.borderless)
                         .disabled(IngredientNormalizer.normalize(newVenueName).isEmpty)
                         .foregroundStyle(PourColor.accent)
                         .accessibilityLabel("Add venue")
