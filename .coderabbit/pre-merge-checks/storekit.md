@@ -6,7 +6,7 @@ report: platform
 paths:
   - "PourSTL/App/PourSTLApp.swift"
   - "PourSTL/Services/Pro*.swift"
-  - "PourSTL/Features/Stubs/ProStubs.swift"
+  - "PourSTL/Features/Pro/ProTools.swift"
   - "PourSTLTests/Pro*.swift"
   - "PourSTL.storekit"
   - "PourSTL.xcodeproj/xcshareddata/xcschemes/*.xcscheme"

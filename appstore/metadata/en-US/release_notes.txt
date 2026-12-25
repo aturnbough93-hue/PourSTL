@@ -1,1 +1,1 @@
-Initial PourSTL release for internal TestFlight testing.
+Pour 1.0 brings 31 classic recipes with drink photography, offline search and on-device voice search, haptic prep timers, a batch calculator, and custom recipes.

@@ -29,7 +29,7 @@ supersede the historical integration counts below.
 The current release integrates the root Apple touch icon, StoreKit purchase and
 restore flow, offline Bar Assistant, and simulator QA pull requests. The approved
 production icon is preserved. Cloudflare is already hosting the public website
-at **https://barpour-7hb.pages.dev**; the browser demo remains at `/try.html`.
+at **https://pourstl.com**; the browser demo remains at `/try.html`.
 
 Additional fixes address SwiftData actor isolation, negative/decimal and invalid
 scaled measures, recipe-name ambiguity, ingredient matching, stock-question
