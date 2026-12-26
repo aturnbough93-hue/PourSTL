@@ -324,6 +324,13 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("does not add analytics", privacy)
         self.assertNotIn("website has no analytics scripts", homepage)
 
+    def test_privacy_discloses_on_device_timer_alerts(self):
+        privacy = self.sources[SITE / "privacy.html"]
+        support = self.sources[SITE / "support.html"]
+        self.assertIn("Timer alerts stay on the device", privacy)
+        self.assertIn("does not send timer events anywhere", privacy)
+        self.assertIn("allow notifications when the timer asks", support)
+
     def test_empty_overlay_tap_closes_mobile_menu_without_falling_through(self):
         """AND-6: iPhone Safari often does not click a non-interactive overlay."""
         script = (SITE / "site.js").read_text()

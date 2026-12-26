@@ -38,7 +38,7 @@
 <main>
   <a href="/">← Back to PourSTL</a>
   <h1>Your bar, on your device.</h1>
-  <p>Updated November 27, 2026. This page describes PourSTL Web, the iPhone app, this website, and the separate Bar Assistant API.</p>
+  <p>Updated December 22, 2026. This page describes PourSTL Web, the iPhone app, this website, and the separate Bar Assistant API.</p>
   <h2>The current iPhone app</h2>
   <p>PourSTL stores recipes, ingredient lists, inventory, shopping lists, favorites, venue names and check-in state, and preferences locally. Venue check-in is a label you select in the app; it does not use your location. The current code does not include an account service, advertising SDK, analytics SDK, or a network service for uploading this data.</p>
   <p>When you use the Share action, recipe text goes to the app or person you select in the iOS share sheet. That destination handles the shared text under its own privacy practices.</p>
@@ -54,6 +54,7 @@
   <p>Local storage does not mean a separate backup. Device backups may include app data, depending on your Apple settings. The current app does not provide cloud sync or a complete export-and-restore feature. Removing the app removes its local data; copies in device backups and anything you shared elsewhere are managed separately.</p>
   <h2>Permissions and future features</h2>
   <p>Barcode scanning uses the camera only to read a barcode on this device. PourSTL does not store camera images and does not send them anywhere. The barcode and the bottle name you confirm stay with the rest of your local inventory. You can enter a barcode or ingredient manually if camera access is unavailable.</p>
+  <p>The prep timer can ask for notification permission so PourSTL can alert you when a shake, stir, or rest finishes if the iPhone is locked or PourSTL is in the background. Timer alerts stay on the device. PourSTL does not use notifications for marketing, and it does not send timer events anywhere. If you decline, the timer still runs while PourSTL is open.</p>
   <p>Voice search, cloud sync, and team features are planned. The current app does not implement microphone or speech recording. Before app features with new data handling ship, this page and the relevant permission explanations will describe their data use.</p>
   <h2>This website</h2>
   <p>This site serves its own images, styles, and scripts through Cloudflare Pages. It has no advertising or signup forms. Cloudflare may inject its cookieless Web Analytics script to measure website visits and page performance. This does not upload your recipes, inventory, shopping list, or favorites.</p>
