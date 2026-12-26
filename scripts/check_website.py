@@ -259,14 +259,14 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", sitemap)
 
     def test_support_and_privacy_use_owner_support_email(self):
-        support_email = "mailto:Aturnbough@pourstl.com"
-        security_email = "mailto:Aturnbough@pourstl.com?subject=PourSTL%20Security%20Report"
+        support_email = "mailto:aturnbough93-1djw53@mail.grokbot.com"
+        security_email = "mailto:aturnbough93-1djw53@mail.grokbot.com?subject=PourSTL%20Security%20Report"
         for name in ("support.html", "privacy.html"):
             with self.subTest(page=name):
                 source = self.sources[SITE / name]
                 self.assertIn(support_email, source)
                 self.assertIn(security_email, source)
-        for name in ("support.html", "privacy.html", "index.html"):
+        for name in ("support.html", "privacy.html", "index.html", "try.html", "404.html"):
             with self.subTest(page=name):
                 self.assertNotIn("github.com", self.sources[SITE / name])
         lowered = "\n".join(self.sources.values()).lower()
