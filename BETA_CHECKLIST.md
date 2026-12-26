@@ -47,7 +47,7 @@ source review or a historical simulator run.
 - [ ] Custom recipe save/edit
 - [ ] Deep links `pourstl://` (legacy `pour://` remains supported)
 - [ ] Settings persist (appearance, units)
-- [ ] Settings → Support links open the expected pages in the browser: [Get support](https://pourstl.com/support), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com)
+- [ ] Settings → Support links open the expected destinations: [Get support](https://pourstl.com/support), Email support (`mailto:aturnbough93-1djw53@mail.grokbot.com`), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com)
 
 ## Accessibility (required for App Store)
 - [ ] VoiceOver full navigation, meaningful labels on all controls
@@ -64,7 +64,7 @@ source review or a historical simulator run.
 - [ ] Archive + upload performed with the manual **TestFlight upload** workflow or `scripts/testflight_upload.sh`; record build number and commit
 - [ ] Build reaches App Store Connect `VALID` and is assigned to the intended internal group
 - [ ] Beta App Description + What to Test filled from `appstore/testflight/`
-- [ ] TestFlight beta feedback email set in App Store Connect (separate from the app’s **Get support** link)
+- [ ] TestFlight beta feedback email set in App Store Connect to `aturnbough93-1djw53@mail.grokbot.com` (the same official support mailbox as the website and app)
 - [ ] Internal testers are App Store Connect users and members of the selected internal group
 - [ ] External requires first build review
 - [ ] Screenshots match actual UI (no mockups) and are freshly captured from the candidate build

@@ -54,7 +54,8 @@ Canonical and social metadata, robots, and the sitemap use `https://pourstl.com`
 Cloudflare deploys the `main` branch from GitHub to project `pourstl`.
 See [the website README](../website/README.md) to preview and verify changes.
 The iPhone app’s Settings → Support links use the canonical host:
-**Get support** opens `https://pourstl.com/support`, **Privacy policy** opens
+**Get support** opens `https://pourstl.com/support`, **Email support** opens
+`mailto:aturnbough93-1djw53@mail.grokbot.com`, **Privacy policy** opens
 `https://pourstl.com/privacy`, and **PourSTL website** opens `https://pourstl.com`.
 The store-recovery screen’s **Get help** also opens `https://pourstl.com/support`.
 Do not add a redirect from the Pages hostname in this repo.

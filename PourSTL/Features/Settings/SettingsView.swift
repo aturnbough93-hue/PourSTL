@@ -5,6 +5,8 @@ enum SiteLinks {
     static let home = URL(string: "https://pourstl.com")!
     static let privacy = URL(string: "https://pourstl.com/privacy")!
     static let support = URL(string: "https://pourstl.com/support")!
+    static let supportEmail = "aturnbough93-1djw53@mail.grokbot.com"
+    static let supportMailto = URL(string: "mailto:\(supportEmail)")!
 }
 
 struct SettingsView: View {
@@ -41,6 +43,16 @@ struct SettingsView: View {
         .accessibilityLabel(title)
         .accessibilityHint("Opens \(url.host() ?? "the website") in your browser")
         .accessibilityIdentifier(url.absoluteString)
+    }
+
+    private func emailSupportLink() -> some View {
+        Link(destination: SiteLinks.supportMailto) {
+            Label("Email support", systemImage: "envelope")
+                .foregroundStyle(PourColor.textPrimary)
+        }
+        .accessibilityLabel("Email support")
+        .accessibilityHint("Opens Mail to write to \(SiteLinks.supportEmail)")
+        .accessibilityIdentifier(SiteLinks.supportMailto.absoluteString)
     }
 
     var body: some View {
@@ -112,6 +124,7 @@ struct SettingsView: View {
 
                 Section("Support") {
                     siteLink("Get support", systemImage: "questionmark.bubble", url: SiteLinks.support)
+                    emailSupportLink()
                     siteLink("Privacy policy", systemImage: "hand.raised", url: SiteLinks.privacy)
                     siteLink("PourSTL website", systemImage: "safari", url: SiteLinks.home)
                     Button {
