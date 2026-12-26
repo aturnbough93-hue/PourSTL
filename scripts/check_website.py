@@ -235,8 +235,8 @@ class WebsiteChecks(unittest.TestCase):
             paths.add(parsed.path)
             target = local_target(SITE / "index.html", parsed.path)
             self.assertTrue(target[0].is_file(), parsed.path)
-        self.assertIn("/privacy.html", paths)
-        self.assertIn("/support.html", paths)
+        self.assertIn("/privacy", paths)
+        self.assertIn("/support", paths)
 
     def test_subpages_share_the_existing_social_image(self):
         origin = "https://pourstl.com"
@@ -258,18 +258,20 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", robots)
         self.assertNotIn("pourstl.pages.dev", sitemap)
 
-    def test_support_points_at_github_issues_without_an_email(self):
-        source = self.sources[SITE / "support.html"]
-        self.assertIn("https://github.com/aturnbough93-hue/PourSTL/issues", source)
+    def test_support_and_privacy_use_owner_support_email(self):
+        support_email = "mailto:Aturnbough@pourstl.com"
+        security_email = "mailto:Aturnbough@pourstl.com?subject=PourSTL%20Security%20Report"
+        for name in ("support.html", "privacy.html"):
+            with self.subTest(page=name):
+                source = self.sources[SITE / name]
+                self.assertIn(support_email, source)
+                self.assertIn(security_email, source)
+        for name in ("support.html", "privacy.html", "index.html"):
+            with self.subTest(page=name):
+                self.assertNotIn("github.com", self.sources[SITE / name])
         lowered = "\n".join(self.sources.values()).lower()
         self.assertNotIn("support@", lowered)
         self.assertNotIn("@example.com", lowered)
-
-    def test_support_and_privacy_link_to_private_vulnerability_reporting(self):
-        report_url = "https://github.com/aturnbough93-hue/PourSTL/security/advisories/new"
-        for name in ("support.html", "privacy.html"):
-            with self.subTest(page=name):
-                self.assertIn(report_url, self.pages[SITE / name].links)
 
     def test_homepage_explains_both_tiers_and_links_to_the_web_app(self):
         homepage = self.sources[SITE / "index.html"]
