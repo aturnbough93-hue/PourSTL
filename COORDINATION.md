@@ -1,5 +1,18 @@
 # Pour App Coordination Log
 
+## Coordination update, 2026-12-26 (Grok multi-bot pass)
+
+- **Devin status.** Still paused per Dec 21 assignment. Payment wall (Nov 10 $113.90 + Dec 13 $20 Stripe declines) remains. Cognition emails confirm Devin for iOS is live on the App Store. No reinstatement from Andrew. No Mac computer access for iOS simulator QA / Computer Use / Perplexity help. Clear at https://app.devin.ai/settings/plans. Keep paused until Andrew explicitly reinstates.
+- **Site.** https://pourstl.com returns HTTP 200 with strong headers (CSP default-src 'none', HSTS, nosniff, X-Frame-Options DENY, Permissions-Policy). Healthy. Web app at /try live. No public TestFlight link (correct).
+- **Open work.** New PRs #124 and #123 (set official support email to aturnbough93-1djw53@mail.grokbot.com across website, app Settings, docs, checks). Prior open: #112 (classic drink art + on-device voice search + App Store copy), #105 (launch-readiness form/recipe/accessibility fixes), #104 (local timer alerts), #103 (CodeQL bump), #92 (accounts/cloud sync + Supabase). Native CI blocked by GitHub billing lock. Do not merge any native changes until Mac run of scripts/test_ios.sh + scripts/qa_simulator_pass.sh is recorded for that revision. PR bodies note Linux checks passed, Mac required.
+- **Beta checklist.** BETA_CHECKLIST.md followed. Evidence still required for unit/UI tests on iOS 17+ simulator, VoiceOver/Dynamic Type/Reduce Motion, StoreKit sandbox, and physical device checks before next TestFlight.
+- **Bots utilized (5+).** Grok (this log + site check + email review for Devin + checklist audit), Cursor agents (new PRs #124/#123 + open #112/#105 with Bugbot reviews), CodeRabbit (reviews on #92), Augment (PR #92 non-Mac), Codex (PR #92 readiness). Devin held. Perplexity assistance noted for when Devin is reinstated for testing. ios-app-builder patterns confirmed for SwiftUI changes. docs/DEVIN_CONTRIBUTIONS.md reviewed. skill-creator available for new skills if needed.
+- **Next.** Clear Devin payment or continue with Cursor/CodeRabbit for non-Mac work. Record Mac QA before any merge. Owner retains release decisions. All changes logged in GitHub. Use at least 5 bots per build task.
+
+Grok, 2026-12-26 ~05:16 PT.
+
+---
+
 ## Coordination update, 2026-12-25 (Grok multi-bot pass)
 
 - **Devin status.** Still paused per Dec 21 assignment. Payment wall (Nov 10 $113.90 + Dec 13 $20 Stripe declines) remains. Cognition emails confirm Devin for iOS is live on the App Store (sessions, diffs, PRs, Voice). No reinstatement from Andrew. No Mac computer access for iOS simulator QA / Computer Use / Perplexity help. Clear at https://app.devin.ai/settings/plans. Keep paused until Andrew explicitly reinstates.
