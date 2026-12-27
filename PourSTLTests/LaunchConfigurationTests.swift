@@ -50,5 +50,7 @@ final class LaunchConfigurationTests: XCTestCase {
         XCTAssertEqual(SiteLinks.home.absoluteString, "https://pourstl.com")
         XCTAssertEqual(SiteLinks.privacy.absoluteString, "https://pourstl.com/privacy")
         XCTAssertEqual(SiteLinks.support.absoluteString, "https://pourstl.com/support")
+        XCTAssertEqual(SiteLinks.supportEmail, "aturnbough93-1djw53@mail.grokbot.com")
+        XCTAssertEqual(SiteLinks.supportMailto.absoluteString, "mailto:aturnbough93-1djw53@mail.grokbot.com")
     }
 }

@@ -258,12 +258,22 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", robots)
         self.assertNotIn("pourstl.pages.dev", sitemap)
 
-    def test_support_points_at_github_issues_without_an_email(self):
-        source = self.sources[SITE / "support.html"]
-        self.assertIn("https://github.com/aturnbough93-hue/PourSTL/issues", source)
+    def test_support_and_privacy_publish_the_official_email(self):
+        email = "aturnbough93-1djw53@mail.grokbot.com"
+        mailto = f"mailto:{email}"
+        for name in ("support.html", "privacy.html"):
+            source = self.sources[SITE / name]
+            with self.subTest(page=name):
+                self.assertIn(email, source)
+                self.assertIn(mailto, self.pages[SITE / name].links)
+        self.assertIn(
+            "https://github.com/aturnbough93-hue/PourSTL/issues",
+            self.sources[SITE / "support.html"],
+        )
         lowered = "\n".join(self.sources.values()).lower()
         self.assertNotIn("support@", lowered)
         self.assertNotIn("@example.com", lowered)
+        self.assertNotIn("support@pourstl.com", lowered)
 
     def test_support_and_privacy_link_to_private_vulnerability_reporting(self):
         report_url = "https://github.com/aturnbough93-hue/PourSTL/security/advisories/new"

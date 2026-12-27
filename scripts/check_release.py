@@ -189,6 +189,8 @@ class ReleaseChecks(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn(f'URL(string: "https://pourstl.com/{page}")', settings)
                 self.assertTrue((ROOT / "website" / f"{page}.html").is_file())
+        self.assertIn('static let supportEmail = "aturnbough93-1djw53@mail.grokbot.com"', settings)
+        self.assertIn('static let supportMailto = URL(string: "mailto:\\(supportEmail)")!', settings)
 
     def test_app_store_metadata_draft(self):
         metadata = ROOT / "appstore/metadata/en-US"
@@ -205,6 +207,7 @@ class ReleaseChecks(unittest.TestCase):
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), limit, f"{filename} exceeds App Store length limit")
         self.assertEqual((metadata / "support_url.txt").read_text().strip(), "https://pourstl.com/support")
+        self.assertEqual((metadata / "support_email.txt").read_text().strip(), "aturnbough93-1djw53@mail.grokbot.com")
         self.assertEqual((metadata / "privacy_url.txt").read_text().strip(), "https://pourstl.com/privacy")
         self.assertEqual((metadata / "marketing_url.txt").read_text().strip(), "https://pourstl.com/")
         for filename in ("beta_description.txt", "what_to_test.txt"):
