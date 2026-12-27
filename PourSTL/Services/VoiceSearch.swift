@@ -49,18 +49,19 @@ enum VoiceSearchReadiness: Equatable {
 }
 
 enum VoiceSearchPolicy {
+    /// Apple asks apps to request access before any other speech work, so the
+    /// recognizer is only checked once speech and microphone access are granted.
     static func readiness(
-        recognizerAvailable: Bool,
-        supportsOnDeviceRecognition: Bool,
+        recognizerAvailable: @autoclosure () -> Bool,
+        supportsOnDeviceRecognition: @autoclosure () -> Bool,
         speech: SpeechAuthorizationState,
         microphone: MicrophoneAuthorizationState
     ) -> VoiceSearchReadiness {
-        guard recognizerAvailable, supportsOnDeviceRecognition else { return .unavailable }
         if speech == .restricted { return .restricted }
         if speech == .denied || microphone == .denied { return .denied }
         if speech == .notDetermined || microphone == .notDetermined { return .needsPermission }
-        if speech == .authorized && microphone == .authorized { return .ready }
-        return .unavailable
+        guard recognizerAvailable(), supportsOnDeviceRecognition() else { return .unavailable }
+        return .ready
     }
 }
 
@@ -256,7 +257,12 @@ protocol VoiceRecognizing: AnyObject {
 }
 
 final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerDelegate {
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+    /// Created on first use, which is after access is granted.
+    private lazy var recognizer: SFSpeechRecognizer? = {
+        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
+        recognizer?.delegate = self
+        return recognizer
+    }()
     private let audioEngine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -266,7 +272,6 @@ final class LiveVoiceRecognizer: NSObject, VoiceRecognizing, SFSpeechRecognizerD
 
     override init() {
         super.init()
-        recognizer?.delegate = self
         installAudioQueueSpecific()
     }
 

@@ -84,6 +84,26 @@ final class VoiceSearchTests: XCTestCase {
         )
     }
 
+    func testPolicyChecksAccessBeforeTheRecognizer() {
+        func readiness(
+            _ speech: SpeechAuthorizationState,
+            _ microphone: MicrophoneAuthorizationState
+        ) -> VoiceSearchReadiness {
+            VoiceSearchPolicy.readiness(
+                recognizerAvailable: false,
+                supportsOnDeviceRecognition: false,
+                speech: speech,
+                microphone: microphone
+            )
+        }
+        XCTAssertEqual(readiness(.notDetermined, .notDetermined), .needsPermission)
+        XCTAssertEqual(readiness(.authorized, .notDetermined), .needsPermission)
+        XCTAssertEqual(readiness(.denied, .notDetermined), .denied)
+        XCTAssertEqual(readiness(.authorized, .denied), .denied)
+        XCTAssertEqual(readiness(.restricted, .notDetermined), .restricted)
+        XCTAssertEqual(readiness(.authorized, .authorized), .unavailable)
+    }
+
     func testQueryCleaningCollapsesWhitespace() {
         XCTAssertEqual(VoiceSearchQuery.cleaned("  Negroni   gin "), "Negroni gin")
         XCTAssertEqual(VoiceSearchQuery.cleaned("\n"), "")
@@ -135,18 +155,42 @@ final class VoiceSearchTests: XCTestCase {
         XCTAssertEqual(controller.commitQuery(), "gin")
     }
 
+    /// Apple asks apps to request access before any other speech work.
     @MainActor
-    func testUnavailableRecognizerDoesNotRequestPermission() async {
+    func testFirstUseAsksForAccessBeforeUsingTheRecognizer() async {
+        let fake = FakeVoiceRecognizer()
+        fake.speech = .notDetermined
+        fake.microphone = .notDetermined
+        fake.speechAnswer = .authorized
+        fake.microphoneAnswer = .authorized
+        let controller = VoiceSearchController(recognizer: fake)
+
+        await controller.prepare()
+        XCTAssertTrue(fake.didRequestSpeech)
+        XCTAssertTrue(fake.didRequestMicrophone)
+        XCTAssertFalse(fake.wasUsedBeforeAccess)
+        XCTAssertEqual(controller.readiness, .ready)
+    }
+
+    @MainActor
+    func testUnavailableRecognizerFallsBackToTypingAfterAccess() async {
         let fake = FakeVoiceRecognizer()
         fake.available = false
         fake.speech = .notDetermined
         fake.microphone = .notDetermined
+        fake.speechAnswer = .authorized
+        fake.microphoneAnswer = .authorized
         let controller = VoiceSearchController(recognizer: fake)
 
         await controller.prepare()
+        XCTAssertTrue(fake.didRequestSpeech)
+        XCTAssertTrue(fake.didRequestMicrophone)
         XCTAssertEqual(controller.readiness, .unavailable)
-        XCTAssertFalse(fake.didRequestSpeech)
-        XCTAssertFalse(fake.didRequestMicrophone)
+        controller.startListening()
+        XCTAssertFalse(fake.didStart)
+
+        controller.typedFallback = "gin"
+        XCTAssertEqual(controller.commitQuery(), "gin")
     }
 
     @MainActor
@@ -315,6 +359,10 @@ private final class FakeVoiceRecognizer: VoiceRecognizing {
     var onDevice = true
     var speech: SpeechAuthorizationState = .authorized
     var microphone: MicrophoneAuthorizationState = .authorized
+    /// The answers to the system prompts. Nil leaves access as it is.
+    var speechAnswer: SpeechAuthorizationState?
+    var microphoneAnswer: MicrophoneAuthorizationState?
+    var wasUsedBeforeAccess = false
     var didStart = false
     var didStop = false
     var didRequestSpeech = false
@@ -324,19 +372,32 @@ private final class FakeVoiceRecognizer: VoiceRecognizing {
     private var onFinal: ((String) -> Void)?
     private var onError: ((String) -> Void)?
 
-    var isAvailable: Bool { available }
-    var supportsOnDeviceRecognition: Bool { onDevice }
+    var isAvailable: Bool {
+        noteUse()
+        return available
+    }
+
+    var supportsOnDeviceRecognition: Bool {
+        noteUse()
+        return onDevice
+    }
+
+    private func noteUse() {
+        if speech != .authorized || microphone != .authorized { wasUsedBeforeAccess = true }
+    }
 
     func speechAuthorization() -> SpeechAuthorizationState { speech }
     func microphoneAuthorization() -> MicrophoneAuthorizationState { microphone }
 
     func requestSpeechAuthorization() async -> SpeechAuthorizationState {
         didRequestSpeech = true
+        speech = speechAnswer ?? speech
         return speech
     }
 
     func requestMicrophoneAuthorization() async -> MicrophoneAuthorizationState {
         didRequestMicrophone = true
+        microphone = microphoneAnswer ?? microphone
         return microphone
     }
 
