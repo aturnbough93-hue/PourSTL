@@ -291,6 +291,40 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
     }
 
+    func testCustomRecipeCanBeDeletedFromTheEditor() throws {
+        launch()
+        app.buttons["New recipe"].tap()
+        XCTAssertTrue(app.navigationBars["New recipe"].waitForExistence(timeout: 5))
+        let name = app.textFields["Recipe name"]
+        name.tap()
+        name.typeText("Delete Me Later")
+        let ingredient = app.textFields["Ingredient name"]
+        ingredient.tap()
+        ingredient.typeText("Gin")
+        dismissKeyboard()
+        app.navigationBars["New recipe"].buttons["Save recipe"].tap()
+        XCTAssertTrue(app.navigationBars["New recipe"].waitForNonExistence(timeout: 8))
+        let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 8))
+        saved.tap()
+        XCTAssertTrue(app.buttons["Edit recipe"].waitForExistence(timeout: 8))
+        app.buttons["Edit recipe"].tap()
+        XCTAssertTrue(app.navigationBars["Edit recipe"].waitForExistence(timeout: 5))
+        let delete = app.buttons["Delete recipe"]
+        for _ in 0..<6 where !delete.isHittable { app.swipeUp() }
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        XCTAssertTrue(app.staticTexts["Delete this recipe?"].waitForExistence(timeout: 5))
+        let confirm = app.sheets.buttons["Delete recipe"].exists
+            ? app.sheets.buttons["Delete recipe"]
+            : app.buttons["Delete recipe"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.navigationBars["Edit recipe"].waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["New recipe"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch.exists)
+    }
+
     func testRecipeDeepLinkOpensTheDrink() throws {
         launch(extra: ["-deepLink=pourstl://recipe?name=Negroni"])
         XCTAssertTrue(app.buttons["Increase servings"].waitForExistence(timeout: 15))
@@ -309,6 +343,25 @@ final class QAPassTests: XCTestCase {
     func testShoppingDeepLinkSelectsTheTab() throws {
         launch(extra: ["-deepLink=pourstl://tab/shopping"])
         XCTAssertTrue(app.navigationBars["Shopping List"].waitForExistence(timeout: 15))
+    }
+
+    func testReplayOnboardingPresentsAfterSettingsDismisses() throws {
+        launch()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let replay = app.buttons["Replay onboarding"]
+        for _ in 0..<6 where !replay.isHittable { app.swipeUp() }
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+        replay.tap()
+        let confirmReplay = app.sheets.buttons["Replay onboarding"]
+        if confirmReplay.waitForExistence(timeout: 3) {
+            confirmReplay.tap()
+        } else {
+            XCTAssertTrue(app.buttons["Replay onboarding"].waitForExistence(timeout: 5))
+            app.buttons["Replay onboarding"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Welcome to PourSTL"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.navigationBars["Settings"].exists)
     }
 
     func testSettingsUnitsPersistAcrossLaunch() throws {
@@ -385,6 +438,8 @@ final class QAPassTests: XCTestCase {
         // its AX hit point on iOS 26 with Xcode 16.4. Tap that element's center;
         // the menu, sheet, and actual inventory response must still appear.
         more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(app.buttons["Voice search"].exists)
+        XCTAssertFalse(app.staticTexts["Coming soon"].exists)
         let assistant = app.buttons["Bar Assistant"]
         XCTAssertTrue(assistant.waitForExistence(timeout: 5))
         assistant.tap()

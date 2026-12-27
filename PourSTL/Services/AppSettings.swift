@@ -34,6 +34,10 @@ final class AppSettings {
         didSet { defaults.set(hasCompletedOnboarding, forKey: Keys.onboarding) }
     }
 
+    /// Set while Settings is dismissing so ContentView can present onboarding
+    /// after that sheet is gone.
+    var shouldReplayOnboarding = false
+
     var ingredientPrices: [String: IngredientPackagePrice] {
         didSet {
             if let data = try? JSONEncoder().encode(ingredientPrices) {

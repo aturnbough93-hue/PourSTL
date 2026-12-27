@@ -103,6 +103,14 @@ final class UnitConversionTests: XCTestCase {
         XCTAssertEqual(Measure(amount: 0, unit: .topUp).formatted(for: .oz), "to top")
     }
 
+    func testFormattedZeroRinseOmitsTheAmount() {
+        XCTAssertEqual(Measure(amount: 0, unit: .rinse).formattedNative(), "rinse")
+        XCTAssertEqual(Measure(amount: 0, unit: .rinse).formatted(for: .oz), "rinse")
+        XCTAssertEqual(Measure(amount: 0, unit: .rinse).formatted(for: .ml), "rinse")
+        XCTAssertEqual(Measure(amount: 1, unit: .rinse).formattedNative(), "1 rinse")
+        XCTAssertEqual(Measure(amount: 2, unit: .rinse).formattedNative(), "2 rinses")
+    }
+
     func testFormattedConvertedMl() {
         // 2 oz → ml → rounded for display
         XCTAssertEqual(Measure(amount: 2, unit: .ounce).formatted(for: .ml), "59 ml")

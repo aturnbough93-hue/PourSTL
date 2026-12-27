@@ -150,9 +150,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showVenue) { VenueSheet() }
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showPro) { ProUpsellView() }
-            .confirmationDialog("Replay onboarding on next launch?", isPresented: $showResetConfirm) {
+            .confirmationDialog("Replay onboarding now?", isPresented: $showResetConfirm) {
                 Button("Replay onboarding") {
-                    settings.hasCompletedOnboarding = false
+                    settings.shouldReplayOnboarding = true
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}

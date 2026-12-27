@@ -406,6 +406,46 @@ final class DeepLinkRouterTests: XCTestCase {
         XCTAssertNil(router.pendingTab)
         XCTAssertNil(router.pendingRecipeName)
     }
+
+    func testHostAndTabMatchingIgnoresCase() {
+        let tabRouter = DeepLinkRouter()
+        tabRouter.handle(URL(string: "pourstl://TAB/Bar")!)
+        XCTAssertEqual(tabRouter.pendingTab, .bar)
+
+        let recipeRouter = DeepLinkRouter()
+        recipeRouter.handle(URL(string: "POURSTL://Recipe?name=Negroni")!)
+        XCTAssertEqual(recipeRouter.pendingTab, .home)
+        XCTAssertEqual(recipeRouter.pendingRecipeName, "Negroni")
+    }
+
+    func testRecipeLinksIgnoreEmptySlashAndWhitespaceNames() {
+        let slashRouter = DeepLinkRouter()
+        slashRouter.handle(URL(string: "pourstl://recipe/")!)
+        XCTAssertNil(slashRouter.pendingTab)
+        XCTAssertNil(slashRouter.pendingRecipeName)
+
+        let blankQueryRouter = DeepLinkRouter()
+        blankQueryRouter.handle(URL(string: "pourstl://recipe?name=%20%20")!)
+        XCTAssertNil(blankQueryRouter.pendingTab)
+        XCTAssertNil(blankQueryRouter.pendingRecipeName)
+
+        let newlineRouter = DeepLinkRouter()
+        newlineRouter.handle(URL(string: "pourstl://recipe?name=%0A")!)
+        XCTAssertNil(newlineRouter.pendingTab)
+        XCTAssertNil(newlineRouter.pendingRecipeName)
+    }
+
+    func testRecipeLinksTrimWhitespaceAndKeepPathNames() {
+        let queryRouter = DeepLinkRouter()
+        queryRouter.handle(URL(string: "pourstl://recipe?name=%20Old%20Fashioned%20")!)
+        XCTAssertEqual(queryRouter.pendingTab, .home)
+        XCTAssertEqual(queryRouter.pendingRecipeName, "Old Fashioned")
+
+        let pathRouter = DeepLinkRouter()
+        pathRouter.handle(URL(string: "pourstl://recipe/Negroni")!)
+        XCTAssertEqual(pathRouter.pendingTab, .home)
+        XCTAssertEqual(pathRouter.pendingRecipeName, "Negroni")
+    }
 }
 
 final class SeedDataTests: XCTestCase {
@@ -481,6 +521,28 @@ final class RecipeVariationTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<IngredientLine>()), 2)
         XCTAssertTrue(retained.isFavorite)
         XCTAssertEqual(retained.remoteID, "bundled-classic")
+    }
+
+    @MainActor
+    func testDeletingACustomRecipeRemovesItsIngredientLines() throws {
+        let schema = Schema([Recipe.self, IngredientLine.self, InventoryItem.self, ShoppingListItem.self, Venue.self])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        let custom = Recipe(name: "Shift Special", glassType: "Rocks", method: "Stirred", instructions: "Stir.", isCustom: true)
+        custom.ingredients = [
+            IngredientLine(name: "Bourbon", amount: 2, unit: "oz", position: 0),
+            IngredientLine(name: "Bitters", amount: 2, unit: "dash", position: 1),
+        ]
+        context.insert(custom)
+        try context.save()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Recipe>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<IngredientLine>()), 2)
+
+        context.delete(custom)
+        try context.save()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Recipe>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<IngredientLine>()), 0)
     }
 }
 
