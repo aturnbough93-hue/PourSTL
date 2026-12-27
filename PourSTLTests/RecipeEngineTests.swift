@@ -406,6 +406,51 @@ final class DeepLinkRouterTests: XCTestCase {
         XCTAssertNil(router.pendingTab)
         XCTAssertNil(router.pendingRecipeName)
     }
+
+    func testWebsiteRecipeLinkOpensTheMatchingRecipe() {
+        let router = DeepLinkRouter()
+        router.pendingTab = .shopping
+        router.handle(URL(string: "https://pourstl.com/try?recipe=old-fashioned")!)
+        XCTAssertEqual(router.pendingTab, .home)
+        XCTAssertEqual(
+            IngredientNormalizer.normalize(router.pendingRecipeName ?? ""),
+            IngredientNormalizer.normalize("Old Fashioned")
+        )
+    }
+
+    func testOtherWebLinksDoNotNavigate() {
+        let links = [
+            "https://pourstl.com/try", "https://pourstl.com/try?recipe=", "https://pourstl.com/support?recipe=negroni",
+            "https://example.com/try?recipe=negroni", "https://pourstl.com.example.com/try?recipe=negroni",
+            "http://pourstl.com/try?recipe=negroni",
+        ]
+        for link in links {
+            let router = DeepLinkRouter()
+            router.handle(URL(string: link)!)
+            XCTAssertNil(router.pendingTab, link)
+            XCTAssertNil(router.pendingRecipeName, link)
+        }
+    }
+
+    func testClassicRecipesShareAWebsiteLinkThatOpensTheSameRecipe() throws {
+        let expected = [
+            "Negroni": "negroni", "French 75": "french-75", "Bee's Knees": "bees-knees",
+            "Dark 'n' Stormy": "dark-n-stormy", "Corpse Reviver #2": "corpse-reviver-2",
+        ]
+        for (name, id) in expected {
+            let link = try XCTUnwrap(RecipeLink.url(for: Recipe(name: name)))
+            XCTAssertEqual(link.absoluteString, "https://pourstl.com/try?recipe=\(id)")
+            let router = DeepLinkRouter()
+            router.handle(link)
+            XCTAssertEqual(
+                IngredientNormalizer.normalize(router.pendingRecipeName ?? ""), IngredientNormalizer.normalize(name)
+            )
+        }
+    }
+
+    func testPersonalRecipesDoNotGetAWebsiteLink() {
+        XCTAssertNil(RecipeLink.url(for: Recipe(name: "Negroni", isCustom: true)))
+    }
 }
 
 final class SeedDataTests: XCTestCase {

@@ -72,6 +72,12 @@ Use `SITE_URL` for the confirmed public origin. The default production branch is
 `main`; `SITE_PRODUCTION_BRANCH` overrides it if needed. Preview builds emit
 noindex headers and robots rules. These build variables are not secrets.
 
+Set `APPLE_TEAM_ID` to the 10-character Team ID from the Apple Developer account
+to publish `/.well-known/apple-app-site-association`. It lets iPhones open shared
+`/try?recipe=…` links in PourSTL and save PourSTL passwords. Without the
+variable the file is left out and links open the web page. The numeric App Store
+Connect ID is a different value, and the build rejects it.
+
 Custom-domain connection steps are in [docs/DOMAIN_SETUP.md](../docs/DOMAIN_SETUP.md).
 
 ### Check a deployment

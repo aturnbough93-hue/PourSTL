@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 import SwiftData
 
@@ -5,15 +6,40 @@ enum AppTab: String {
     case home, bar, shopping, favorites
 }
 
+/// Website addresses for the built-in recipes. PourSTL Web uses the same IDs, so a
+/// shared link opens the app when it is installed and the web page when it is not.
+enum RecipeLink {
+    static func url(for recipe: Recipe) -> URL? {
+        guard !recipe.isCustom else { return nil }
+        let id = IngredientNormalizer.normalize(recipe.name).replacingOccurrences(of: " ", with: "-")
+        return SiteLinks.home.appending(path: "try").appending(queryItems: [URLQueryItem(name: "recipe", value: id)])
+    }
+
+    static func recipeID(in url: URL) -> String? {
+        guard url.scheme?.lowercased() == "https", url.host?.lowercased() == SiteLinks.home.host,
+              url.path == "/try",
+              let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "recipe" })?.value,
+              !id.isEmpty else { return nil }
+        return id
+    }
+}
+
 /// Routes `pourstl://` deep links, with existing `pour://` links supported:
 /// - pourstl://tab/bar, pourstl://tab/shopping, pourstl://tab/favorites
 /// - pourstl://recipe?name=Negroni
+/// - https://pourstl.com/try?recipe=negroni
 @Observable
 final class DeepLinkRouter {
     var pendingTab: AppTab? = nil
     var pendingRecipeName: String? = nil
 
     func handle(_ url: URL) {
+        if let id = RecipeLink.recipeID(in: url) {
+            pendingTab = .home
+            pendingRecipeName = id
+            return
+        }
         guard let scheme = url.scheme?.lowercased(), ["pourstl", "pour"].contains(scheme) else { return }
         switch url.host {
         case "tab":
@@ -210,6 +236,15 @@ struct PourSTLApp: App {
                 selectStore(for: account.account?.id)
                 finishedSessionRestore = true
                 removeDeletedAccountData()
+                await account.endSessionIfAppleAccessEnded()
+            }
+            .task {
+                let changes = NotificationCenter.default.notifications(
+                    named: ASAuthorizationAppleIDProvider.credentialRevokedNotification
+                )
+                for await _ in changes {
+                    await account.endSessionIfAppleAccessEnded()
+                }
             }
             .task {
                 // XCTest hosts this app. Tests open the StoreKit session themselves.
@@ -253,6 +288,12 @@ struct PourSTLApp: App {
             } message: {
                 Text("Your account was deleted online. Try again to remove its saved data from this iPhone.")
             }
+            .alert("You’ve been signed out", isPresented: $account.appleAccessEnded) {
+                Button("Sign In") { showSignIn = true }
+                Button("Not Now", role: .cancel) {}
+            } message: {
+                Text("PourSTL can no longer use Sign in with Apple on this iPhone. Sign in again to open your saved bar.")
+            }
             .alert("Couldn’t sign out", isPresented: $recoverySignOutError) {
                 Button("Close", role: .cancel) {}
             } message: {
@@ -273,6 +314,7 @@ struct PourSTLApp: App {
                       !ProRuntime.isUnitTestHost,
                       !LaunchConfiguration.isUITesting else { return }
                 Task { await pro.refreshEntitlements() }
+                Task { await account.endSessionIfAppleAccessEnded() }
             }
         }
     }

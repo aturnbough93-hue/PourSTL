@@ -211,7 +211,7 @@ test('manual shopping supports restocking and preserves previous browser data', 
   assert.equal(Demo.addIngredient(state, '  ', 'inventory'), state);
 });
 
-function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, visibilityState = 'visible' } = {}) {
+function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, visibilityState = 'visible', search = '' } = {}) {
   const siteDir = path.join(__dirname, '..', 'website');
   const html = fs.readFileSync(path.join(siteDir, 'try.html'), 'utf8');
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -399,6 +399,8 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     confirm: () => true,
     crypto: globalThis.crypto,
     fetch: fetchMock,
+    location: { pathname: '/try', search },
+    URLSearchParams,
   };
   win.window = win;
 
@@ -1025,6 +1027,29 @@ test('feature analytics counts the first visible open and skips reset and no-op 
   click('less');
   click('more');
   assert.deepEqual(names, ['app_open', 'my_bar_add', 'serving_scale']);
+});
+
+test('a shared recipe link opens that recipe and ignores unknown ones', () => {
+  const selected = page => page.byId.get('recipes').children
+    .find(button => button.getAttribute('aria-current') === 'true').dataset.recipe;
+  assert.equal(selected(bootTryPage()), 'negroni');
+  assert.equal(selected(bootTryPage({ search: '?recipe=corpse-reviver-2' })), 'corpse-reviver-2');
+  assert.equal(selected(bootTryPage({ search: '?recipe=not-a-drink' })), 'negroni');
+
+  // On a phone the recipe sits below the list, so a link has to bring it into view.
+  const phone = bootTryPage({ compact: true, singleColumn: true, search: '?recipe=paloma' });
+  assert.equal(phone.doc.activeElement, phone.byId.get('recipe-title'));
+  const plain = bootTryPage({ compact: true, singleColumn: true });
+  assert.equal(plain.byId.get('recipe-title').focusCount, 0);
+});
+
+test('every classic in the iPhone app has a page a shared link can open', () => {
+  const seed = fs.readFileSync(path.join(__dirname, '..', 'PourSTL', 'Services', 'SeedData.swift'), 'utf8');
+  const names = [...seed.matchAll(/SeedRecipe\(\s*name: "([^"]+)"/g)].map(match => match[1]);
+  // The same rule as RecipeLink in PourSTLApp.swift.
+  const ids = names.map(name => name.toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(Boolean).join('-'));
+  assert.equal(names.length, 31);
+  assert.deepEqual(ids.filter(id => !Demo.resolveRecipe(id)), []);
 });
 
 test('recipe views count selections and single-column jumps to the detail', () => {

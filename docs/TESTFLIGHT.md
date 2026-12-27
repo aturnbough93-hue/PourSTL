@@ -26,7 +26,9 @@ Do these in the Apple account before running the workflow:
 2. **Register the App ID.** In the Apple Developer portal, create an explicit iOS App ID:
    - Description: `PourSTL`
    - Bundle ID: `bar.pourstl.app`
-   - Enable **Sign in with Apple** for the account-enabled build and verify that the distribution profile carries the entitlement. Normal In-App Purchase is automatic for explicit App IDs. Enable other capabilities only when the candidate uses them.
+   - Enable **Sign in with Apple** for the account-enabled build and verify that the distribution profile carries the entitlement.
+   - Enable **Associated Domains** for the account-enabled build. `PourSTL/PourSTLAccount.entitlements` uses it for shared recipe links and saved passwords, so export can fail if the App ID does not allow it. The website must also publish its association file: see `APPLE_TEAM_ID` in the [website instructions](../website/README.md).
+   - Normal In-App Purchase is automatic for explicit App IDs. Enable other capabilities only when the candidate uses them.
 3. **Create the app record manually.** Apple's public API does not create initial app records. In App Store Connect choose:
    - Platform: iOS
    - Name: `PourSTL`

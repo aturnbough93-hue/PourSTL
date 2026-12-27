@@ -59,6 +59,11 @@ source review or a historical simulator run.
 - [ ] Sign out, then sign in with a second account on the same phone. Confirm each account sees only its own data, including after relaunch or a pending sync. Use two test identities to verify backend account isolation.
 - [ ] Use a separate test identity to delete an account from Settings. Verify the user is signed out, its synced records are removed, and its prior session is unusable. Verify Sign in with Apple token revocation and the active subscription management message with applicable test accounts.
 
+- [ ] On a signed iPhone, sign in with Apple, then turn PourSTL off under Settings → your name → Sign in with Apple. Reopen PourSTL and confirm it signs out and says why. Sign in again and confirm the saved bar returns.
+- [ ] Delete an Apple-based account and confirm only the deletion message appears, not the signed-out message.
+- [ ] With the website association file live, open a shared `https://pourstl.com/try?recipe=negroni` link from Messages. Confirm it opens Negroni in PourSTL, and opens the web page on a phone without the app.
+- [ ] Create an email account and confirm iPhone offers to save the password for pourstl.com, then fills it at the next sign-in.
+
 ## Accessibility (required for App Store)
 - [ ] VoiceOver full navigation, meaningful labels on all controls
 - [ ] Dynamic Type scales without clipping (test AX5)

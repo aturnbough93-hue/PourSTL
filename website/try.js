@@ -863,11 +863,18 @@
   });
   resetDialog.addEventListener('close', () => $('reset').focus());
 
+  // The iPhone app shares /try?recipe=negroni links. Only built-in recipes have one.
+  const linkedRecipe = App.resolveRecipe(new URLSearchParams(window.location.search).get('recipe'));
+  if (linkedRecipe) state.selected = linkedRecipe.id;
   render();
   storageNote();
   updateInventoryVisibility();
   updatePanelOrder();
   $('workspace').hidden = false;
+  if (linkedRecipe && singleColumn.matches) {
+    $('recipe-title').focus({ preventScroll: true });
+    document.querySelector('.detail-panel').scrollIntoView({ block: 'start' });
+  }
   document.addEventListener('visibilitychange', trackAppOpen);
   trackAppOpen();
   if ('serviceWorker' in navigator) {

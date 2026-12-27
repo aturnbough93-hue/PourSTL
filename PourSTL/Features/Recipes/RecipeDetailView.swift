@@ -888,12 +888,14 @@ struct RecipeDetailView: View {
         let lines = recipe.sortedIngredients.map {
             "• \($0.measure.scaled(by: scaleFactor).formatted(for: effectiveUnit)) \($0.name)"
         }
-        return """
+        let text = """
         \(recipe.name) — serves \(activeServings)
         \(lines.joined(separator: "\n"))
 
         \(recipe.instructions)
         """
+        guard let link = RecipeLink.url(for: recipe) else { return text }
+        return "\(text)\n\n\(link.absoluteString)"
     }
 
     private var serviceToolsAction: some View {

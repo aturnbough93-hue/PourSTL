@@ -280,7 +280,9 @@ struct AccountSettingsView: View {
                 return
             }
             run {
-                try await accountStore.signInWithApple(identityToken: identityToken, nonce: nonce)
+                try await accountStore.signInWithApple(
+                    identityToken: identityToken, nonce: nonce, appleUserID: credentials.user
+                )
                 select(.signIn)
             }
         case .failure(let error):

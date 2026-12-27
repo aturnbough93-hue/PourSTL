@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import Observation
 import Security
@@ -5,6 +6,11 @@ import Security
 struct PourAccountConfiguration: Sendable {
     let baseURL: URL
     let publishableKey: String
+
+    init(baseURL: URL, publishableKey: String) {
+        self.baseURL = baseURL
+        self.publishableKey = publishableKey
+    }
 
     init?(bundle: Bundle = .main) {
         guard let rawURL = bundle.object(forInfoDictionaryKey: "POURSTL_SUPABASE_URL") as? String,
@@ -97,24 +103,31 @@ final class PourAccountStore {
     private(set) var isRestoringSession: Bool
     private(set) var deletedAccountID: UUID?
     var needsManualAppleRevocation = false
+    /// Set when the session ended because PourSTL can no longer use Sign in with Apple.
+    var appleAccessEnded = false
 
     let configuration: PourAccountConfiguration?
     var isConfigured: Bool { configuration != nil }
 
     @ObservationIgnored private let api: AccountAPI?
-    @ObservationIgnored private let keychain: AccountKeychain?
+    @ObservationIgnored private let storage: (any AccountSessionStorage)?
     @ObservationIgnored private var session: AccountSession?
     @ObservationIgnored private var refreshTask: Task<AccountSession, Error>?
     @ObservationIgnored private var sessionRevision = UUID()
+    @ObservationIgnored private var isDeletingAccount = false
     @ObservationIgnored private let localDeletions = PendingAccountDeletions()
 
     var pendingLocalDeletionIDs: Set<UUID> { localDeletions.ids }
 
-    init() {
+    convenience init() {
         let configuration = LaunchConfiguration.testsAccountStoreRecovery ? nil : PourAccountConfiguration()
+        self.init(configuration: configuration, storage: configuration.map(AccountKeychain.init))
+    }
+
+    init(configuration: PourAccountConfiguration?, storage: (any AccountSessionStorage)?) {
         self.configuration = configuration
         self.api = configuration.map(AccountAPI.init)
-        self.keychain = configuration.map(AccountKeychain.init)
+        self.storage = storage
         self.isRestoringSession = configuration != nil
         if LaunchConfiguration.testsAccountStoreRecovery {
             account = AccountIdentity(id: UUID(), email: nil, hasAppleIdentity: false)
@@ -126,9 +139,9 @@ final class PourAccountStore {
         defer { isRestoringSession = false }
 
         do {
-            guard let stored = try keychain?.load() else { return }
+            guard let stored = try storage?.load() else { return }
             if localDeletions.ids.contains(stored.identity.id) {
-                try keychain?.remove()
+                try storage?.remove()
                 return
             }
             session = stored
@@ -165,6 +178,7 @@ final class PourAccountStore {
         }
         do {
             let refreshed = try await api.refresh(token: previous.refreshToken)
+                .signedInWithApple(as: previous.appleUserID)
             guard revision == sessionRevision, refreshed.identity.id == previous.identity.id else {
                 throw PourAccountError.signedOut
             }
@@ -173,15 +187,38 @@ final class PourAccountStore {
         } catch {
             if revision == sessionRevision,
                let accountError = error as? PourAccountError, accountError.invalidatesRefreshToken {
-                try? keychain?.remove()
+                try? storage?.remove()
                 clearSession()
             }
             throw error
         }
     }
 
-    func signInWithApple(identityToken: String, nonce: String) async throws {
-        try await signIn { try await $0.signInWithApple(identityToken: identityToken, nonce: nonce) }
+    func signInWithApple(identityToken: String, nonce: String, appleUserID: String) async throws {
+        try await signIn {
+            try await $0.signInWithApple(identityToken: identityToken, nonce: nonce)
+                .signedInWithApple(as: appleUserID)
+        }
+    }
+
+    /// Ends a Sign in with Apple session once Apple reports that this iPhone can no longer use it.
+    /// Email sessions are never checked, and a failed check leaves the session alone.
+    func endSessionIfAppleAccessEnded(
+        credentialState: (String) async throws -> ASAuthorizationAppleIDProvider.CredentialState = {
+            try await ASAuthorizationAppleIDProvider().credentialState(forUserID: $0)
+        }
+    ) async {
+        // Deleting an account revokes Apple access itself and reports its own result.
+        guard !isDeletingAccount, let session, let appleUserID = session.appleUserID else { return }
+        let revision = sessionRevision
+        guard let state = try? await credentialState(appleUserID),
+              state == .revoked || state == .notFound,
+              revision == sessionRevision, !isDeletingAccount else { return }
+        // If the Keychain refuses, the next launch restores the session and checks it again.
+        try? storage?.remove()
+        clearSession()
+        appleAccessEnded = true
+        try? await api?.signOut(token: session.accessToken)
     }
 
     func signInWithEmail(_ email: String, password: String) async throws {
@@ -222,7 +259,7 @@ final class PourAccountStore {
 
     func signOut() async throws {
         let currentSession = session
-        try keychain?.remove()
+        try storage?.remove()
         clearSession()
         // A person can sign out locally even on a dropped connection.
         if let currentSession {
@@ -235,6 +272,8 @@ final class PourAccountStore {
         confirmAppleRevocationUnavailable: Bool = false
     ) async throws {
         guard let api else { throw PourAccountError.unavailable }
+        isDeletingAccount = true
+        defer { isDeletingAccount = false }
         let authorization = try await authorizedAccount()
         let response = try await api.deleteAccount(
             token: authorization.accessToken,
@@ -253,8 +292,8 @@ final class PourAccountStore {
     }
 
     func finishLocalDeletion(for id: UUID) throws {
-        if try keychain?.load()?.identity.id == id {
-            try keychain?.remove()
+        if try storage?.load()?.identity.id == id {
+            try storage?.remove()
         }
         localDeletions.remove(id)
     }
@@ -272,9 +311,9 @@ final class PourAccountStore {
     }
 
     private func persist(_ session: AccountSession) throws {
-        guard let keychain else { throw PourAccountError.unavailable }
+        guard let storage else { throw PourAccountError.unavailable }
         guard !localDeletions.ids.contains(session.identity.id) else { throw PourAccountError.signedOut }
-        try keychain.save(session)
+        try storage.save(session)
         self.session = session
         account = session.identity
     }
@@ -319,7 +358,13 @@ struct PendingAccountDeletions {
     }
 }
 
-private struct AccountSession: Codable, Sendable {
+protocol AccountSessionStorage {
+    func load() throws -> AccountSession?
+    func save(_ session: AccountSession) throws
+    func remove() throws
+}
+
+struct AccountSession: Codable, Sendable {
     struct User: Codable, Sendable {
         struct Identity: Codable, Sendable {
             let provider: String
@@ -334,6 +379,14 @@ private struct AccountSession: Codable, Sendable {
     let refreshToken: String
     let expiration: Date
     let user: User
+    /// Apple's identifier for the person. Only set when this session came from Sign in with Apple.
+    var appleUserID: String?
+
+    func signedInWithApple(as appleUserID: String?) -> AccountSession {
+        var session = self
+        session.appleUserID = appleUserID
+        return session
+    }
 
     var identity: AccountIdentity {
         AccountIdentity(id: user.id, email: user.email, hasAppleIdentity: user.identities?.contains {
@@ -346,7 +399,7 @@ private struct AccountSession: Codable, Sendable {
     }
 }
 
-private struct AccountKeychain {
+private struct AccountKeychain: AccountSessionStorage {
     private let query: [String: Any]
 
     init(_ configuration: PourAccountConfiguration) {

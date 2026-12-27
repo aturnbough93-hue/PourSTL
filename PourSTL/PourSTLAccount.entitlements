@@ -6,5 +6,10 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:pourstl.com</string>
+		<string>webcredentials:pourstl.com</string>
+	</array>
 </dict>
 </plist>

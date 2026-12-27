@@ -1,3 +1,4 @@
+import AuthenticationServices
 import Foundation
 import SwiftData
 import XCTest
@@ -163,6 +164,96 @@ final class BarSyncTests: XCTestCase {
         XCTAssertTrue(queue.ids.isEmpty)
     }
 
+    func testWithdrawnAppleAccessEndsTheSession() async throws {
+        for state in [ASAuthorizationAppleIDProvider.CredentialState.revoked, .notFound] {
+            let storage = MemorySessionStorage(makeSession(appleUserID: "apple-user"))
+            let store = try await restoredStore(storage)
+            var checked: [String] = []
+            await store.endSessionIfAppleAccessEnded { checked.append($0); return state }
+            XCTAssertEqual(checked, ["apple-user"])
+            XCTAssertNil(store.account)
+            XCTAssertNil(storage.session, "A relaunch must not restore the ended session")
+            XCTAssertTrue(store.appleAccessEnded)
+        }
+    }
+
+    func testCurrentAppleAccessKeepsTheSession() async throws {
+        for state in [ASAuthorizationAppleIDProvider.CredentialState.authorized, .transferred] {
+            let store = try await restoredStore(MemorySessionStorage(makeSession(appleUserID: "apple-user")))
+            await store.endSessionIfAppleAccessEnded { _ in state }
+            XCTAssertNotNil(store.account)
+            XCTAssertFalse(store.appleAccessEnded)
+        }
+    }
+
+    func testFailedAppleAccessCheckKeepsTheSession() async throws {
+        let store = try await restoredStore(MemorySessionStorage(makeSession(appleUserID: "apple-user")))
+        await store.endSessionIfAppleAccessEnded { _ in throw URLError(.notConnectedToInternet) }
+        XCTAssertNotNil(store.account)
+        XCTAssertFalse(store.appleAccessEnded)
+    }
+
+    func testEmailSessionsAreNotCheckedWithApple() async throws {
+        let store = try await restoredStore(MemorySessionStorage(makeSession(appleUserID: nil)))
+        await store.endSessionIfAppleAccessEnded { _ in
+            XCTFail("An email session has no Apple user to check")
+            return .revoked
+        }
+        XCTAssertNotNil(store.account)
+    }
+
+    func testLateAppleAccessResultDoesNotAffectANewerSession() async throws {
+        let store = try await restoredStore(MemorySessionStorage(makeSession(appleUserID: "apple-user")))
+        await store.endSessionIfAppleAccessEnded { _ in
+            try await store.signOut()
+            return .revoked
+        }
+        XCTAssertNil(store.account)
+        XCTAssertFalse(store.appleAccessEnded, "The person already signed out themselves")
+    }
+
+    func testFailedCredentialRemovalStillEndsTheSession() async throws {
+        let storage = MemorySessionStorage(makeSession(appleUserID: "apple-user"))
+        storage.failsToRemove = true
+        let store = try await restoredStore(storage)
+        await store.endSessionIfAppleAccessEnded { _ in .revoked }
+        XCTAssertNil(store.account)
+        XCTAssertTrue(store.appleAccessEnded)
+    }
+
+    func testRefreshedSessionKeepsItsAppleUser() {
+        let previous = makeSession(appleUserID: "apple-user")
+        XCTAssertEqual(makeSession(appleUserID: nil).signedInWithApple(as: previous.appleUserID).appleUserID, "apple-user")
+    }
+
+    func testSessionsSavedBeforeAppleChecksStillOpen() throws {
+        var saved = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(makeSession(appleUserID: "apple-user"))) as? [String: Any]
+        )
+        saved["appleUserID"] = nil
+        let decoded = try JSONDecoder().decode(AccountSession.self, from: JSONSerialization.data(withJSONObject: saved))
+        XCTAssertEqual(decoded.accessToken, "access")
+        XCTAssertNil(decoded.appleUserID)
+    }
+
+    private func makeSession(appleUserID: String?) -> AccountSession {
+        AccountSession(
+            accessToken: "access", refreshToken: "refresh", expiration: Date().addingTimeInterval(3600),
+            user: .init(id: UUID(), email: nil, identities: nil), appleUserID: appleUserID
+        )
+    }
+
+    private func restoredStore(_ storage: MemorySessionStorage) async throws -> PourAccountStore {
+        // The reserved .invalid domain never resolves, so these tests cannot reach a server.
+        let configuration = PourAccountConfiguration(
+            baseURL: try XCTUnwrap(URL(string: "https://accounts.invalid")), publishableKey: "sb_publishable_test"
+        )
+        let store = PourAccountStore(configuration: configuration, storage: storage)
+        await store.restoreSession()
+        XCTAssertNotNil(store.account)
+        return store
+    }
+
     private func makeStore(url: URL? = nil) throws -> ModelContainer {
         let schema = Schema([
             Recipe.self, IngredientLine.self, InventoryItem.self,
@@ -192,5 +283,19 @@ final class BarSyncTests: XCTestCase {
             "payload": payloadObject,
         ])
         return try JSONDecoder().decode(BarSyncRecord.self, from: data)
+    }
+}
+
+private final class MemorySessionStorage: AccountSessionStorage {
+    var session: AccountSession?
+    var failsToRemove = false
+
+    init(_ session: AccountSession?) { self.session = session }
+
+    func load() throws -> AccountSession? { session }
+    func save(_ session: AccountSession) throws { self.session = session }
+    func remove() throws {
+        if failsToRemove { throw PourAccountError.credentialsStorage }
+        session = nil
     }
 }
