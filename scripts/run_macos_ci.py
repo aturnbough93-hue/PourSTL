@@ -17,12 +17,18 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 
 
 XCODE_VERSION = "16.4"
 SIMULATOR_SDK = "18.5"
 QA_DEVICE = "iPhone 16 Pro Max"
+# The first Xcode or simulator query on a new cloud Mac can take minutes while
+# macOS starts its services. Both Codemagic runs on December 27, 2026 stopped at
+# the old 30-second limit before any test ran.
+GIT_QUERY_SECONDS = 30
+XCODE_QUERY_SECONDS = 180
 MODES = {
     "unit": ("scripts/test_ios.sh", 40 * 60, "PourSTLTests.xcresult"),
     "qa": ("scripts/qa_simulator_pass.sh", 45 * 60, "PourSTLQA.xcresult"),
@@ -68,17 +74,27 @@ def child_environment():
     return env
 
 
-def capture(argv, repo, env):
+def capture(argv, repo, env, timings):
+    query = " ".join(argv)
+    limit = GIT_QUERY_SECONDS if argv[0] == "git" else XCODE_QUERY_SECONDS
+    started = time.monotonic()
     try:
         return subprocess.check_output(
             argv, cwd=repo, env=env, text=True,
-            stderr=subprocess.PIPE, timeout=30,
+            stderr=subprocess.PIPE, timeout=limit,
         ).strip()
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise PreflightError(f"Preflight command failed: {argv[0]} ({type(exc).__name__})") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise PreflightError(f"Preflight query timed out after {limit} seconds: {query}") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or "").strip()[-500:]
+        raise PreflightError(f"Preflight query exited {exc.returncode}: {query}\n{detail}".rstrip()) from exc
+    except OSError as exc:
+        raise PreflightError(f"Preflight query could not start: {query} ({type(exc).__name__})") from exc
+    finally:
+        timings[query] = round(time.monotonic() - started, 1)
 
 
-def preflight(repo, env):
+def preflight(repo, env, timings):
     if platform.system() != "Darwin":
         raise PreflightError("macOS with Xcode is required; no native tests were run.")
     if os.environ.get("CM_TRIGGER_SOURCE") in {"webhook", "schedule"}:
@@ -87,19 +103,19 @@ def preflight(repo, env):
         if not (repo / relative).is_file():
             raise PreflightError(f"Missing repository file: {relative}. Overlay this package onto a PourSTL clone.")
 
-    commit = capture(["git", "rev-parse", "HEAD"], repo, env)
-    tree = capture(["git", "rev-parse", "HEAD^{tree}"], repo, env)
-    dirty = capture(["git", "status", "--porcelain", "--untracked-files=no"], repo, env)
+    commit = capture(["git", "rev-parse", "HEAD"], repo, env, timings)
+    tree = capture(["git", "rev-parse", "HEAD^{tree}"], repo, env, timings)
+    dirty = capture(["git", "status", "--porcelain", "--untracked-files=no"], repo, env, timings)
     if dirty:
         raise PreflightError("Tracked files have uncommitted changes; use a clean, reviewed source revision.")
-    xcode = capture(["xcodebuild", "-version"], repo, env)
+    xcode = capture(["xcodebuild", "-version"], repo, env, timings)
     if xcode.splitlines()[:1] != [f"Xcode {XCODE_VERSION}"]:
         raise PreflightError(f"Expected Xcode {XCODE_VERSION}; select the documented image before retrying.")
-    sdk = capture(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"], repo, env)
+    sdk = capture(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"], repo, env, timings)
     if sdk != SIMULATOR_SDK:
         raise PreflightError(f"Expected iOS Simulator SDK {SIMULATOR_SDK}; no runtime download or fallback was attempted.")
     devices = json.loads(capture(
-        ["xcrun", "simctl", "list", "devices", "available", "--json"], repo, env,
+        ["xcrun", "simctl", "list", "devices", "available", "--json"], repo, env, timings,
     ))["devices"]
     runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + SIMULATOR_SDK.replace(".", "-")
     if not any(d.get("isAvailable") and d.get("name") == QA_DEVICE for d in devices.get(runtime, [])):
@@ -245,12 +261,18 @@ def run(mode, repo):
     }
     code = 2
     work = None
+    started = time.monotonic()
     try:
         env = child_environment()
-        record.update(preflight(repo, env))
+        # Filled in as each query ends, so a failed preflight still reports them.
+        record["preflightSeconds"] = {}
+        record.update(preflight(repo, env, record["preflightSeconds"]))
         work = Path(tempfile.mkdtemp(prefix="pourstl-" + mode + "-"))
         env["RUNNER_TEMP"] = str(work)
-        script, timeout, _ = MODES[mode]
+        script, budget, _ = MODES[mode]
+        # Preflight spends the same budget, so the provider's job limit still
+        # leaves time to save evidence.
+        timeout = budget - round(time.monotonic() - started)
         record.update(nativeExecution="started", script=script, scriptTimeoutSeconds=timeout)
         print(f"Running {script}. Complete output will be retained in {output / 'console.log'}.", flush=True)
         code = run_script(script, repo, env, output / "console.log", timeout)
