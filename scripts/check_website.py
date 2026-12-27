@@ -235,8 +235,8 @@ class WebsiteChecks(unittest.TestCase):
             paths.add(parsed.path)
             target = local_target(SITE / "index.html", parsed.path)
             self.assertTrue(target[0].is_file(), parsed.path)
-        self.assertIn("/privacy.html", paths)
-        self.assertIn("/support.html", paths)
+        self.assertIn("/privacy", paths)
+        self.assertIn("/support", paths)
 
     def test_subpages_share_the_existing_social_image(self):
         origin = "https://pourstl.com"
@@ -258,18 +258,22 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", robots)
         self.assertNotIn("pourstl.pages.dev", sitemap)
 
-    def test_support_points_at_github_issues_without_an_email(self):
-        source = self.sources[SITE / "support.html"]
-        self.assertIn("https://github.com/aturnbough93-hue/PourSTL/issues", source)
+    def test_support_and_privacy_use_owner_support_email(self):
+        support_email = "mailto:aturnbough93-1djw53@mail.grokbot.com"
+        security_email = "mailto:aturnbough93-1djw53@mail.grokbot.com?subject=PourSTL%20Security%20Report"
+        for name in ("support.html", "privacy.html"):
+            with self.subTest(page=name):
+                source = self.sources[SITE / name]
+                self.assertIn(support_email.removeprefix("mailto:"), source)
+                self.assertIn(support_email, self.pages[SITE / name].links)
+                self.assertIn(security_email, self.pages[SITE / name].links)
+        for name in ("support.html", "privacy.html", "index.html", "try.html", "404.html"):
+            with self.subTest(page=name):
+                self.assertNotIn("github.com", self.sources[SITE / name])
         lowered = "\n".join(self.sources.values()).lower()
         self.assertNotIn("support@", lowered)
         self.assertNotIn("@example.com", lowered)
-
-    def test_support_and_privacy_link_to_private_vulnerability_reporting(self):
-        report_url = "https://github.com/aturnbough93-hue/PourSTL/security/advisories/new"
-        for name in ("support.html", "privacy.html"):
-            with self.subTest(page=name):
-                self.assertIn(report_url, self.pages[SITE / name].links)
+        self.assertNotIn("support@pourstl.com", lowered)
 
     def test_homepage_explains_both_tiers_and_links_to_the_web_app(self):
         homepage = self.sources[SITE / "index.html"]
@@ -323,6 +327,13 @@ class WebsiteChecks(unittest.TestCase):
         self.assertIn("cookieless website usage analytics", homepage)
         self.assertNotIn("does not add analytics", privacy)
         self.assertNotIn("website has no analytics scripts", homepage)
+
+    def test_privacy_discloses_on_device_timer_alerts(self):
+        privacy = self.sources[SITE / "privacy.html"]
+        support = self.sources[SITE / "support.html"]
+        self.assertIn("Timer alerts stay on the device", privacy)
+        self.assertIn("does not send timer events anywhere", privacy)
+        self.assertIn("allow notifications when the timer asks", support)
 
     def test_empty_overlay_tap_closes_mobile_menu_without_falling_through(self):
         """AND-6: iPhone Safari often does not click a non-interactive overlay."""

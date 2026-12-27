@@ -90,14 +90,17 @@ from a beta with local data, two-iPhone sync, account isolation, and deletion.
 - Shopping list with purchased tracking
 - Local venues: create a venue, check in/out, and persist the selected workplace
 - Custom recipe editor with glass-type picker mapped to SF Symbols
-- Timer view: large circular progress ring, haptic ticks at 10s/5s/done
+- Timer view: large circular progress ring, haptic ticks at 10s/5s/done, and an optional local alert if the iPhone is locked
 - Settings: manual dark/light/system appearance (persisted), preferred measurement unit (oz/ml) applied app-wide
-- Settings → Support offers three browser links: [Get support](https://pourstl.com/support), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com). The store-recovery screen’s **Get help** opens the same support page.
+- Settings → Support offers [Get support](https://pourstl.com/support), Email support (`mailto:aturnbough93-1djw53@mail.grokbot.com`), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com). The store-recovery screen’s **Get help** opens the same support page. The official support mailbox is `aturnbough93-1djw53@mail.grokbot.com`.
 - Ingredient normalization: local alias map ("London Dry Gin", "Beefeater" → gin) powering matching, "What can I make", and search
 - The bundled recipe catalog and on-device timer are available without a network. Signing in and sending account changes to another device require a connection.
-- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, assistant responses, and StoreKit entitlement/purchase/restore behavior
+- Empty / error states throughout
+- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, timer alerts, assistant responses, and StoreKit entitlement/purchase/restore behavior
 - `pourstl://` deep links (`pourstl://recipe?name=Negroni`, `pourstl://tab/bar`); legacy `pour://` links remain supported
 - Bar Assistant on iPhone: free, on-device rules for supported recipe and inventory questions, scaled measures, and ingredient stand-ins. Questions clear when the sheet closes; the app does not call the Worker. Availability checks ingredient presence, not quantities or dietary suitability.
+- Voice search on iPhone: Home → More features → Voice search uses on-device speech recognition to fill recipe search. Audio is not stored. If microphone or speech access is off, type the same search instead.
+- Classic recipe cards and detail screens show bundled drink photographs. Custom recipes keep the glass SF Symbol.
 
 ### iPhone: Pro
 
@@ -106,7 +109,8 @@ from a beta with local data, two-iPhone sync, account isolation, and deletion.
 ### Planned (out of scope for this build)
 
 - Account sign-in and sync with PourSTL Web
-- Voice search (Speech framework), agentic commands
+- Charging customers still needs Apple Developer enrollment and App Store Connect products; the local StoreKit configuration does not create those.
+- Agentic voice commands
 - Live Activities / widgets
 - AI video generation, venue QR onboarding, shift/team workflows
 
@@ -126,7 +130,7 @@ PourSTL/
   Design/         palette, typography, glass→SF Symbol mapping
   Models/         SwiftData models
   Services/       conversion, normalization, matching, seeding, haptics, settings
-  Features/       Account, Home, Recipes, MyBar, Shopping, Timer, Assistant, Settings, stubs
+  Features/       Account, Home, Recipes, MyBar, Shopping, Timer, Assistant, Settings, VoiceSearch, Pro tools
 PourSTLTests/        XCTest unit tests
 supabase/           account backend schema, deletion function, and deployment guide
 website/           static site and PourSTL Web (Cloudflare Pages)

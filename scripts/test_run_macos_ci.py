@@ -10,8 +10,10 @@ from unittest import mock
 
 import run_macos_ci as ci
 
+# What each supported Mac image reports for its newest simulators.
 DEVICES = json.dumps({"devices": {
-    "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [{"isAvailable": True, "name": ci.QA_DEVICE}],
+    "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [{"isAvailable": True, "name": "iPhone 16 Pro Max"}],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [{"isAvailable": True, "name": "iPhone 17 Pro Max"}],
 }})
 
 
@@ -30,7 +32,7 @@ class MacPreflightTests(unittest.TestCase):
             subprocess.run(git + command, cwd=self.repo, check=True)
         self.tools = self.root / "bin"
         self.tools.mkdir()
-        self.tool("xcodebuild", f"echo 'Xcode {ci.XCODE_VERSION}'")
+        self.xcode("16.4")
         self.xcrun()
         environment = {"PATH": f"{self.tools}{os.pathsep}{os.environ['PATH']}", "CM_TRIGGER_SOURCE": ""}
         for patch in (
@@ -45,10 +47,13 @@ class MacPreflightTests(unittest.TestCase):
         path.write_text(f"#!/bin/sh\n{body}\n")
         path.chmod(0o755)
 
-    def xcrun(self, before_simctl=":"):
+    def xcode(self, version):
+        self.tool("xcodebuild", f"echo 'Xcode {version}'; echo 'Build version TEST'")
+
+    def xcrun(self, before_simctl=":", sdk="18.5"):
         self.tool("xcrun", f"""case "$1" in
   simctl) {before_simctl}; echo '{DEVICES}' ;;
-  *) echo {ci.SIMULATOR_SDK} ;;
+  *) echo {sdk} ;;
 esac""")
 
     def run_wrapper(self, mode="unit"):
@@ -56,6 +61,51 @@ esac""")
             code = ci.run(mode, self.repo)
         status, = (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json")
         return code, json.loads(status.read_text()), script
+
+    def test_the_app_store_xcode_is_supported(self):
+        # Apple rejects uploads built with anything older than Xcode 26.
+        self.assertTrue(any(int(version.split(".")[0]) >= 26 for version in ci.TOOLCHAINS))
+        self.xcode("26.6")
+        self.xcrun(sdk="26.5")
+        for mode in ci.MODES:
+            with self.subTest(mode):
+                _, status, script = self.run_wrapper(mode)
+                script.assert_called_once()
+                self.assertEqual(status["xcode"], "Xcode 26.6\nBuild version TEST")
+                self.assertEqual(status["documentedQADevice"], "iPhone 17 Pro Max")
+            for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
+                path.unlink()
+
+    def test_an_unexpected_xcode_or_sdk_never_starts_the_tests(self):
+        for version, sdk, message in (
+            ("26.3", "26.2", "Expected Xcode 16.4 or 26.6, found 26.3"),
+            ("26.6", "18.5", "Expected iOS Simulator SDK 26.5"),
+        ):
+            with self.subTest(version=version, sdk=sdk):
+                self.xcode(version)
+                self.xcrun(sdk=sdk)
+                code, status, script = self.run_wrapper()
+                self.assertEqual(code, 2)
+                script.assert_not_called()
+                self.assertIn(message, status["error"])
+            for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
+                path.unlink()
+
+    def test_only_pushes_to_the_release_branch_start_by_themselves(self):
+        for source, branch, allowed in (
+            ("", "main", True),  # Not Codemagic
+            ("api", "main", True),  # Started by a person or through the API
+            ("webhook", ci.PUSH_BRANCH, True),
+            ("webhook", "main", False),
+            ("schedule", ci.PUSH_BRANCH, False),
+        ):
+            trigger = {"CM_TRIGGER_SOURCE": source, "CM_BRANCH": branch}
+            with self.subTest(**trigger), mock.patch.dict(os.environ, trigger):
+                _, status, script = self.run_wrapper()
+                self.assertEqual(script.called, allowed)
+                self.assertEqual("automatic trigger rejected" in status.get("error", ""), not allowed)
+            for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
+                path.unlink()
 
     def test_a_slow_first_simulator_query_still_reaches_the_tests(self):
         self.assertGreaterEqual(ci.XCODE_QUERY_SECONDS, 90)

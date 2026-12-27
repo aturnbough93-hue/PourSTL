@@ -1,6 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 enum AppTab: String {
     case home, bar, shopping, favorites
@@ -41,25 +42,40 @@ final class DeepLinkRouter {
             return
         }
         guard let scheme = url.scheme?.lowercased(), ["pourstl", "pour"].contains(scheme) else { return }
-        switch url.host {
+        switch url.host?.lowercased() {
         case "tab":
-            if let raw = url.pathComponents.dropFirst().first,
-               let tab = AppTab(rawValue: raw) {
+            if let raw = Self.firstPathSegment(in: url),
+               let tab = AppTab(rawValue: raw.lowercased()) {
                 pendingTab = tab
             }
         case "recipe":
-            if let name = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?.first(where: { $0.name == "name" })?.value,
-               !name.isEmpty {
+            if let name = Self.recipeName(in: url) {
                 pendingTab = .home
                 pendingRecipeName = name
-            } else if let raw = url.pathComponents.dropFirst().first {
-                pendingTab = .home
-                pendingRecipeName = raw.removingPercentEncoding
             }
         default:
             break
         }
+    }
+
+    private static func recipeName(in url: URL) -> String? {
+        if let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+            .queryItems?.first(where: { $0.name.caseInsensitiveCompare("name") == .orderedSame })?.value {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        guard let raw = firstPathSegment(in: url) else { return nil }
+        let decoded = (raw.removingPercentEncoding ?? raw)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return decoded.isEmpty || decoded == "/" ? nil : decoded
+    }
+
+    /// Drops the leading slash component and ignores empty or `"/"` segments.
+    private static func firstPathSegment(in url: URL) -> String? {
+        url.pathComponents
+            .dropFirst()
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty && $0 != "/" }
     }
 }
 
@@ -191,6 +207,7 @@ struct PourSTLApp: App {
         _pro = State(initialValue: ProEntitlementStore.forAppLaunch(
             uiTesting: LaunchConfiguration.isUITesting, testsWithPro: LaunchConfiguration.testsWithPro
         ))
+        UNUserNotificationCenter.current().delegate = TimerNotificationPresenter.shared
     }
 
     var body: some Scene {

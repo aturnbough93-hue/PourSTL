@@ -1,16 +1,34 @@
 # yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
-# Preparation only. No triggers, schedules, signing groups or publishing.
-# Start each workflow manually on the SAME reviewed commit.
+# Tests only. No schedules, signing groups or publishing.
+# Both workflows run on each push to the PourSTL 1.0 release branch, and can be
+# started by hand on any branch. scripts/run_macos_ci.py refuses other automatic
+# runs. Add [skip ci] to a commit message to save free Mac minutes.
+# Xcode 26.6 because Apple requires Xcode 26 or later for App Store builds.
 workflows:
   pourstl-unit-tests:
     name: PourSTL unit tests and unsigned simulator app
     instance_type: mac_mini_m2
     max_build_duration: 45
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: claude/bold-cori-w5gfc6
+          include: true
+          source: true
+      cancel_previous_builds: true
     environment:
-      xcode: "16.4"
+      xcode: "26.6"
     scripts:
       - name: Run existing unit tests and preserve evidence
-        script: python3 scripts/run_macos_ci.py unit
+        script: |
+          python3 scripts/run_macos_ci.py unit || {
+            code=$?
+            # The wrapper keeps test output in a file. Show its end, then the errors.
+            tail -n 200 .ci-artifacts/mac-testing/unit-*/console.log || true
+            grep -h 'error:' .ci-artifacts/mac-testing/unit-*/console.log | sort -u | tail -n 40 || true
+            exit "$code"
+          }
     artifacts:
       - .ci-artifacts/mac-testing/unit-*
 
@@ -18,10 +36,25 @@ workflows:
     name: PourSTL simulator UI QA and screenshots
     instance_type: mac_mini_m2
     max_build_duration: 50
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: claude/bold-cori-w5gfc6
+          include: true
+          source: true
+      cancel_previous_builds: true
     environment:
-      xcode: "16.4"
+      xcode: "26.6"
     scripts:
       - name: Run existing simulator QA and preserve evidence
-        script: python3 scripts/run_macos_ci.py qa
+        script: |
+          python3 scripts/run_macos_ci.py qa || {
+            code=$?
+            # The wrapper keeps test output in a file. Show its end, then the errors.
+            tail -n 200 .ci-artifacts/mac-testing/qa-*/console.log || true
+            grep -h 'error:' .ci-artifacts/mac-testing/qa-*/console.log | sort -u | tail -n 40 || true
+            exit "$code"
+          }
     artifacts:
       - .ci-artifacts/mac-testing/qa-*

@@ -1,5 +1,6 @@
 # Mac tests for PourSTL. No signing, publishing, secrets or schedules.
-# Runs only on the branch below. Add [skip ci] to a commit message to save credits.
+# Runs only for pushes to the branches below. A full pass uses about 7,000 credits,
+# so add [skip ci] to the commit message when a push does not need a Mac.
 version: 2.1
 
 jobs:
@@ -9,7 +10,8 @@ jobs:
         type: enum
         enum: [unit, qa]
     macos:
-      xcode: "16.4.0"
+      # Apple requires Xcode 26 or later for App Store builds.
+      xcode: "26.6"
     resource_class: m4pro.medium
     steps:
       - checkout
@@ -30,10 +32,16 @@ workflows:
   mac-qa:
     jobs:
       - mac-tests:
-          name: mac-<< matrix.mode >>-tests
-          matrix:
-            parameters:
-              mode: [unit, qa]
-          filters:
+          name: mac-unit-tests
+          mode: unit
+          filters: &test-branches
             branches:
-              only: claude/intelligent-cori-jqlgcv
+              only:
+                - claude/bold-cori-w5gfc6
+                - claude/intelligent-cori-jqlgcv
+      # Starts only if the app compiles and its unit tests pass.
+      - mac-tests:
+          name: mac-qa-tests
+          mode: qa
+          requires: [mac-unit-tests]
+          filters: *test-branches

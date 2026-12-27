@@ -1,6 +1,9 @@
 Try these checks on an iPhone using sample bar data.
 
 • Browse recipes before signing in. Find a Negroni, change the serving count and units, and try the timer and share sheet.
+• Open Home → More features → Voice search. Check the first permission request, search by speaking, then correct the text by typing.
+• Start a timer, allow notifications, and lock your iPhone. Check that the alert arrives when the timer ends. Check that the timer still works if you decline notifications.
+• Check that the drink photos on Home and in recipes match the drink.
 • Try Sign in with Apple or create an account with email and confirm the signup code. Sign out and back in. If you used email, try the password reset flow.
 • Add a sample bottle and a custom recipe, favorite a classic, and add a shopping item. Try the camera and manual barcode entry. If you have a second iPhone, sign in there with the same account and verify the data follows you. Try a change during a brief network interruption and check the result after reconnecting.
 • If you already have local beta data, try importing it. Check your inventory, recipes, favorites and shopping list for missing or duplicate items after reopening the app.
