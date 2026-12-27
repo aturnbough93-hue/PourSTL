@@ -87,8 +87,9 @@ Without a Mac, use Codemagic or CircleCI. Both compile and test the app with
 Xcode 26.6, and neither signs or uploads anything. Both also work with GitLab, so
 connect them to the GitLab project after the import.
 
-- **Codemagic** already has PourSTL set up. Start the two workflows in
-  [`codemagic.yaml`](../codemagic.yaml) by hand or through its API.
+- **Codemagic** already has PourSTL set up. The two workflows in
+  [`codemagic.yaml`](../codemagic.yaml) run on each push to the 1.0 release branch.
+  For any other branch, start them by hand or through the API.
 - **CircleCI** has to be connected first. [`.circleci/config.yml`](../.circleci/config.yml)
   then runs on each push to a branch it lists.
 

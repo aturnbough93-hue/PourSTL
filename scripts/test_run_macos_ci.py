@@ -91,6 +91,22 @@ esac""")
             for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
                 path.unlink()
 
+    def test_only_pushes_to_the_release_branch_start_by_themselves(self):
+        for source, branch, allowed in (
+            ("", "main", True),  # Not Codemagic
+            ("api", "main", True),  # Started by a person or through the API
+            ("webhook", ci.PUSH_BRANCH, True),
+            ("webhook", "main", False),
+            ("schedule", ci.PUSH_BRANCH, False),
+        ):
+            trigger = {"CM_TRIGGER_SOURCE": source, "CM_BRANCH": branch}
+            with self.subTest(**trigger), mock.patch.dict(os.environ, trigger):
+                _, status, script = self.run_wrapper()
+                self.assertEqual(script.called, allowed)
+                self.assertEqual("automatic trigger rejected" in status.get("error", ""), not allowed)
+            for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
+                path.unlink()
+
     def test_a_slow_first_simulator_query_still_reaches_the_tests(self):
         self.assertGreaterEqual(ci.XCODE_QUERY_SECONDS, 90)
         self.xcrun("sleep 1")

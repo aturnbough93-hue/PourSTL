@@ -27,6 +27,8 @@ TOOLCHAINS = {
     "16.4": ("18.5", "iPhone 16 Pro Max"),
     "26.6": ("26.5", "iPhone 17 Pro Max"),
 }
+# Codemagic may start these tests by itself only for pushes to this branch.
+PUSH_BRANCH = "claude/bold-cori-w5gfc6"
 # The first Xcode or simulator query on a new cloud Mac can take minutes while
 # macOS starts its services. Both Codemagic runs on December 27, 2026 stopped at
 # the old 30-second limit before any test ran.
@@ -100,8 +102,9 @@ def capture(argv, repo, env, timings):
 def preflight(repo, env, timings):
     if platform.system() != "Darwin":
         raise PreflightError("macOS with Xcode is required; no native tests were run.")
-    if os.environ.get("CM_TRIGGER_SOURCE") in {"webhook", "schedule"}:
-        raise PreflightError("This preparation accepts manual runs only; automatic trigger rejected.")
+    source, branch = os.environ.get("CM_TRIGGER_SOURCE"), os.environ.get("CM_BRANCH")
+    if source == "schedule" or (source == "webhook" and branch != PUSH_BRANCH):
+        raise PreflightError(f"Only manual runs and pushes to {PUSH_BRANCH} are accepted; automatic trigger rejected.")
     for relative in SOURCE_FILES:
         if not (repo / relative).is_file():
             raise PreflightError(f"Missing repository file: {relative}. Overlay this package onto a PourSTL clone.")
