@@ -3,7 +3,7 @@ import XCTest
 
 final class LaunchConfigurationTests: XCTestCase {
     func testCameraUsageDescriptionMatchesThePromptCopy() {
-        let expected = "PourSTL uses the camera to scan bottle barcodes into My Bar. Codes are matched on this device and are not sent anywhere."
+        let expected = "PourSTL uses the camera to scan bottle barcodes into My Bar. Camera images stay on this iPhone. Saved product codes sync with your inventory."
         let actual = Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String
         XCTAssertEqual(actual, expected)
     }
