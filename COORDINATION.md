@@ -121,7 +121,7 @@ A maintainer still owns release decisions.
 2. **Codex.** Keep PR #92 current with main. Do not describe the product from pages.dev or the November handoff.
 3. **CodeRabbit.** Review changes and flag missing test evidence. PR #92 still needs macOS results before merge.
 4. **Grok.** Log from https://pourstl.com, this file, Linear AND-20 and AND-31, and Notion. Do not publish a TestFlight link. Also log docs/DEVIN_CONTRIBUTIONS.md for the Devin contributions summary.
-5. **Devin (when payment is cleared and Andrew reinstates it).** Run Mac simulator QA on the current revision. Do not treat barpour.pages.dev as the site.
+5. **Claude Code (took over from Devin at Andrew's request, Dec 27).** Run Mac simulator QA on the current revision. Do not treat barpour.pages.dev as the site. Devin stays paused.
 
 ## Logging
 
