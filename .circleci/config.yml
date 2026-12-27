@@ -1,0 +1,47 @@
+# Mac tests for PourSTL. No signing, publishing, secrets or schedules.
+# Runs only for pushes to the branches below. A full pass uses about 7,000 credits,
+# so add [skip ci] to the commit message when a push does not need a Mac.
+version: 2.1
+
+jobs:
+  mac-tests:
+    parameters:
+      mode:
+        type: enum
+        enum: [unit, qa]
+    macos:
+      # Apple requires Xcode 26 or later for App Store builds.
+      xcode: "26.6"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Run the << parameters.mode >> tests and keep the evidence
+          command: python3 scripts/run_macos_ci.py << parameters.mode >>
+          # The script writes test output to a file and enforces its own time limit.
+          no_output_timeout: 50m
+      - run:
+          name: Show the end of the test log
+          command: tail -n 150 .ci-artifacts/mac-testing/*/console.log
+          when: on_fail
+      - store_artifacts:
+          path: .ci-artifacts/mac-testing
+          destination: mac-testing
+
+workflows:
+  mac-qa:
+    jobs:
+      - mac-tests:
+          name: mac-unit-tests
+          mode: unit
+          filters: &test-branches
+            branches:
+              only:
+                - claude/bold-cori-w5gfc6
+                - claude/intelligent-cori-jqlgcv
+      # Starts only if the app compiles and its unit tests pass.
+      - mac-tests:
+          name: mac-qa-tests
+          mode: qa
+          requires: [mac-unit-tests]
+          filters: *test-branches

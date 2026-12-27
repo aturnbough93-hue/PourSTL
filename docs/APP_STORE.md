@@ -71,7 +71,7 @@ The app has no networking code of its own, no analytics and no third-party SDKs.
 | Screenshots | 1 to 10 portrait images for the 6.9-inch iPhone (1320 × 2868), taken from the release build |
 | Description, keywords, support and marketing URLs | Copy from `appstore/metadata/en-US/` |
 | Copyright | **Owner.** The year and the legal name of the app's owner, such as `2026 Example, Inc.` |
-| Build | From the Xcode Cloud **Release** workflow in [GITLAB_MIGRATION.md](GITLAB_MIGRATION.md). A build uploaded for internal testing only cannot be submitted. |
+| Build | From the Xcode Cloud **Release** workflow in [GITLAB_MIGRATION.md](GITLAB_MIGRATION.md). Use Xcode 26 or later, because Apple rejects older ones. A build uploaded for internal testing only cannot be submitted. |
 | In-App Purchases and Subscriptions | Add both Pro subscriptions. The first subscription [must be submitted with an app version](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/). |
 | App Review contact | **Owner.** Name, email, and phone number with its country code |
 | Sign-in required | No |

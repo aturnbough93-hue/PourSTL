@@ -21,9 +21,12 @@ import time
 import zipfile
 
 
-XCODE_VERSION = "16.4"
-SIMULATOR_SDK = "18.5"
-QA_DEVICE = "iPhone 16 Pro Max"
+# Supported Xcode version: (simulator SDK, QA device). 26.6 stands in for the App
+# Store build, because Apple has required Xcode 26 or later since April 28, 2026.
+TOOLCHAINS = {
+    "16.4": ("18.5", "iPhone 16 Pro Max"),
+    "26.6": ("26.5", "iPhone 17 Pro Max"),
+}
 # The first Xcode or simulator query on a new cloud Mac can take minutes while
 # macOS starts its services. Both Codemagic runs on December 27, 2026 stopped at
 # the old 30-second limit before any test ran.
@@ -109,24 +112,26 @@ def preflight(repo, env, timings):
     if dirty:
         raise PreflightError("Tracked files have uncommitted changes; use a clean, reviewed source revision.")
     xcode = capture(["xcodebuild", "-version"], repo, env, timings)
-    if xcode.splitlines()[:1] != [f"Xcode {XCODE_VERSION}"]:
-        raise PreflightError(f"Expected Xcode {XCODE_VERSION}; select the documented image before retrying.")
+    installed = xcode.partition("\n")[0].removeprefix("Xcode ")
+    if installed not in TOOLCHAINS:
+        raise PreflightError(f"Expected Xcode {' or '.join(TOOLCHAINS)}, found {installed}; select a documented image before retrying.")
+    expected_sdk, qa_device = TOOLCHAINS[installed]
     sdk = capture(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"], repo, env, timings)
-    if sdk != SIMULATOR_SDK:
-        raise PreflightError(f"Expected iOS Simulator SDK {SIMULATOR_SDK}; no runtime download or fallback was attempted.")
+    if sdk != expected_sdk:
+        raise PreflightError(f"Expected iOS Simulator SDK {expected_sdk}; no runtime download or fallback was attempted.")
     devices = json.loads(capture(
         ["xcrun", "simctl", "list", "devices", "available", "--json"], repo, env, timings,
     ))["devices"]
-    runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + SIMULATOR_SDK.replace(".", "-")
-    if not any(d.get("isAvailable") and d.get("name") == QA_DEVICE for d in devices.get(runtime, [])):
-        raise PreflightError(f"The documented {QA_DEVICE} / iOS {SIMULATOR_SDK} simulator is unavailable.")
+    runtime = "com.apple.CoreSimulator.SimRuntime.iOS-" + expected_sdk.replace(".", "-")
+    if not any(d.get("isAvailable") and d.get("name") == qa_device for d in devices.get(runtime, [])):
+        raise PreflightError(f"The documented {qa_device} / iOS {expected_sdk} simulator is unavailable.")
     return {
         "sourceCommit": commit,
         "sourceTree": tree,
         "trackedWorkingTreeDirty": False,
         "xcode": xcode,
         "simulatorSDK": sdk,
-        "documentedQADevice": QA_DEVICE,
+        "documentedQADevice": qa_device,
         "sourceFileSHA256": {
             relative: hashlib.sha256((repo / relative).read_bytes()).hexdigest()
             for relative in SOURCE_FILES

@@ -9,6 +9,11 @@ from GitHub. Do the steps in order. GitHub keeps working until step 5.
 
 ## 1. Import the repository
 
+Import after the release branch (#126) is tested and merged. On GitLab's Free plan
+the import is a one-time copy. Keeping it
+[in sync with GitHub](https://docs.gitlab.com/user/project/import/github/#mirror-a-repository-and-share-pipeline-status)
+needs a paid plan, so work pushed to GitHub later would be missing.
+
 1. In GitLab, select **Create new (+) → New project/repository → Import project → GitHub → Connect with GitHub**.
 2. Import `PourSTL`.
 3. Check that `main`, the open pull requests (now merge requests) and the issues arrived.
@@ -70,13 +75,21 @@ Do not choose internal testing only for Release. Apple
 `scripts/testflight_upload.sh` on `main` uploads that kind, so its builds cannot
 be submitted to the App Store.
 
+Choose Xcode 26 or later for both. Apple has
+[rejected uploads from older versions](https://developer.apple.com/news/upcoming-requirements/)
+since April 28, 2026.
+
 Both schemes are shared, signing is automatic, and the app has no package
 dependencies. It should need no project changes or `ci_scripts`, but no Xcode
 Cloud build has been tried yet.
 
-Without a Mac, start the two workflows in [`codemagic.yaml`](../codemagic.yaml)
-by hand from Codemagic's website. They compile and test the app. They do not
-sign it or upload it.
+Without a Mac, use CircleCI. [`.circleci/config.yml`](../.circleci/config.yml)
+compiles and tests the app with Xcode 26.6 on each push to a branch it lists. It
+does not sign or upload anything. CircleCI also
+[works with GitLab](https://circleci.com/docs/guides/getting-started/create-project/),
+so connect it to the GitLab project after the import. Codemagic is a fallback, but
+[`codemagic.yaml`](../codemagic.yaml) still uses Xcode 16.4, which cannot make an
+App Store build.
 
 ## 5. Retire GitHub
 
