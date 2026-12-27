@@ -1,16 +1,23 @@
 # yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
 # Preparation only. No triggers, schedules, signing groups or publishing.
 # Start each workflow manually on the SAME reviewed commit.
+# Xcode 26.6 because Apple requires Xcode 26 or later for App Store builds.
 workflows:
   pourstl-unit-tests:
     name: PourSTL unit tests and unsigned simulator app
     instance_type: mac_mini_m2
     max_build_duration: 45
     environment:
-      xcode: "16.4"
+      xcode: "26.6"
     scripts:
       - name: Run existing unit tests and preserve evidence
-        script: python3 scripts/run_macos_ci.py unit
+        script: |
+          python3 scripts/run_macos_ci.py unit || {
+            code=$?
+            # The wrapper keeps test output in a file, so show the end of it here.
+            tail -n 200 .ci-artifacts/mac-testing/unit-*/console.log || true
+            exit "$code"
+          }
     artifacts:
       - .ci-artifacts/mac-testing/unit-*
 
@@ -19,9 +26,15 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 50
     environment:
-      xcode: "16.4"
+      xcode: "26.6"
     scripts:
       - name: Run existing simulator QA and preserve evidence
-        script: python3 scripts/run_macos_ci.py qa
+        script: |
+          python3 scripts/run_macos_ci.py qa || {
+            code=$?
+            # The wrapper keeps test output in a file, so show the end of it here.
+            tail -n 200 .ci-artifacts/mac-testing/qa-*/console.log || true
+            exit "$code"
+          }
     artifacts:
       - .ci-artifacts/mac-testing/qa-*

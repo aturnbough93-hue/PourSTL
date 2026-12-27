@@ -83,13 +83,14 @@ Both schemes are shared, signing is automatic, and the app has no package
 dependencies. It should need no project changes or `ci_scripts`, but no Xcode
 Cloud build has been tried yet.
 
-Without a Mac, use CircleCI. [`.circleci/config.yml`](../.circleci/config.yml)
-compiles and tests the app with Xcode 26.6 on each push to a branch it lists. It
-does not sign or upload anything. CircleCI also
-[works with GitLab](https://circleci.com/docs/guides/getting-started/create-project/),
-so connect it to the GitLab project after the import. Codemagic is a fallback, but
-[`codemagic.yaml`](../codemagic.yaml) still uses Xcode 16.4, which cannot make an
-App Store build.
+Without a Mac, use Codemagic or CircleCI. Both compile and test the app with
+Xcode 26.6, and neither signs or uploads anything. Both also work with GitLab, so
+connect them to the GitLab project after the import.
+
+- **Codemagic** already has PourSTL set up. Start the two workflows in
+  [`codemagic.yaml`](../codemagic.yaml) by hand or through its API.
+- **CircleCI** has to be connected first. [`.circleci/config.yml`](../.circleci/config.yml)
+  then runs on each push to a branch it lists.
 
 ## 5. Retire GitHub
 
