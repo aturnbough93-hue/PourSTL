@@ -38,6 +38,14 @@ final class TimerNotificationTests: XCTestCase {
         XCTAssertTrue(TimerAlertPolicy.shouldPresentAlert(liveTimerProvidesFeedback: false))
     }
 
+    func testOpenTimerStaysLiveAfterItCompletesOnScreen() {
+        XCTAssertTrue(TimerAlertPolicy.timerIsLive(isRunning: true, didComplete: false, sceneIsActive: true))
+        XCTAssertTrue(TimerAlertPolicy.timerIsLive(isRunning: false, didComplete: true, sceneIsActive: true))
+        XCTAssertFalse(TimerAlertPolicy.timerIsLive(isRunning: false, didComplete: false, sceneIsActive: true))
+        XCTAssertFalse(TimerAlertPolicy.timerIsLive(isRunning: true, didComplete: false, sceneIsActive: false))
+        XCTAssertFalse(TimerAlertPolicy.timerIsLive(isRunning: false, didComplete: true, sceneIsActive: false))
+    }
+
     func testAuthorizationStatusMapping() {
         XCTAssertEqual(SystemTimerNotificationScheduler.map(.notDetermined), .notDetermined)
         XCTAssertEqual(SystemTimerNotificationScheduler.map(.denied), .denied)

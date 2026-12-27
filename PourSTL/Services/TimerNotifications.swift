@@ -57,6 +57,12 @@ enum TimerAlertPolicy {
         }
     }
 
+    /// The open timer screen signals completion itself, so it stays live after finishing.
+    /// Otherwise an alert already on its way would repeat what the person just saw.
+    static func timerIsLive(isRunning: Bool, didComplete: Bool, sceneIsActive: Bool) -> Bool {
+        (isRunning || didComplete) && sceneIsActive
+    }
+
     /// Keep the banner quiet only while the live timer UI is actually providing feedback.
     static func shouldPresentAlert(liveTimerProvidesFeedback: Bool) -> Bool {
         !liveTimerProvidesFeedback

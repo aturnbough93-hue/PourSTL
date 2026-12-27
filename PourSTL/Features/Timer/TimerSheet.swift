@@ -260,7 +260,11 @@ struct TimerSheet: View {
     }
 
     private func updateLiveFeedback() {
-        TimerAlertSession.shared.liveTimerProvidesFeedback = isRunning && scenePhase == .active
+        TimerAlertSession.shared.liveTimerProvidesFeedback = TimerAlertPolicy.timerIsLive(
+            isRunning: isRunning,
+            didComplete: didComplete,
+            sceneIsActive: scenePhase == .active
+        )
     }
 
     private func formatPreset(_ seconds: TimeInterval) -> String {
