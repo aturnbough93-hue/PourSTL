@@ -1,22 +1,12 @@
 # yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
-# Tests only. No schedules, signing groups or publishing.
-# Both workflows run on each push to the PourSTL 1.0 release branch, once the
-# repository has a Codemagic webhook. They can also be started by hand.
-# Add [skip ci] to a commit message to save free Mac minutes.
+# Preparation only. No triggers, schedules, signing groups or publishing.
+# Start each workflow manually on the SAME reviewed commit.
 # Xcode 26.6 because Apple requires Xcode 26 or later for App Store builds.
 workflows:
   pourstl-unit-tests:
     name: PourSTL unit tests and unsigned simulator app
     instance_type: mac_mini_m2
     max_build_duration: 45
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: claude/bold-cori-w5gfc6
-          include: true
-          source: true
-      cancel_previous_builds: true
     environment:
       xcode: "26.6"
     scripts:
@@ -35,14 +25,6 @@ workflows:
     name: PourSTL simulator UI QA and screenshots
     instance_type: mac_mini_m2
     max_build_duration: 50
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: claude/bold-cori-w5gfc6
-          include: true
-          source: true
-      cancel_previous_builds: true
     environment:
       xcode: "26.6"
     scripts:
