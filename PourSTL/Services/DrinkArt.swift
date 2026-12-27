@@ -72,6 +72,10 @@ struct DrinkArtwork: View {
             Image(asset)
                 .resizable()
                 .scaledToFill()
+                // Take the card's size, so its clip shape trims the square photo.
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                // Clipping doesn't limit taps, and the photo is larger than the card.
+                .allowsHitTesting(false)
                 .accessibilityHidden(true)
         } else {
             Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
