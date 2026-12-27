@@ -30,6 +30,7 @@ release-metadata:
   stage: test
   script:
     - python3 scripts/check_release.py -v
+    - python3 -m unittest discover -s scripts -p 'test_run_macos_ci.py' -v
 
 bar-assistant-worker:
   stage: test
