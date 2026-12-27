@@ -12,8 +12,6 @@ targets:
       - path: PourSTL
         excludes:
           - Info.plist
-      - path: PourSTL.storekit
-        buildPhase: resources
     info:
       path: PourSTL/Info.plist
       properties:
@@ -28,6 +26,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
         NSCameraUsageDescription: PourSTL uses the camera to scan bottle barcodes into My Bar. Codes are matched on this device and are not sent anywhere.
+        NSMicrophoneUsageDescription: PourSTL uses the microphone for voice search of recipes. Audio stays on this device and is not stored.
+        NSSpeechRecognitionUsageDescription: PourSTL uses speech recognition to search recipes from what you say. Audio is processed on this device and is not stored.
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:

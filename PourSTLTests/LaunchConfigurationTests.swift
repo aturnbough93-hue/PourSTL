@@ -46,6 +46,36 @@ final class LaunchConfigurationTests: XCTestCase {
         XCTAssertNil(LaunchConfiguration.cameraStatus(in: ["-cameraStatus=nope"]))
     }
 
+    func testSpeechStatusArgumentFeedsVoiceSearchReadiness() {
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-uiTesting", "-speechStatus=denied"],
+                uiTesting: true
+            ),
+            .denied
+        )
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-uiTesting"],
+                uiTesting: true
+            ),
+            .unavailable
+        )
+        XCTAssertNil(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-speechStatus=denied"],
+                uiTesting: false
+            )
+        )
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceTranscript(
+                arguments: ["-uiTesting", "-voiceTranscript=Paper_Plane"],
+                uiTesting: true
+            ),
+            "Paper Plane"
+        )
+    }
+
     func testSiteLinksPointAtThePourSite() {
         XCTAssertEqual(SiteLinks.home.absoluteString, "https://pourstl.com")
         XCTAssertEqual(SiteLinks.privacy.absoluteString, "https://pourstl.com/privacy")

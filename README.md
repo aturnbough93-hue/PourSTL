@@ -88,6 +88,8 @@ physical iPhone installation and TestFlight need Apple provisioning/signing.
 - XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, assistant responses, and StoreKit entitlement/purchase/restore behavior
 - `pourstl://` deep links (`pourstl://recipe?name=Negroni`, `pourstl://tab/bar`); legacy `pour://` links remain supported
 - Bar Assistant on iPhone: free, on-device rules for supported recipe and inventory questions, scaled measures, and ingredient stand-ins. Questions clear when the sheet closes; the app does not call the Worker. Availability checks ingredient presence, not quantities or dietary suitability.
+- Voice search on iPhone: Home → More features → Voice search uses on-device speech recognition to fill recipe search. Audio is not stored. If microphone or speech access is off, type the same search instead.
+- Classic recipe cards and detail screens show bundled drink photographs. Custom recipes keep the glass SF Symbol.
 
 ### iPhone: Pro
 
@@ -96,7 +98,7 @@ physical iPhone installation and TestFlight need Apple provisioning/signing.
 ### Planned (out of scope for this build)
 
 - CloudKit sync, Sign in with Apple. Charging customers still needs Apple Developer enrollment and App Store Connect products; the local StoreKit configuration does not create those.
-- Voice search (Speech framework), agentic commands
+- Agentic voice commands
 - Live Activities / widgets
 - AI video generation, venue QR onboarding, shift/team workflows
 
@@ -116,7 +118,7 @@ PourSTL/
   Design/         palette, typography, glass→SF Symbol mapping
   Models/         SwiftData models
   Services/       conversion, normalization, matching, seeding, haptics, settings
-  Features/       Home, Recipes, MyBar, Shopping, Timer, Assistant, Settings, stubs
+  Features/       Home, Recipes, MyBar, Shopping, Timer, Assistant, Settings, VoiceSearch, Pro tools
 PourSTLTests/        XCTest unit tests
 website/           static site and PourSTL Web (Cloudflare Pages)
 workers/bar-assistant/  standalone Workers AI endpoint and deployment config

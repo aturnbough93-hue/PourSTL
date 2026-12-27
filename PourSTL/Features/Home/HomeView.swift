@@ -21,6 +21,7 @@ struct HomeView: View {
     }
     @State private var path = NavigationPath()
     @State private var showAssistant = false
+    @State private var showVoiceSearch = false
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
@@ -97,6 +98,9 @@ struct HomeView: View {
                         Button { showAssistant = true } label: {
                             Label("Bar Assistant", systemImage: "sparkles")
                         }
+                        Button { showVoiceSearch = true } label: {
+                            Label("Voice search", systemImage: "mic")
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundStyle(PourColor.textSecondary)
@@ -120,6 +124,13 @@ struct HomeView: View {
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }
             .sheet(isPresented: $showEventUpsell) { ProUpsellView() }
+            .sheet(isPresented: $showVoiceSearch) {
+                VoiceSearchView { query in
+                    searchText = query
+                    selectedTag = nil
+                    availability = .all
+                }
+            }
             .sheet(isPresented: $showSettings, onDismiss: replayOnboardingIfRequested) { SettingsView() }
             .sheet(isPresented: $showVenueSheet) { VenueSheet() }
             .sheet(isPresented: $showNewRecipe) { RecipeEditorView() }
@@ -378,10 +389,8 @@ struct DrinkCard: View {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(PourColor.surface)
                     .overlay {
-                        Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                            .font(.system(size: 44, weight: .regular))
-                            .foregroundStyle(PourColor.accent.opacity(0.30))
-                            .accessibilityHidden(true)
+                        DrinkArtwork(recipe: recipe, symbolSize: 44)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .overlay(alignment: .bottom) {
                         LinearGradient(
