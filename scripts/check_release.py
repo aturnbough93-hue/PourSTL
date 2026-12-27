@@ -216,6 +216,18 @@ class ReleaseChecks(unittest.TestCase):
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), 4000)
 
+    def test_subscription_drafts_fit_app_store_limits(self):
+        # Limits: developer.apple.com/help/app-store-connect/reference/
+        # in-app-purchases-and-subscriptions/in-app-purchase-information
+        text = (ROOT / "appstore/subscriptions/README.md").read_text()
+        rows = re.findall(r"^\| `(bar\.pourstl\.app\.pro\.\w+)` \|.*\| `([^`]+)` \| `([^`]+)` \|$", text, re.M)
+        swift = (ROOT / "PourSTL/Services/ProProductID.swift").read_text()
+        self.assertEqual(sorted(row[0] for row in rows), sorted(set(re.findall(r"bar\.pourstl\.app\.pro\.\w+", swift))))
+        for product, name, description in rows:
+            with self.subTest(product=product):
+                self.assertTrue(2 <= len(name) <= 30, f"Display name is {len(name)} characters, limit 30")
+                self.assertLessEqual(len(description), 45, f"Description is {len(description)} characters, limit 45")
+
     def test_testflight_upload_automation(self):
         workflow = (ROOT / ".github/workflows/testflight.yml").read_text()
         script = (ROOT / "scripts/testflight_upload.sh").read_text()

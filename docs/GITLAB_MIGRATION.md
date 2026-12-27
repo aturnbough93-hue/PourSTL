@@ -1,6 +1,7 @@
 # Move PourSTL from GitHub to GitLab
 
-Status, December 27, 2026: prepared, not started. GitHub is still the live host.
+Status, December 27, 2026: Andrew chose GitLab as the new home. The move has not
+started, so GitHub is still the live host.
 
 Xcode Cloud works with [GitHub, GitLab and Bitbucket](https://developer.apple.com/documentation/xcode/setting-up-your-project-to-use-xcode-cloud).
 GitLab can also [import issues and pull requests](https://docs.gitlab.com/user/project/import/github/)
@@ -83,7 +84,7 @@ Do this only after steps 1 to 4 work.
 
 - Reconnect the tools that sign in through GitHub, such as Cursor, Codex,
   CodeRabbit and Linear. Check first that each one supports GitLab. Claude Code
-  on the web [cannot push to GitLab](https://code.claude.com/docs/en/claude-code-on-the-web).
+  on the web [has no built-in GitLab connection](https://code.claude.com/docs/en/claude-code-on-the-web).
 - Change the private reporting link in `SECURITY.md` to a GitLab confidential issue.
 - Update the GitHub links and steps in `README.md`, `BETA_CHECKLIST.md`,
   `website/README.md`, `.augment-guidelines`, and `docs/` (`HANDOFF.md`,
