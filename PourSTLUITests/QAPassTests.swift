@@ -13,6 +13,45 @@ final class QAPassTests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-demoInventory"]
     }
 
+    func testGuestCanBrowseRecipesAndNeedsAnAccountToSave() {
+        app.launchArguments = ["-uiTesting"]
+        launch(extra: ["-uiTestingGuest"])
+
+        let search = app.searchFields["Search drinks, ingredients, tags"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        search.typeText("Negroni")
+        if app.keyboards.buttons["Search"].exists {
+            app.keyboards.buttons["Search"].tap()
+        }
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Negroni, Rocks,")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        for _ in 0..<10 where !card.isHittable { app.swipeUp() }
+        XCTAssertTrue(card.isHittable)
+        card.tap()
+
+        let favorite = app.buttons["Favorite"]
+        XCTAssertTrue(favorite.waitForExistence(timeout: 8))
+        favorite.tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
+    func testFailedAccountStoreCanBeRetriedOrSignedOutWithoutBlockingTheGuestCatalog() {
+        app.launchArguments = ["-uiTesting", "-uiTestingGuest", "-uiTestingAccountStoreRecovery"]
+        app.launch()
+
+        let retry = app.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        retry.tap()
+        XCTAssertTrue(retry.exists)
+        app.buttons["Sign out and browse as guest"].tap()
+
+        // This launch omits `-demoInventory`, so the guest catalog card is unstocked.
+        openNegroni(availability: "not stocked")
+        app.buttons["Favorite"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
     // MARK: - Camera fallback
 
     func testRevokedOrMissingCameraOffersManualEntry() throws {
@@ -700,9 +739,11 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 25))
     }
 
-    private func openNegroni() {
+    private func openNegroni(availability: String = "can make") {
         // The horizontal availability chips can exist outside the viewport.
         // Filter to a visible library card instead of relying on AX scrolling.
+        // Demo-inventory callers keep the default "can make" label; guest launches
+        // with an empty bar must pass the matching unstocked availability.
         let search = app.searchFields["Search drinks, ingredients, tags"]
         XCTAssertTrue(search.waitForExistence(timeout: 15))
         search.tap()
@@ -714,7 +755,7 @@ final class QAPassTests: XCTestCase {
         if app.keyboards.buttons["Search"].exists {
             app.keyboards.buttons["Search"].tap()
         }
-        let card = app.buttons["Negroni, Rocks, can make"]
+        let card = app.buttons["Negroni, Rocks, \(availability)"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         // AX5 layouts are much taller than the default size.
         for _ in 0..<10 where !card.isHittable { app.swipeUp() }
