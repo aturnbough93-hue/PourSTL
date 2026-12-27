@@ -80,12 +80,12 @@ physical iPhone installation and TestFlight need Apple provisioning/signing.
 - Shopping list with purchased tracking
 - Local venues: create a venue, check in/out, and persist the selected workplace
 - Custom recipe editor with glass-type picker mapped to SF Symbols
-- Timer view: large circular progress ring, haptic ticks at 10s/5s/done
+- Timer view: large circular progress ring, haptic ticks at 10s/5s/done, and an optional local alert if the iPhone is locked
 - Settings: manual dark/light/system appearance (persisted), preferred measurement unit (oz/ml) applied app-wide
 - Settings → Support offers [Get support](https://pourstl.com/support), Email support (`mailto:aturnbough93-1djw53@mail.grokbot.com`), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com). The store-recovery screen’s **Get help** opens the same support page. The official support mailbox is `aturnbough93-1djw53@mail.grokbot.com`.
 - Ingredient normalization: local alias map ("London Dry Gin", "Beefeater" → gin) powering matching, "What can I make", and search
 - Empty / error states throughout; local recipe and bar tools work offline
-- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, assistant responses, and StoreKit entitlement/purchase/restore behavior
+- XCTest coverage for unit conversion, ingredient normalization, recipe/data integrity, barcode parsing/catalog/confirm/add/camera availability, timer alerts, assistant responses, and StoreKit entitlement/purchase/restore behavior
 - `pourstl://` deep links (`pourstl://recipe?name=Negroni`, `pourstl://tab/bar`); legacy `pour://` links remain supported
 - Bar Assistant on iPhone: free, on-device rules for supported recipe and inventory questions, scaled measures, and ingredient stand-ins. Questions clear when the sheet closes; the app does not call the Worker. Availability checks ingredient presence, not quantities or dietary suitability.
 - Voice search on iPhone: Home → More features → Voice search uses on-device speech recognition to fill recipe search. Audio is not stored. If microphone or speech access is off, type the same search instead.

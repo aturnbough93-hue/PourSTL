@@ -43,6 +43,7 @@ source review or a historical simulator run.
 - [ ] Verified Pro access unlocks batches up to 200, ingredient costing and CSV prep sheets; Free opens the upgrade sheet instead
 - [ ] With configured products in Apple’s sandbox, verify purchase, restore and expiration, and, if Billing Grace Period is on in App Store Connect, that Pro stays active until grace ends and then locks; Free tools remain usable
 - [ ] Timer haptics + Reduce Motion
+- [ ] Timer local alerts fire when the phone is locked, and the timer still works if notifications are declined
 - [ ] Shopping list add/delete/clear
 - [ ] Custom recipe save/edit
 - [ ] Deep links `pourstl://` (legacy `pour://` remains supported)

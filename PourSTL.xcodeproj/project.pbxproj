@@ -51,6 +51,8 @@
 		D71A27A27000000000000006 /* VoiceSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71A27A27000000000000005 /* VoiceSearchView.swift */; };
 		D71A27A27000000000000008 /* DrinkArtTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71A27A27000000000000007 /* DrinkArtTests.swift */; };
 		D71A27A2700000000000000A /* VoiceSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71A27A27000000000000009 /* VoiceSearchTests.swift */; };
+		71A1E471A71A1E471A71A101 /* TimerNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A1E471A71A1E471A71A102 /* TimerNotifications.swift */; };
+		71A1E471A71A1E471A71A103 /* TimerNotificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A1E471A71A1E471A71A104 /* TimerNotificationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +120,8 @@
 		D71A27A27000000000000005 /* VoiceSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSearchView.swift; sourceTree = "<group>"; };
 		D71A27A27000000000000007 /* DrinkArtTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkArtTests.swift; sourceTree = "<group>"; };
 		D71A27A27000000000000009 /* VoiceSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSearchTests.swift; sourceTree = "<group>"; };
+		71A1E471A71A1E471A71A102 /* TimerNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerNotifications.swift; sourceTree = "<group>"; };
+		71A1E471A71A1E471A71A104 /* TimerNotificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerNotificationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -234,6 +238,7 @@
 				C0FFEE0000000000000000E1 /* ProEntitlementTests.swift */,
 				C4A11C0111A11C0111A11C11 /* PaletteContrastTests.swift */,
 				319E4AEC18E52C62FED31363 /* RecipeEngineTests.swift */,
+				71A1E471A71A1E471A71A104 /* TimerNotificationTests.swift */,
 				52965890A0614416836843AB /* UnitConversionTests.swift */,
 				D71A27A27000000000000009 /* VoiceSearchTests.swift */,
 			);
@@ -298,6 +303,7 @@
 				C4218CC729DE94FC857757D4 /* SeedData.swift */,
 				D71A27A27000000000000001 /* DrinkArt.swift */,
 				D71A27A27000000000000003 /* VoiceSearch.swift */,
+				71A1E471A71A1E471A71A102 /* TimerNotifications.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -474,6 +480,7 @@
 				D71A27A27000000000000002 /* DrinkArt.swift in Sources */,
 				D71A27A27000000000000004 /* VoiceSearch.swift in Sources */,
 				D71A27A27000000000000006 /* VoiceSearchView.swift in Sources */,
+				71A1E471A71A1E471A71A101 /* TimerNotifications.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -491,6 +498,7 @@
 				2A513549294875396BD6C0CC /* UnitConversionTests.swift in Sources */,
 				D71A27A27000000000000008 /* DrinkArtTests.swift in Sources */,
 				D71A27A2700000000000000A /* VoiceSearchTests.swift in Sources */,
+				71A1E471A71A1E471A71A103 /* TimerNotificationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

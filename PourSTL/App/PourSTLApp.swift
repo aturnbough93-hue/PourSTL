@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 enum AppTab: String {
     case home, bar, shopping, favorites
@@ -129,6 +130,7 @@ struct PourSTLApp: App {
         _pro = State(initialValue: ProEntitlementStore.forAppLaunch(
             uiTesting: LaunchConfiguration.isUITesting, testsWithPro: LaunchConfiguration.testsWithPro
         ))
+        UNUserNotificationCenter.current().delegate = TimerNotificationPresenter.shared
     }
 
     var body: some Scene {
