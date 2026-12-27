@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ACC0DE1E7E00000000000002 /* AccountServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC0DE1E7E00000000000001 /* AccountServerTests.swift */; };
 		3A067D3827967CAEA75AA52D /* BarSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F790E5D43CD2560EA20B071 /* BarSyncTests.swift */; };
 		D344220B288FCBB3BA3F6238 /* BarCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3464E1A4F469CB4477AF14C /* BarCloudSync.swift */; };
 		9D39F98DAFEB755C2EE7C120 /* BarSyncLocalStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390DDD29D77F57689871FC9A /* BarSyncLocalStore.swift */; };
@@ -80,6 +81,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		ACC0DE1E7E00000000000001 /* AccountServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountServerTests.swift; sourceTree = "<group>"; };
 		3F790E5D43CD2560EA20B071 /* BarSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarSyncTests.swift; sourceTree = "<group>"; };
 		79F6E9F22C02D0651A5DF309 /* PourSTLAccount.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PourSTLAccount.entitlements"; sourceTree = "<group>"; };
 		B3464E1A4F469CB4477AF14C /* BarCloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account/BarCloudSync.swift"; sourceTree = "<group>"; };
@@ -247,6 +249,7 @@
 		A18EE7721BFEE2FDDBB0AD3A /* PourSTLTests */ = {
 			isa = PBXGroup;
 			children = (
+				ACC0DE1E7E00000000000001 /* AccountServerTests.swift */,
 				3F790E5D43CD2560EA20B071 /* BarSyncTests.swift */,
 				A3C0DE33A3C0DE33A3C0DE33 /* BarcodeScanningTests.swift */,
 				AA5100000000000000000005 /* BartenderAssistantTests.swift */,
@@ -517,6 +520,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACC0DE1E7E00000000000002 /* AccountServerTests.swift in Sources */,
 				3A067D3827967CAEA75AA52D /* BarSyncTests.swift in Sources */,
 				B3C0DE33A3C0DE33A3C0DE33 /* BarcodeScanningTests.swift in Sources */,
 				AA5100000000000000000006 /* BartenderAssistantTests.swift in Sources */,

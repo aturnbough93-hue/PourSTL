@@ -23,6 +23,8 @@ The env file should be outside the checkout. Set `APPLE_TEAM_ID`, `APPLE_CLIENT_
 
 The deletion function verifies each caller's access token with Supabase Auth, then reads the linked identities from that verified user. With a fresh native Apple authorization code it checks Apple's signed account identity, revokes its Apple token and hard-deletes the Supabase user. The record foreign key deletes the user's data. If the user cannot get a code, the documented [Apple fallback](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple) completes deletion and directs them to revoke Apple access manually. The function does not log request bodies, account IDs or tokens.
 
+If the function's reply never arrives, the iPhone asks `GET /auth/v1/user` whether the account still exists. `user_not_found` finishes the deletion on that iPhone. If the account still exists two minutes after the request, the deletion did not happen and the account stays. If the sign-in ends before the server gives an answer, the app removes the account's data from that iPhone and says that the deletion was not confirmed.
+
 ## Sync contract
 
 `GET /rest/v1/pourstl_sync_records` uses the signed-in user access token and project publishable key. Row Level Security limits reads to that account. Page in ascending `collection,record_id` order. Collections are `recipes`, `favorites`, `inventory`, and `shopping`. Record IDs are ASCII letters, digits, hyphens or underscores.

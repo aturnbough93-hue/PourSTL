@@ -49,6 +49,8 @@ struct AccountSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(PourColor.background)
+        // An unconfirmed deletion can finish while this screen is open.
+        .onChange(of: accountStore.deletedAccountID) { _, _ in errorMessage = nil }
         .confirmationDialog("Delete your PourSTL account?", isPresented: $confirmDeletion) {
             Button("Delete Account", role: .destructive) {
                 if accountStore.account?.hasAppleIdentity == true {

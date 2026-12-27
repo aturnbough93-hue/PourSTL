@@ -286,7 +286,7 @@ final class BarSyncTests: XCTestCase {
     }
 }
 
-private final class MemorySessionStorage: AccountSessionStorage {
+final class MemorySessionStorage: AccountSessionStorage {
     var session: AccountSession?
     var failsToRemove = false
 

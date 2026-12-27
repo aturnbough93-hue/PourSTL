@@ -43,6 +43,7 @@ enum PourAccountError: LocalizedError {
     case credentialsStorage
     case appleAuthorizationRequired
     case appleRevocationUnavailable
+    case deletionUnconfirmed
     case requestFailed(status: Int, code: String?)
 
     var errorDescription: String? {
@@ -61,6 +62,8 @@ enum PourAccountError: LocalizedError {
             return "Confirm this account with Sign in with Apple to continue."
         case .appleRevocationUnavailable:
             return "PourSTL couldn’t revoke Sign in with Apple access right now."
+        case .deletionUnconfirmed:
+            return "PourSTL lost its connection before it could confirm that your account was deleted. It will check again when you’re online, or you can try again now."
         case let .requestFailed(status, code):
             switch (status, code) {
             case (_, "invalid_credentials"):
@@ -78,6 +81,18 @@ enum PourAccountError: LocalizedError {
             default:
                 return "PourSTL couldn’t complete the account request. Please try again."
             }
+        }
+    }
+
+    /// The server answered and did not delete the account.
+    fileprivate var refusesDeletion: Bool {
+        switch self {
+        case .appleAuthorizationRequired, .appleRevocationUnavailable:
+            return true
+        case .requestFailed(400..<500, _):
+            return true
+        default:
+            return false
         }
     }
 
@@ -102,6 +117,8 @@ final class PourAccountStore {
     private(set) var account: AccountIdentity?
     private(set) var isRestoringSession: Bool
     private(set) var deletedAccountID: UUID?
+    /// False when the session ended before the server could confirm the deletion.
+    private(set) var deletionWasConfirmed = true
     var needsManualAppleRevocation = false
     /// Set when the session ended because PourSTL can no longer use Sign in with Apple.
     var appleAccessEnded = false
@@ -115,7 +132,8 @@ final class PourAccountStore {
     @ObservationIgnored private var refreshTask: Task<AccountSession, Error>?
     @ObservationIgnored private var sessionRevision = UUID()
     @ObservationIgnored private var isDeletingAccount = false
-    @ObservationIgnored private let localDeletions = PendingAccountDeletions()
+    @ObservationIgnored private let localDeletions: PendingAccountDeletions
+    @ObservationIgnored private let unconfirmedDeletions: UnconfirmedAccountDeletions
 
     var pendingLocalDeletionIDs: Set<UUID> { localDeletions.ids }
 
@@ -124,10 +142,15 @@ final class PourAccountStore {
         self.init(configuration: configuration, storage: configuration.map(AccountKeychain.init))
     }
 
-    init(configuration: PourAccountConfiguration?, storage: (any AccountSessionStorage)?) {
+    init(
+        configuration: PourAccountConfiguration?, storage: (any AccountSessionStorage)?,
+        defaults: UserDefaults = .standard, urlSession: URLSession = URLSession(configuration: .ephemeral)
+    ) {
         self.configuration = configuration
-        self.api = configuration.map(AccountAPI.init)
+        self.api = configuration.map { AccountAPI($0, session: urlSession) }
         self.storage = storage
+        self.localDeletions = PendingAccountDeletions(defaults: defaults)
+        self.unconfirmedDeletions = UnconfirmedAccountDeletions(defaults: defaults)
         self.isRestoringSession = configuration != nil
         if LaunchConfiguration.testsAccountStoreRecovery {
             account = AccountIdentity(id: UUID(), email: nil, hasAppleIdentity: false)
@@ -201,6 +224,12 @@ final class PourAccountStore {
         }
     }
 
+    /// Checks what may have changed on the server or with Apple while PourSTL wasn’t in use.
+    func checkAccountStatus() async {
+        await settleUnconfirmedDeletion()
+        await endSessionIfAppleAccessEnded()
+    }
+
     /// Ends a Sign in with Apple session once Apple reports that this iPhone can no longer use it.
     /// Email sessions are never checked, and a failed check leaves the session alone.
     func endSessionIfAppleAccessEnded(
@@ -209,7 +238,8 @@ final class PourAccountStore {
         }
     ) async {
         // Deleting an account revokes Apple access itself and reports its own result.
-        guard !isDeletingAccount, let session, let appleUserID = session.appleUserID else { return }
+        guard !isDeletingAccount, let session, let appleUserID = session.appleUserID,
+              unconfirmedDeletions[session.identity.id] == nil else { return }
         let revision = sessionRevision
         guard let state = try? await credentialState(appleUserID),
               state == .revoked || state == .notFound,
@@ -258,6 +288,7 @@ final class PourAccountStore {
     }
 
     func signOut() async throws {
+        await settleUnconfirmedDeletion()
         let currentSession = session
         try storage?.remove()
         clearSession()
@@ -275,20 +306,54 @@ final class PourAccountStore {
         isDeletingAccount = true
         defer { isDeletingAccount = false }
         let authorization = try await authorizedAccount()
-        let response = try await api.deleteAccount(
-            token: authorization.accessToken,
-            appleCode: appleAuthorizationCode,
-            confirmAppleRevocationUnavailable: confirmAppleRevocationUnavailable
-        )
-        guard response.deleted else { throw PourAccountError.invalidResponse }
-
-        // Server confirmation is authoritative even if Keychain cleanup fails.
-        localDeletions.enqueue(authorization.accountID)
-        deletedAccountID = authorization.accountID
-        needsManualAppleRevocation = response.appleRevocation == "manual_required"
-        if account?.id == authorization.accountID {
-            clearSession()
+        let id = authorization.accountID
+        // Saved before sending, because the server can finish a deletion whose reply never arrives.
+        let earlierRequest = unconfirmedDeletions[id]
+        unconfirmedDeletions[id] = .init(date: Date(), needsManualAppleRevocation: confirmAppleRevocationUnavailable)
+        do {
+            let response = try await api.deleteAccount(
+                token: authorization.accessToken,
+                appleCode: appleAuthorizationCode,
+                confirmAppleRevocationUnavailable: confirmAppleRevocationUnavailable
+            )
+            guard response.deleted else { throw PourAccountError.invalidResponse }
+            recordDeletion(of: id, needsManualAppleRevocation: response.appleRevocation == "manual_required")
+        } catch {
+            if (try? await api.accountExists(token: authorization.accessToken)) == false {
+                recordDeletion(of: id, needsManualAppleRevocation: confirmAppleRevocationUnavailable)
+                return
+            }
+            if (error as? PourAccountError)?.refusesDeletion == true {
+                unconfirmedDeletions[id] = earlierRequest
+                throw error
+            }
+            throw PourAccountError.deletionUnconfirmed
         }
+    }
+
+    /// Finishes a deletion whose reply was lost, once the server says that the account is gone.
+    func settleUnconfirmedDeletion(now: Date = Date()) async {
+        guard !isDeletingAccount, let api, let session,
+              let request = unconfirmedDeletions[session.identity.id] else { return }
+        let revision = sessionRevision
+        guard let exists = try? await api.accountExists(token: session.accessToken),
+              revision == sessionRevision, !isDeletingAccount else { return }
+        if !exists {
+            recordDeletion(of: session.identity.id, needsManualAppleRevocation: request.needsManualAppleRevocation)
+        } else if now.timeIntervalSince(request.date) > 120 {
+            // Every step on the server has timed out by now, so the deletion did not happen.
+            unconfirmedDeletions[session.identity.id] = nil
+        }
+    }
+
+    private func recordDeletion(of id: UUID, confirmed: Bool = true, needsManualAppleRevocation: Bool = false) {
+        // Recorded first, so the data is still removed if Keychain cleanup fails.
+        localDeletions.enqueue(id)
+        unconfirmedDeletions[id] = nil
+        deletionWasConfirmed = confirmed
+        deletedAccountID = id
+        self.needsManualAppleRevocation = needsManualAppleRevocation
+        if account?.id == id { clearSession() }
     }
 
     func finishLocalDeletion(for id: UUID) throws {
@@ -319,11 +384,16 @@ final class PourAccountStore {
     }
 
     private func clearSession() {
+        let endedAccountID = account?.id
         refreshTask?.cancel()
         refreshTask = nil
         sessionRevision = UUID()
         session = nil
         account = nil
+        // The person asked to delete this account, and it can no longer be checked. Remove its data anyway.
+        if let endedAccountID, unconfirmedDeletions[endedAccountID] != nil {
+            recordDeletion(of: endedAccountID, confirmed: false)
+        }
     }
 }
 
@@ -355,6 +425,30 @@ struct PendingAccountDeletions {
     private func save(_ ids: Set<UUID>) {
         defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.key)
         defaults.removeObject(forKey: Self.legacyKey)
+    }
+}
+
+/// Deletions this iPhone asked for but has not seen confirmed.
+struct UnconfirmedAccountDeletions {
+    struct Request: Codable {
+        let date: Date
+        let needsManualAppleRevocation: Bool
+    }
+
+    let defaults: UserDefaults
+    private static let key = "pourstl.unconfirmedAccountDeletions"
+
+    subscript(id: UUID) -> Request? {
+        get { requests[id.uuidString] }
+        nonmutating set {
+            var requests = requests
+            requests[id.uuidString] = newValue
+            defaults.set(try? JSONEncoder().encode(requests), forKey: Self.key)
+        }
+    }
+
+    private var requests: [String: Request] {
+        defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([String: Request].self, from: $0) } ?? [:]
     }
 }
 
@@ -474,17 +568,28 @@ private struct AccountAPI: Sendable {
         let accessToken: String?
     }
 
+    /// Supabase Auth sends the HTTP status as `code` and the reason as `error_code`.
+    /// PourSTL’s deletion function sends its reason as `code`.
     private struct ErrorResponse: Decodable {
-        let code: String?
-        let errorCode: String?
-        let error: String?
+        let reason: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case errorCode, code, error
+        }
+
+        init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy: CodingKeys.self)
+            reason = [CodingKeys.errorCode, .code, .error].lazy
+                .compactMap { try? fields.decode(String.self, forKey: $0) }.first
+        }
     }
 
-    private static let session = URLSession(configuration: .ephemeral)
     private let configuration: PourAccountConfiguration
+    private let session: URLSession
 
-    init(_ configuration: PourAccountConfiguration) {
+    init(_ configuration: PourAccountConfiguration, session: URLSession) {
         self.configuration = configuration
+        self.session = session
     }
 
     func signInWithApple(identityToken: String, nonce: String) async throws -> AccountSession {
@@ -527,6 +632,18 @@ private struct AccountAPI: Sendable {
 
     func signOut(token: String) async throws {
         _ = try await request("auth/v1/logout", token: token, query: [URLQueryItem(name: "scope", value: "local")])
+    }
+
+    /// Supabase Auth checks the token first, then the user, then the session.
+    func accountExists(token: String) async throws -> Bool {
+        do {
+            _ = try await request("auth/v1/user", method: "GET", token: token)
+            return true
+        } catch PourAccountError.requestFailed(_, "user_not_found") {
+            return false
+        } catch PourAccountError.requestFailed(_, "session_not_found") {
+            return true
+        }
     }
 
     func deleteAccount(
@@ -572,14 +689,15 @@ private struct AccountAPI: Sendable {
         request.setValue(configuration.publishableKey, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        var json: [String: Any] = body
-        for (key, value) in switches { json[key] = value }
-        request.httpBody = try JSONSerialization.data(withJSONObject: json)
-        let (data, response) = try await Self.session.data(for: request)
+        if method != "GET" {
+            var json: [String: Any] = body
+            for (key, value) in switches { json[key] = value }
+            request.httpBody = try JSONSerialization.data(withJSONObject: json)
+        }
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw PourAccountError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {
-            let failure = try? decode(ErrorResponse.self, from: data)
-            let code = failure?.errorCode ?? failure?.code ?? failure?.error
+            let code = (try? decode(ErrorResponse.self, from: data))?.reason
             if path == "functions/v1/delete-account" {
                 switch code {
                 case "apple_code_required": throw PourAccountError.appleAuthorizationRequired

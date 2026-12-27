@@ -253,14 +253,14 @@ struct PourSTLApp: App {
                 selectStore(for: account.account?.id)
                 finishedSessionRestore = true
                 removeDeletedAccountData()
-                await account.endSessionIfAppleAccessEnded()
+                await account.checkAccountStatus()
             }
             .task {
                 let changes = NotificationCenter.default.notifications(
                     named: ASAuthorizationAppleIDProvider.credentialRevokedNotification
                 )
                 for await _ in changes {
-                    await account.endSessionIfAppleAccessEnded()
+                    await account.checkAccountStatus()
                 }
             }
             .task {
@@ -294,16 +294,21 @@ struct PourSTLApp: App {
             } message: {
                 Text("Your PourSTL account was deleted. In your Apple Account under Sign-In and Security, open Sign in with Apple and remove PourSTL.")
             }
-            .alert("PourSTL account deleted", isPresented: $showDeletionConfirmation) {
+            .alert(
+                account.deletionWasConfirmed ? "PourSTL account deleted" : "Account data removed",
+                isPresented: $showDeletionConfirmation
+            ) {
                 Button("Done", role: .cancel) {}
             } message: {
-                Text("Your synced bar data and account have been deleted.")
+                Text(account.deletionWasConfirmed
+                    ? "Your synced bar data and account have been deleted."
+                    : "PourSTL removed this account’s data from this iPhone, but couldn’t confirm that the account was deleted online. If you can still sign in, delete it again.")
             }
             .alert("Local account data couldn’t be removed", isPresented: $removalError) {
                 Button("Retry") { removeDeletedAccountData() }
                 Button("Close", role: .cancel) {}
             } message: {
-                Text("Your account was deleted online. Try again to remove its saved data from this iPhone.")
+                Text("Try again to remove the deleted account’s saved data from this iPhone.")
             }
             .alert("You’ve been signed out", isPresented: $account.appleAccessEnded) {
                 Button("Sign In") { showSignIn = true }
@@ -331,7 +336,7 @@ struct PourSTLApp: App {
                       !ProRuntime.isUnitTestHost,
                       !LaunchConfiguration.isUITesting else { return }
                 Task { await pro.refreshEntitlements() }
-                Task { await account.endSessionIfAppleAccessEnded() }
+                Task { await account.checkAccountStatus() }
             }
         }
     }
@@ -414,6 +419,7 @@ struct PourSTLApp: App {
     }
 
     private func synchronize(force: Bool) async {
+        await account.settleUnconfirmedDeletion()
         guard let id = selectedAccountID, let container = accountStore?.container,
               account.account?.id == id else { return }
         do {

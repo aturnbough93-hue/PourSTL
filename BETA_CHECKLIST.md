@@ -62,6 +62,8 @@ source review or a historical simulator run.
 
 - [ ] On a signed iPhone, sign in with Apple, then turn PourSTL off under Settings → your name → Sign in with Apple. Reopen PourSTL and confirm it signs out and says why. Sign in again and confirm the saved bar returns.
 - [ ] Delete an Apple-based account and confirm only the deletion message appears, not the signed-out message.
+- [ ] With a test account, turn on Airplane Mode right after confirming Delete Account. Go back online and confirm that PourSTL reports the deletion and removes the account's data, or keeps the account if the request never reached the server.
+- [ ] Sign in with a wrong password, an unconfirmed email and an expired code. Confirm that each message gives the actual reason and that the unconfirmed email opens the code screen.
 - [ ] With the website association file live, open a shared `https://pourstl.com/try?recipe=negroni` link from Messages. Confirm it opens Negroni in PourSTL, and opens the web page on a phone without the app.
 - [ ] Create an email account and confirm iPhone offers to save the password for pourstl.com, then fills it at the next sign-in.
 
