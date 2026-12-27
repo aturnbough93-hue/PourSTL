@@ -1,0 +1,90 @@
+version: 2.1
+
+# Dedicated CircleCI Deploys pipeline. Register without a push trigger.
+jobs:
+  deploy-web:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    environment:
+      CONFIG_SHA: "<< pipeline.config.sha >>"
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      CURRENT_VERSION: "<< pipeline.deploy.current_version >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - checkout
+      - run:
+          name: Check project, source, production version and readiness
+          command: python3 .circleci/pages.py deploy preflight
+      - run:
+          name: Plan deploy
+          command: |
+            set -euo pipefail
+            circleci run release plan deploy-web \
+              --component-name="$COMPONENT_NAME" \
+              --environment-name="$ENVIRONMENT_NAME" \
+              --target-version="$TARGET_VERSION"
+            touch /tmp/pourstl-planned
+      - run:
+          name: Switch to the selected retained production build
+          command: python3 .circleci/pages.py deploy activate
+      - run:
+          name: Record running state
+          command: circleci run release update deploy-web --status=RUNNING
+      - run:
+          name: Check canonical deployment, public routes, headers and cache
+          command: python3 .circleci/pages.py deploy verify
+      - run:
+          name: Flag a failed operation after planning
+          when: on_fail
+          command: |
+            if test -f /tmp/pourstl-planned; then
+              circleci run release update deploy-web --status=FAILED
+            fi
+
+  validate-web:
+    type: release
+    plan_name: deploy-web
+    validation:
+      enabled: true
+      evaluation_time: 10m
+      auto_rollback_on_failure: false
+      webhooks:
+        - name: pourstl_web_health
+          provider: custom
+          data_points:
+            component_name: request.component_name
+            env: request.env
+            signal_name: request.signal_name
+            criteria: request.status
+            version: request.version
+          fail_when: 'criteria == "firing"'
+          max_failures: 1
+
+  cancel-deploy-web:
+    docker:
+      - image: cimg/base:stable
+    resource_class: small
+    steps:
+      - run:
+          name: Record cancellation
+          command: circleci run release update deploy-web --status=CANCELED
+
+workflows:
+  deploy:
+    when:
+      equal: ["main", << pipeline.git.branch >>]
+    jobs:
+      - approve-deploy:
+          type: approval
+      - deploy-web:
+          requires: [approve-deploy]
+          context: pourstl-pages-switch
+          serial-group: pourstl/pages-production
+      - validate-web:
+          requires: [deploy-web]
+      - cancel-deploy-web:
+          requires:
+            - deploy-web: [canceled]

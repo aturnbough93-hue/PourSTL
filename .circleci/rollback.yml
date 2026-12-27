@@ -1,0 +1,73 @@
+version: 2.1
+
+# Dedicated CircleCI Deploys pipeline. Register without a push trigger.
+jobs:
+  deploy-web-rollback:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    environment:
+      CONFIG_SHA: "<< pipeline.config.sha >>"
+      COMPONENT_NAME: "<< pipeline.deploy.component_name >>"
+      ENVIRONMENT_NAME: "<< pipeline.deploy.environment_name >>"
+      NAMESPACE: "<< pipeline.deploy.namespace >>"
+      CURRENT_VERSION: "<< pipeline.deploy.current_version >>"
+      TARGET_VERSION: "<< pipeline.deploy.target_version >>"
+    steps:
+      - checkout
+      - run:
+          name: Check project, source, production version and readiness
+          command: python3 .circleci/pages.py rollback preflight
+      - run:
+          name: Plan rollback
+          command: |
+            set -euo pipefail
+            circleci run release plan deploy-web-rollback \
+              --component-name="$COMPONENT_NAME" \
+              --environment-name="$ENVIRONMENT_NAME" \
+              --target-version="$TARGET_VERSION" --rollback
+            touch /tmp/pourstl-planned
+      - run:
+          name: Switch to the selected retained production build
+          command: python3 .circleci/pages.py rollback activate
+      - run:
+          name: Record running state
+          command: circleci run release update deploy-web-rollback --status=RUNNING
+      - run:
+          name: Check canonical deployment, public routes, headers and cache
+          command: python3 .circleci/pages.py rollback verify
+      - run:
+          name: Confirm restoration after checks pass
+          when: on_success
+          command: circleci run release update deploy-web-rollback --status=SUCCESS
+      - run:
+          name: Flag a failed operation after planning
+          when: on_fail
+          command: |
+            if test -f /tmp/pourstl-planned; then
+              circleci run release update deploy-web-rollback --status=FAILED
+            fi
+
+  cancel-deploy-web-rollback:
+    docker:
+      - image: cimg/base:stable
+    resource_class: small
+    steps:
+      - run:
+          name: Record cancellation
+          command: circleci run release update deploy-web-rollback --status=CANCELED
+
+workflows:
+  rollback:
+    when:
+      equal: ["main", << pipeline.git.branch >>]
+    jobs:
+      - approve-rollback:
+          type: approval
+      - deploy-web-rollback:
+          requires: [approve-rollback]
+          context: pourstl-pages-switch
+          serial-group: pourstl/pages-production
+      - cancel-deploy-web-rollback:
+          requires:
+            - deploy-web-rollback: [canceled]
