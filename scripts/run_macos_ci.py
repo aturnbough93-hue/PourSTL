@@ -21,11 +21,14 @@ import time
 import zipfile
 
 
-# Supported Xcode version: (simulator SDK, QA device). 26.6 stands in for the App
+# Supported Xcode version: (simulator SDK, QA device). 26.2 stands in for the App
 # Store build, because Apple has required Xcode 26 or later since April 28, 2026.
+# Xcode 26.4 to 26.6 are left out: on iOS 26.3 to 26.5 simulators Apple's
+# SKTestSession fails under xcodebuild (SKInternalErrorDomain Code=3), so the ten
+# purchase tests cannot pass. https://developer.apple.com/forums/thread/826971
 TOOLCHAINS = {
     "16.4": ("18.5", "iPhone 16 Pro Max"),
-    "26.6": ("26.5", "iPhone 17 Pro Max"),
+    "26.2": ("26.2", "iPhone 17 Pro Max"),
 }
 # Codemagic may start these tests by itself only for pushes to this branch.
 PUSH_BRANCH = "claude/bold-cori-w5gfc6"
