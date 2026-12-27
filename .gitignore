@@ -39,3 +39,6 @@ dist/
 .wrangler/
 __pycache__/
 *.py[cod]
+
+# Evidence written by scripts/run_macos_ci.py
+.ci-artifacts/
