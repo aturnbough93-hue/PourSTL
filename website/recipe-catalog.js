@@ -37,7 +37,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/martini.webp"
   },
   {
     "id": "negroni",

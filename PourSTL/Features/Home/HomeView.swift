@@ -379,10 +379,7 @@ struct DrinkCard: View {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(PourColor.surface)
                     .overlay {
-                        Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                            .font(.system(size: 44, weight: .regular))
-                            .foregroundStyle(PourColor.accent.opacity(0.30))
-                            .accessibilityHidden(true)
+                        RecipePhotoArtwork(recipe: recipe, symbolSize: 44, symbolOpacity: 0.30)
                     }
                     .overlay(alignment: .bottom) {
                         LinearGradient(

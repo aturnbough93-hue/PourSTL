@@ -537,10 +537,7 @@ struct RecipeDetailView: View {
             RoundedRectangle(cornerRadius: 20)
                 .fill(PourColor.surface)
                 .overlay {
-                    Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                        .font(.system(size: 96, weight: .regular))
-                        .foregroundStyle(PourColor.accent.opacity(0.25))
-                        .accessibilityHidden(true)
+                    RecipePhotoArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25)
                 }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)

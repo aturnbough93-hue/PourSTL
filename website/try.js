@@ -198,14 +198,7 @@
     if (media.dataset.recipe === recipe.id) return;
     media.dataset.recipe = recipe.id;
     media.replaceChildren();
-    if (recipe.image) {
-      const photo = node('img');
-      photo.src = recipe.image;
-      photo.alt = `${recipe.name} cocktail`;
-      photo.width = 680;
-      photo.height = 190;
-      media.append(photo);
-    } else {
+    function placeholder() {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('viewBox', '0 0 96 96');
       svg.setAttribute('aria-hidden', 'true');
@@ -214,7 +207,24 @@
         ? 'M16 17h64L48 53 16 17Zm32 36v28M29 81h38M25 27h46'
         : 'M22 23h52l-5 52H27l-5-52Zm3 15h46M33 48l13-4 4 15-13 4Zm19 5 12-3 3 13-12 3Z');
       svg.append(path);
-      media.append(svg);
+      media.replaceChildren(svg);
+      if (!recipe.id.startsWith('custom-')) {
+        media.append(node('span', 'photo-pending', recipe.image ? 'Photo unavailable' : 'Photo pending'));
+      }
+    }
+    if (recipe.image) {
+      const photo = node('img');
+      photo.src = recipe.image;
+      photo.alt = recipe.name + ' photograph';
+      if (recipe.image.startsWith('assets/recipes/')) photo.className = 'approved-recipe-photo';
+      photo.width = 680;
+      photo.height = 190;
+      photo.addEventListener('error', () => {
+        if (media.dataset.recipe === recipe.id) placeholder();
+      });
+      media.append(photo);
+    } else {
+      placeholder();
     }
   }
 

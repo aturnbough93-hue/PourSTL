@@ -37,7 +37,9 @@ test('expanded catalog stays searchable and zero-proof drinks work with inventor
 test('licensed factual catalog remains searchable, scaled and conservatively described', () => {
   const imported = Demo.recipes.filter(recipe => recipe.tags.includes('catalog'));
   assert.equal(imported.length, 645);
-  assert.ok(imported.every(recipe => recipe.image === null && recipe.garnish === null));
+  const approvals = require('../docs/RECIPE_PHOTOGRAPHY_APPROVALS.json').approved;
+  assert.ok(imported.every(recipe => recipe.garnish === null &&
+    recipe.image === (approvals[recipe.id]?.web.path.replace('website/', '') || null)));
   for (const recipe of imported) {
     assert.match(recipe.instructions, /Detailed mixing sequence, garnish, and variations are not included/);
     assert.ok(!recipe.tags.includes('zero proof'));
@@ -699,6 +701,55 @@ test('blocked recipe copy keeps the selected manual-copy flow and close focus re
   page.byId.get('close-copy').listeners.get('click')[0]();
   assert.equal(page.byId.get('manual-copy').hidden, true);
   assert.equal(page.doc.activeElement, copy);
+});
+
+test('reviewed per-recipe photo is mapped uniquely; missing photos are explicitly pending', () => {
+  const approved = require('../docs/RECIPE_PHOTOGRAPHY_APPROVALS.json').approved;
+  const martini = Demo.recipes.find(r => r.id === 'martini');
+  assert.equal(martini.image, 'assets/recipes/martini.webp');
+  assert.equal(approved.martini.native_asset, 'RecipePhotography/recipe-martini');
+  assert.equal(new Set(Object.values(approved).map(row => row.web.sha256)).size, Object.keys(approved).length);
+  const page = bootTryPage();
+  const media = page.byId.get('recipe-media');
+  const select = id => page.byId.get('recipes').children.find(button => button.dataset.recipe === id).listeners.get('click')[0]();
+  select('martini');
+  assert.equal(media.children[0].src, martini.image);
+  assert.equal(media.children[0].alt, 'Martini photograph');
+  const failed = media.children[0];
+  failed.listeners.get('error')[0]();
+  assert.ok(media.children.some(child => child.textContent === 'Photo unavailable'));
+  const pending = Demo.recipes.find(r => !r.image);
+  select(pending.id);
+  assert.ok(media.children.some(child => child.textContent === 'Photo pending'));
+  failed.listeners.get('error')[0]();
+  assert.ok(media.children.some(child => child.textContent === 'Photo pending'), 'late errors cannot replace new selection');
+});
+
+test('reviewed photo routes cache only same-origin WebP photos on demand', async () => {
+  const origin = 'https://pourstl.com';
+  const handlers = new Map(), entries = new Map();
+  let calls = 0, result = new Response('photo', {headers: {'Content-Type': 'image/webp'}});
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'website', 'web-app-worker.js'), 'utf8'), {
+    self: { location: { origin }, addEventListener: (type, handler) => handlers.set(type, handler) },
+    caches: { open: async () => ({ match: async key => entries.get(key), put: async (key,value) => entries.set(key,value) }) },
+    fetch: async () => {calls++; return result;}, URL, Response,
+  });
+  const dispatch = url => {
+    let response;
+    handlers.get('fetch')({ request: {url,method:'GET',mode:'cors'}, respondWith: value => { response=value; } });
+    return response;
+  };
+  const photo = '/assets/recipes/martini.webp';
+  assert.equal(await (await dispatch(origin+photo)).text(), 'photo');
+  assert.equal(entries.size,1);
+  assert.equal(await (await dispatch(origin+photo)).text(), 'photo');
+  assert.equal(calls,1);
+  result = new Response('<html>', {headers:{'Content-Type':'text/html'}});
+  await dispatch(origin+'/assets/recipes/no-photo.webp');
+  assert.equal(entries.size,1,'HTML fallback must not be cached as a photograph');
+  assert.equal(dispatch(origin+photo+'?changed=1'),undefined);
+  assert.equal(dispatch('https://elsewhere.example'+photo),undefined);
+  assert.equal(dispatch(origin+'/api/bartender'),undefined);
 });
 
 test('service worker redirects /try/ to the cached offline app route', async () => {

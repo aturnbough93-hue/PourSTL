@@ -33,13 +33,24 @@ self.addEventListener('fetch', event => {
   }
   const navigation = event.request.mode === 'navigate' && ['/try', '/try.html'].includes(url.pathname);
   const asset = (event.request.mode !== 'navigate' || url.pathname === '/catalog-license.txt') && appAssets.includes(url.pathname);
-  if (!navigation && !asset) return;
+  // Cache reviewed per-recipe photos on demand instead of preloading hundreds.
+  // Only same-origin static WebP asset requests can reach this branch.
+  const recipePhoto = event.request.mode !== 'navigate' && !url.search
+    && /^\/assets\/recipes\/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/.test(url.pathname);
+  if (!navigation && !asset && !recipePhoto) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     if (navigation) {
       return await cache.match(appPage) || fetch(event.request);
     }
-    return await cache.match(url.pathname) || fetch(event.request);
+    const cached = await cache.match(url.pathname);
+    if (cached) return cached;
+    const response = await fetch(event.request);
+    if (recipePhoto && response.ok && !response.redirected
+        && (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase() === 'image/webp') {
+      try { await cache.put(url.pathname, response.clone()); } catch (_) { /* quota or cache unavailable */ }
+    }
+    return response;
   })());
 });

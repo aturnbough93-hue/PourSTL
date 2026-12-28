@@ -429,6 +429,16 @@ h2 {
   display: block;
 }
 
+.recipe-media img.approved-recipe-photo {
+  object-fit: contain;
+}
+
+.photo-pending {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .recipe-media svg {
   width: 80px;
   height: 80px;

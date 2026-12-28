@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Palette
 
@@ -245,5 +246,42 @@ struct PourPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(PourColor.accentFill.opacity(configuration.isPressed ? 0.85 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - Reviewed recipe photography
+enum RecipePhotography {
+    // BEGIN GENERATED APPROVED RECIPE PHOTOS
+    static let approvedNames: [String: String] = [
+        "Martini": "RecipePhotography/recipe-martini",
+    ]
+    // END GENERATED APPROVED RECIPE PHOTOS
+
+    static func assetName(recipeName: String, isCustom: Bool) -> String? {
+        guard !isCustom else { return nil }
+        return approvedNames[recipeName]
+    }
+}
+
+struct RecipePhotoArtwork: View {
+    let recipe: Recipe
+    var symbolSize: CGFloat
+    var symbolOpacity: Double
+
+    var body: some View {
+        if let asset = RecipePhotography.assetName(recipeName: recipe.name, isCustom: recipe.isCustom),
+           let image = UIImage(named: asset) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        } else {
+            Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
+                .font(.system(size: symbolSize, weight: .regular))
+                .foregroundStyle(PourColor.accent.opacity(symbolOpacity))
+                .accessibilityHidden(true)
+        }
     }
 }

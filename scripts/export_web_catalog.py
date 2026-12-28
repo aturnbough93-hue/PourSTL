@@ -2,6 +2,7 @@
 """Export the native seed recipes to the browser app's bundled catalog."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -33,6 +34,8 @@ def slug(text):
 def export():
     source = (ROOT / "PourSTL/Services/SeedData.swift").read_text()
     recipes = []
+    approvals_path = ROOT / "docs/RECIPE_PHOTOGRAPHY_APPROVALS.json"
+    approved = json.loads(approvals_path.read_text())["approved"] if approvals_path.exists() else {}
     for recipe in RECIPE.finditer(source):
         name, glass, method, instructions, garnish, tags, lines = recipe.groups()
         name = json.loads(name)
@@ -48,10 +51,17 @@ def export():
                 optional=optional == "true", note=json.loads(note) if note else "",
             ))
         photo = IMAGES.get(recipe_id)
+        new_photo = approved.get(recipe_id, {}).get("web", {}).get("path")
+        if new_photo is not None:
+            expected = f"website/assets/recipes/{recipe_id}.webp"
+            if (new_photo != expected or not (ROOT / expected).is_file()
+                    or hashlib.sha256((ROOT / expected).read_bytes()).hexdigest() != approved[recipe_id]["web"].get("sha256")):
+                raise ValueError(f"Missing approved photo: {recipe_id}")
+        image_path = new_photo.removeprefix("website/") if new_photo else f"assets/{photo}.webp" if photo else None
         recipes.append(dict(
             id=recipe_id, name=name, glass=json.loads(glass), method=json.loads(method),
             instructions=json.loads(instructions), garnish=None if garnish == "nil" else json.loads(garnish),
-            tags=json.loads(tags), ingredients=ingredients, image=f"assets/{photo}.webp" if photo else None,
+            tags=json.loads(tags), ingredients=ingredients, image=image_path,
         ))
     if len(recipes) != len(re.findall(r"^        SeedRecipe\(", source, re.MULTILINE)) or not recipes:
         raise ValueError("Unsupported native seed recipe format")

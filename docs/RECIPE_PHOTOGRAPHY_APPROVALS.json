@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "approved": {
+    "martini": {
+      "recipe_id": "martini",
+      "recipe_name": "Martini",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5f4eb65f-f538-4a75-8804-200f8b064e62.png",
+      "source": {
+        "sha256": "92d8dd0d09adce512ee13f1b937ebc99f58568bd8a22c2cc440e80891e262b39",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1971351,
+        "visual_dhash": "f6974d4beffeccef"
+      },
+      "original_archive": "martini.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected original realistic Martini by Dot: clear gin/vermouth, V-shaped stemmed glass, lemon twist, no repeated imagery.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-martini",
+      "web": {
+        "path": "website/assets/recipes/martini.webp",
+        "sha256": "443813ff35edaec499cbe4ce2a9ac84e4af344502bb654df5e91637f50f4f537",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 52272,
+        "visual_dhash": "f6974d4beffeccef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-martini.imageset/photo.jpg",
+        "sha256": "069df05859433826457b783cffcdba0361fcfb157c9a217337ed25a772df6949",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 94112,
+        "visual_dhash": "f6974d4beffeccef"
+      }
+    }
+  }
+}
