@@ -201,7 +201,8 @@
     twist: ['twist', 'twists'], wedge: ['wedge', 'wedges'], pinch: ['pinch', 'pinches'],
     leaf: ['leaf', 'leaves'], barspoon: ['barspoon', 'barspoons'], part: ['part', 'parts'],
     sprig: ['sprig', 'sprigs'], rinse: ['rinse', 'rinses'], scoop: ['scoop', 'scoops'],
-    slice: ['slice', 'slices'],
+    slice: ['slice', 'slices'], drop: ['drop', 'drops'], tsp: ['tsp', 'tsp'],
+    splash: ['splash', 'splashes'], wheel: ['wheel', 'wheels'], piece: ['piece', 'pieces'],
   };
 
   function cleanText(raw) {

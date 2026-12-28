@@ -178,7 +178,8 @@ class WebsiteChecks(unittest.TestCase):
         lines = (SITE / "_headers").read_text().splitlines()
         self.assertEqual(lines[0], "/*")
         headers = dict(line.strip().split(":", 1) for line in lines[1:] if line.strip())
-        self.assert_csp_allows_cloudflare_analytics(csp_directives(headers["Content-Security-Policy"]))
+        self.assert_csp_allows_cloudflare_analytics(
+            csp_directives(headers["Content-Security-Policy"]), allow_turnstile=True)
         self.assertNotIn("*", headers["Content-Security-Policy"])
         for source in self.sources.values():
             for policy in meta_csp_policies(source):
@@ -209,10 +210,16 @@ class WebsiteChecks(unittest.TestCase):
                 self.assertEqual(directives["style-src"], ["'self'", "'unsafe-inline'"])
                 self.assertEqual(directives["connect-src"], ["https://cloudflareinsights.com"])
 
-    def assert_csp_allows_cloudflare_analytics(self, directives):
+    def assert_csp_allows_cloudflare_analytics(self, directives, allow_turnstile=False):
+        allowed_scripts = ["'self'", "https://static.cloudflareinsights.com"]
+        if allow_turnstile:
+            allowed_scripts.append("https://challenges.cloudflare.com")
+            self.assertEqual(directives.get("frame-src"), ["https://challenges.cloudflare.com"])
+        else:
+            self.assertIn(directives.get("frame-src"), (None, ["'none'"]))
         for name, value in {
                 "default-src": ["'none'"],
-                "script-src": ["'self'", "https://static.cloudflareinsights.com"],
+                "script-src": allowed_scripts,
                 "connect-src": ["'self'", "https://cloudflareinsights.com"],
                 "frame-ancestors": ["'none'"], "object-src": ["'none'"],
                 "base-uri": ["'none'"], "form-action": ["'none'"]}.items():

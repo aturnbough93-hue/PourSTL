@@ -722,6 +722,12 @@
   const assistantOnlineConsent = $('assistant-online-consent');
   const assistantOnlineStatus = $('assistant-online-status');
   const assistantSend = $('assistant-send');
+  const challengeNotice = $('assistant-challenge-notice');
+  const challengeWidget = $('assistant-challenge-widget');
+  let challengeSitekey = null;
+  let challenge = null;
+  let turnstileApi = null;
+  let sessionTimer = null;
   let assistantEpoch = 0;
   let assistantOpen = false;
   let onlineReady = false;
@@ -732,12 +738,15 @@
   const onlineFallback = 'OmniAgent unavailable; local answer instead.';
   const onlineOnlyGeneral = new Set(['unrecognized', 'substitution', 'scale', 'recipe']);
 
-  function setOnlineOption(ready) {
+  function setOnlineOption(ready, sitekey = null, keepConsent = false) {
     onlineReady = ready === true;
-    if (assistantOnlineOption) assistantOnlineOption.hidden = !onlineReady;
+    challengeSitekey = onlineReady ? null : sitekey;
+    const available = onlineReady || Boolean(challengeSitekey);
+    if (assistantOnlineOption) assistantOnlineOption.hidden = !available;
+    if (challengeNotice) challengeNotice.hidden = !challengeSitekey;
     if (assistantOnlineConsent) {
-      assistantOnlineConsent.disabled = !onlineReady;
-      if (!onlineReady) assistantOnlineConsent.checked = false;
+      assistantOnlineConsent.disabled = !available;
+      if (!keepConsent) assistantOnlineConsent.checked = false;
     }
   }
 
@@ -756,10 +765,11 @@
   // Fetch only the fixed same-origin gateway. No internal bearer, provider,
   // account key or state is supplied. Abort and a deadline guard both fetch
   // and body reads (even if a response ignores abort).
-  async function onlineJSON(controller, options, timeoutMs, maxBytes) {
+  async function onlineJSON(controller, options, timeoutMs, maxBytes, path = '/api/bartender') {
+    if (path !== '/api/bartender' && path !== '/api/bartender-session') return null;
     let timer, aborted;
     async function read() {
-      const response = await window.fetch('/api/bartender', {
+      const response = await window.fetch(path, {
         credentials: 'same-origin', mode: 'same-origin', redirect: 'error',
         cache: 'no-store', referrerPolicy: 'no-referrer',
         ...options, signal: controller.signal
@@ -800,7 +810,7 @@
     }
   }
 
-  async function probeOnlineCapability() {
+  async function probeOnlineCapability(issued = false) {
     const epoch = assistantEpoch;
     if (!assistantOpen || !assistantOnlineOption || !assistantOnlineConsent ||
         window.isSecureContext !== true || typeof window.fetch !== 'function' ||
@@ -813,8 +823,156 @@
     if (epoch !== assistantEpoch || !assistantOpen || capabilityController !== controller || controller.signal.aborted) return;
     capabilityController = null;
     if (reply && Object.keys(reply).length === 2 && reply.enabled === true && reply.sessionReady === true) {
-      setOnlineOption(true);
+      setOnlineOption(true, null, issued && assistantOnlineConsent.checked);
+      scheduleSessionExpiry();
+      return true;
     }
+    if (!issued && reply && Object.keys(reply).length === 4 && reply.enabled === false &&
+        reply.sessionReady === false && reply.challengeReady === true && typeof reply.sitekey === 'string' &&
+        /^[A-Za-z0-9_-]{1,128}$/.test(reply.sitekey) && challengeWidget && challengeNotice) {
+      setOnlineOption(false, reply.sitekey);
+    }
+    return false;
+  }
+
+  const challengeScript = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+  function challengeCurrent(attempt) {
+    return challenge === attempt && assistantOpen && attempt.epoch === assistantEpoch &&
+      assistantOnlineConsent.checked === true;
+  }
+
+  function clearSessionTimer() {
+    if (sessionTimer !== null) window.clearTimeout(sessionTimer);
+    sessionTimer = null;
+  }
+
+  function scheduleSessionExpiry() {
+    clearSessionTimer();
+    const epoch = assistantEpoch;
+    // The server is authoritative, including when a previous session expires
+    // sooner. This client additionally closes its option after five minutes.
+    sessionTimer = window.setTimeout(() => {
+      if (epoch !== assistantEpoch || !assistantOpen) return;
+      sessionTimer = null;
+      setOnlineOption(false);
+      if (onlineTurn) {
+        const turn = onlineTurn;
+        onlineTurn = null;
+        turn.controller.abort();
+        localReply(turn.question, true);
+      }
+      onlineConversationId = null;
+      setOnlineBusy(false, 'Online session expired. Local assistant remains available.');
+    }, 300000);
+  }
+
+  function stopChallenge() {
+    const attempt = challenge;
+    challenge = null; // Invalidate callbacks before removing the widget.
+    if (attempt) {
+      capabilityController?.abort();
+      capabilityController = null;
+      attempt.controller?.abort();
+      window.clearTimeout(attempt.timer);
+      attempt.script?.remove();
+      if (attempt.widgetId != null) {
+        try { attempt.api.remove(attempt.widgetId); } catch (_) { /* local cleanup below */ }
+      }
+    }
+    if (challengeWidget) {
+      challengeWidget.replaceChildren();
+      challengeWidget.hidden = true;
+    }
+  }
+
+  function failChallenge(attempt) {
+    if (!challengeCurrent(attempt)) return;
+    stopChallenge();
+    setOnlineOption(false);
+    setOnlineBusy(false, 'Online verification unavailable. Local assistant remains available.');
+  }
+
+  async function issueSession(attempt, token) {
+    if (!challengeCurrent(attempt) || attempt.submitted) return;
+    if (typeof token !== 'string' || !token || token.length > 2048 || /\s/.test(token)) {
+      failChallenge(attempt);
+      return;
+    }
+    attempt.submitted = true; // single-use token, no retry
+    attempt.controller = new window.AbortController();
+    const reply = await onlineJSON(attempt.controller, { method: 'POST', headers: {
+      Accept: 'application/json', 'Content-Type': 'application/json'
+    }, body: JSON.stringify({ turnstileToken: token, consent: 'cloud-bartender-v1' }) }, 10000, 256,
+    '/api/bartender-session');
+    if (!challengeCurrent(attempt)) return;
+    if (attempt.controller.signal.aborted || !reply || Object.keys(reply).length !== 1 || reply.sessionReady !== true) {
+      failChallenge(attempt);
+      return;
+    }
+    // Do not trust POST alone; the first-party cookie must pass a fresh
+    // authoritative capability check. No JS reads or writes the cookie.
+    const ready = await probeOnlineCapability(true);
+    if (!challengeCurrent(attempt)) return;
+    if (!ready) { failChallenge(attempt); return; }
+    stopChallenge();
+    setOnlineBusy(false, 'Online mode is ready. Only general questions you submit will be sent.');
+  }
+
+  function renderChallenge(attempt, api) {
+    if (!challengeCurrent(attempt)) return;
+    if (!api || typeof api.render !== 'function' || typeof api.remove !== 'function') {
+      failChallenge(attempt);
+      return;
+    }
+    attempt.api = api;
+    try {
+      const id = api.render(challengeWidget, {
+        sitekey: attempt.sitekey, action: 'bartender_session',
+        'response-field': false, retry: 'never', 'refresh-expired': 'never', 'refresh-timeout': 'never',
+        callback: token => { void issueSession(attempt, token); },
+        'error-callback': () => failChallenge(attempt),
+        'expired-callback': () => failChallenge(attempt),
+        'timeout-callback': () => failChallenge(attempt)
+      });
+      if (!challengeCurrent(attempt)) {
+        if (id != null) api.remove(id);
+        return;
+      }
+      attempt.widgetId = id;
+      if (typeof id !== 'string' || !id) failChallenge(attempt);
+    } catch (_) { failChallenge(attempt); }
+  }
+
+  function startChallenge() {
+    if (!assistantOpen || !challengeSitekey || challenge || !assistantOnlineConsent.checked ||
+        window.navigator?.onLine === false) return;
+    const attempt = { epoch: assistantEpoch, sitekey: challengeSitekey, submitted: false };
+    challenge = attempt;
+    challengeWidget.hidden = false;
+    setOnlineBusy(false, 'Verify your browser to use online mode. You can still ask locally.');
+    // Keep local functionality usable even if the script/widget never loads.
+    attempt.timer = window.setTimeout(() => failChallenge(attempt), 120000);
+    if (turnstileApi) { renderChallenge(attempt, turnstileApi); return; }
+    const script = document.createElement('script');
+    attempt.script = script;
+    script.src = challengeScript;
+    script.async = true;
+    script.referrerPolicy = 'no-referrer';
+    script.addEventListener('load', () => {
+      if (!challengeCurrent(attempt)) return;
+      const api = window.turnstile;
+      if (!api || typeof api.ready !== 'function') { failChallenge(attempt); return; }
+      try {
+        api.ready(() => {
+          if (!challengeCurrent(attempt)) return;
+          turnstileApi = api;
+          renderChallenge(attempt, api);
+        });
+      } catch (_) { failChallenge(attempt); }
+    });
+    script.addEventListener('error', () => failChallenge(attempt));
+    document.head.append(script);
   }
 
   function canAskOnline(question) {
@@ -943,6 +1101,7 @@
     }
     // Any unavailable/denied/malformed/timeout result falls back locally. Do
     // not retry a possibly charged request. Re-probe only on a fresh open.
+    clearSessionTimer();
     setOnlineOption(false);
     localReply(question, true);
   }
@@ -965,6 +1124,8 @@
     assistantOpen = false;
     capabilityController?.abort();
     capabilityController = null;
+    stopChallenge();
+    clearSessionTimer();
     onlineTurn?.controller.abort();
     onlineTurn = null;
     onlineConversationId = null;
@@ -976,7 +1137,18 @@
   }
 
   assistantOnlineConsent?.addEventListener('change', () => {
-    if (assistantOnlineConsent.checked || !onlineTurn) return;
+    if (assistantOnlineConsent.checked) {
+      if (!onlineReady && challengeSitekey) startChallenge();
+      return;
+    }
+    if (challenge) {
+      capabilityController?.abort();
+      capabilityController = null;
+      stopChallenge();
+      setOnlineOption(false);
+      setOnlineBusy(false, 'Online verification cancelled. Local assistant remains available.');
+    }
+    if (!onlineTurn) return;
     // Turning off consent cancels local waiting (it cannot unsend a request
     // that already reached the service). Keep the question answered locally.
     const turn = onlineTurn;

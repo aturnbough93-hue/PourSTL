@@ -10,3 +10,4 @@ dataset = "pourstl_feature_events"
 # Inference remains OFF until an approved session issuer and service binding exist.
 [vars]
 BARTENDER_GATEWAY_ENABLED = "false"
+BARTENDER_SESSION_ENABLED = "false"

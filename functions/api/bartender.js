@@ -1,3 +1,5 @@
+import { issuerConfig, visitorBucket } from '../../server/bartender-session.js';
+
 const ORIGIN = 'https://pourstl.com';
 const WORKER_URL = 'https://assistant.pourstl.com/v1/assistant/turn';
 const COOKIE = '__Host-pour_bartender';
@@ -36,7 +38,7 @@ function unbase64url(value) {
   return bytes;
 }
 
-async function runtime(env) {
+export async function gatewayRuntime(env) {
   if (env.BARTENDER_GATEWAY_ENABLED !== 'true' ||
       typeof env.BAR_ASSISTANT_GATEWAY_TOKEN !== 'string' ||
       !/^[!-~]{32,512}$/.test(env.BAR_ASSISTANT_GATEWAY_TOKEN) ||
@@ -135,10 +137,14 @@ export async function onRequest(context) {
   if (!get && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'GET, POST' });
   if (!sameOrigin(request, get)) return json({ error: 'Forbidden' }, 403);
 
-  const config = await runtime(env);
+  const config = await gatewayRuntime(env);
   const verified = config && await session(request, config.key);
   if (get) {
     const ready = Boolean(config && verified);
+    if (!ready && config && visitorBucket(request)) {
+      const issuer = await issuerConfig(env);
+      if (issuer) return json({ enabled: false, sessionReady: false, challengeReady: true, sitekey: issuer.sitekey });
+    }
     return json({ enabled: ready, sessionReady: ready });
   }
   if (!config) return unavailable();

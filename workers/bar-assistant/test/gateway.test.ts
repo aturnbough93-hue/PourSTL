@@ -15,6 +15,7 @@ const wrangler = fileURLToPath(
 );
 const config = readFileSync(join(root, "wrangler.toml"), "utf8");
 assert.match(config, /BARTENDER_GATEWAY_ENABLED = "false"/);
+assert.match(config, /BARTENDER_SESSION_ENABLED = "false"/);
 const build = spawnSync(
   wrangler,
   [
@@ -54,6 +55,13 @@ const configured = {
   BAR_ASSISTANT_GATEWAY_TOKEN: TOKEN,
   BAR_ASSISTANT_SESSION_KEY: KEY.toString("base64url"),
 };
+const issuerConfigured = {
+  ...configured,
+  BARTENDER_SESSION_ENABLED: "true",
+  BARTENDER_TURNSTILE_SITEKEY: "synthetic_sitekey_only",
+  BARTENDER_TURNSTILE_SECRET: "synthetic_verifier_secret_only",
+  BAR_ASSISTANT_ACTOR_KEY: Buffer.alloc(32, 82).toString("base64url"),
+};
 const gateway = {
   ...options,
   script: readFileSync(join(bundle, "index.js"), "utf8"),
@@ -90,6 +98,8 @@ const mf = new Miniflare(
           "no-binding": "no-binding",
           "bad-key": "bad-key",
           "bad-upstream": "bad-upstream",
+          issuer: "issuer",
+          "bad-issuer": "bad-issuer",
         },
         script: `export default { async fetch(request, env) { const {target,url,init}=await request.json(); return env[target].fetch(url, init); } };`,
       },
@@ -115,6 +125,45 @@ const mf = new Miniflare(
         ...gateway,
         name: "bad-upstream",
         serviceBindings: { BAR_ASSISTANT_SERVICE: "bad-responder" },
+      },
+      {
+        ...gateway,
+        name: "issuer",
+        bindings: issuerConfigured,
+        serviceBindings: { BAR_ASSISTANT_SERVICE: "assistant" },
+        outboundService: "siteverify",
+      },
+      {
+        ...gateway,
+        name: "bad-issuer",
+        bindings: {
+          ...issuerConfigured,
+          BAR_ASSISTANT_ACTOR_KEY: issuerConfigured.BAR_ASSISTANT_SESSION_KEY,
+        },
+        serviceBindings: { BAR_ASSISTANT_SERVICE: "assistant" },
+        outboundService: "siteverify",
+      },
+      {
+        ...options,
+        name: "siteverify",
+        script: `
+        const seen = new Set();
+        export default { async fetch(request) {
+          if (request.url !== "https://challenges.cloudflare.com/turnstile/v0/siteverify" || request.method !== "POST" || request.headers.get("content-type") !== "application/x-www-form-urlencoded") return new Response("wrong route", {status:500});
+          const body = new URLSearchParams(await request.text());
+          const token = body.get("response");
+          if (body.get("secret") !== "synthetic_verifier_secret_only" || [...body.keys()].length !== 2 || !token) return new Response("wrong credentials or payload", {status:500});
+          if (seen.has(token)) return Response.json({success:false,"error-codes":["timeout-or-duplicate"]});
+          seen.add(token);
+          if (token === "mock-redirect") return Response.redirect("https://forbidden.example/secret",302);
+          if (token === "mock-invalid-json") return new Response("raw siteverify details", {headers:{"content-type":"application/json"}});
+          if (token === "mock-huge") return Response.json({success:true,stuff:"x".repeat(10000)});
+          if (token === "mock-string-true") return Response.json({success:"true"});
+          if (token === "mock-failure") return Response.json({success:false});
+          if (token === "mock-timeout") { await new Promise(resolve=>setTimeout(resolve,6500)); }
+          return Response.json({success:true,hostname:token==="mock-wrong-host"?"evil.example":"pourstl.com",action:token==="mock-wrong-action"?"other":"bartender_session",challenge_ts:token==="mock-expired"?"2000-01-01T00:00:00Z":new Date().toISOString()});
+        }};
+      `,
       },
       { ...worker, name: "assistant" },
       {
@@ -188,10 +237,10 @@ const payload = (overrides: Record<string, unknown> = {}) => ({
   question: "How do I make a Negroni?",
   ...overrides,
 });
-async function harness(target: string, init: RequestInit) {
+async function harness(target: string, init: RequestInit, requestUrl = url) {
   return mf.dispatchFetch("http://localhost/test", {
     method: "POST",
-    body: JSON.stringify({ target, url, init }),
+    body: JSON.stringify({ target, url: requestUrl, init }),
   });
 }
 async function call(
@@ -255,20 +304,35 @@ test("actual Pages capability is fail-closed without activation, binding or veri
   await expectError(await call("no-binding"), 503, "Assistant unavailable");
 });
 test("forged, expired, wrong issuer/audience or unverified session fails without calling Worker", async () => {
-  for (const auth of [
-    "",
-    cookie(undefined, {}, Buffer.alloc(32, 14)),
-    cookie(undefined, { exp: now() - 1 }),
-    cookie(undefined, { iat: now() - 1000, exp: now() + 120 }),
-    cookie(undefined, { iat: now() + 1 }),
-    cookie(undefined, { aud: "https://other.example" }),
-    cookie(undefined, { iss: "forged" }),
-    cookie(undefined, { abuse: "pending" }),
-    cookie(undefined, { consent: "no" }),
-    cookie(undefined, { sub: "123" }),
-    cookie() + "; " + cookie(),
-  ])
-    await expectError(await call("gateway", auth), 401, "Unauthorized");
+  const cases: [string, () => string][] = [
+    ["missing", () => ""],
+    ["wrong-signature", () => cookie(undefined, {}, Buffer.alloc(32, 14))],
+    ["expired", () => cookie(undefined, { iat: now() - 120, exp: now() - 60 })],
+    [
+      "too-long",
+      () => cookie(undefined, { iat: now() - 1000, exp: now() + 120 }),
+    ],
+    // Keep the future claim beyond ordinary test startup/clock-boundary delays.
+    // The interval itself is otherwise valid, so only future issuance causes denial.
+    [
+      "future-iat",
+      () => cookie(undefined, { iat: now() + 60, exp: now() + 180 }),
+    ],
+    [
+      "wrong-audience",
+      () => cookie(undefined, { aud: "https://other.example" }),
+    ],
+    ["wrong-issuer", () => cookie(undefined, { iss: "forged" })],
+    ["unverified", () => cookie(undefined, { abuse: "pending" })],
+    ["no-consent", () => cookie(undefined, { consent: "no" })],
+    ["invalid-sub", () => cookie(undefined, { sub: "123" })],
+    ["duplicate-cookie", () => cookie() + "; " + cookie()],
+  ];
+  for (const [label, makeAuth] of cases) {
+    const response = await call("gateway", makeAuth());
+    assert.equal(response.status, 401, label);
+    await expectError(response, 401, "Unauthorized");
+  }
 });
 test("cross-origin and unsupported methods blocked", async () => {
   await expectError(
@@ -386,4 +450,202 @@ test("provider error and malformed or redirect upstream replies never leak detai
     504,
     "Assistant unavailable",
   );
+});
+
+const issueUrl = origin + "/api/bartender-session";
+const edgeIP = "203.0.113.10";
+const challenge = (overrides: Record<string, unknown> = {}) => ({
+  turnstileToken: "mock-" + randomUUID(),
+  consent: "cloud-bartender-v1",
+  ...overrides,
+});
+async function issue(
+  target = "issuer",
+  data = challenge(),
+  headers: Record<string, string> = {},
+  requestUrl = issueUrl,
+) {
+  return harness(
+    target,
+    {
+      method: "POST",
+      headers: {
+        Origin: origin,
+        "Sec-Fetch-Site": "same-origin",
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": edgeIP,
+        ...headers,
+      },
+      body: JSON.stringify(data),
+    },
+    requestUrl,
+  );
+}
+function issuedCookie(response: Awaited<ReturnType<typeof harness>>) {
+  const cookie = response.headers.get("set-cookie");
+  assert.ok(cookie);
+  assert.match(
+    cookie,
+    /^__Host-pour_bartender=v1\.[^.]+\.[^.]+; Secure; HttpOnly; SameSite=Strict; Path=\/; Max-Age=\d+$/,
+  );
+  const [value] = cookie.split(";");
+  assert.ok(!cookie.includes(edgeIP));
+  return value;
+}
+test("challenge readiness is public-only, canonical and default-off", async () => {
+  for (const target of ["gateway", "disabled", "bad-issuer"]) {
+    const res = await status(target, "", { "CF-Connecting-IP": edgeIP });
+    assert.deepEqual(await res.json(), { enabled: false, sessionReady: false });
+  }
+  let res = await status("issuer", "", { "CF-Connecting-IP": edgeIP });
+  assert.deepEqual(await res.json(), {
+    enabled: false,
+    sessionReady: false,
+    challengeReady: true,
+    sitekey: issuerConfigured.BARTENDER_TURNSTILE_SITEKEY,
+  });
+  assert.equal(res.headers.get("cache-control"), "no-store");
+  res = await status("issuer", "");
+  assert.deepEqual(await res.json(), { enabled: false, sessionReady: false });
+  await expectError(await issue("gateway"), 503, "Assistant unavailable");
+  await expectError(await issue("bad-issuer"), 503, "Assistant unavailable");
+});
+test("issuer requires same-origin explicit consent, strict shape and edge identity", async () => {
+  await expectError(
+    await issue("issuer", challenge(), { Origin: "https://evil.example" }),
+    403,
+    "Forbidden",
+  );
+  await expectError(
+    await issue(
+      "issuer",
+      challenge(),
+      {},
+      "https://preview.pages.dev/api/bartender-session",
+    ),
+    403,
+    "Forbidden",
+  );
+  for (const data of [
+    challenge({ consent: false }),
+    challenge({ turnstileToken: "" }),
+    challenge({ turnstileToken: "x".repeat(2049) }),
+    challenge({ actorId: randomUUID() }),
+    challenge({ turnstileToken: "something bad" }),
+    challenge({ turnstileToken: "x".repeat(5000) }),
+  ])
+    await expectError(await issue("issuer", data), 400, "Invalid request");
+  for (const ip of [
+    "",
+    "not-ip",
+    "1.2.3.4, 5.6.7.8",
+    "256.1.1.1",
+    "1.02.3.4",
+    "fe80::1%eth0",
+  ])
+    await expectError(
+      await issue("issuer", challenge(), { "CF-Connecting-IP": ip }),
+      503,
+      "Assistant unavailable",
+    );
+  await expectError(
+    await issue("issuer", challenge(), { "Content-Type": "text/plain" }),
+    415,
+    "Expected application/json",
+  );
+});
+test("successful real Pages issuer cookie is accepted by actual gateway; refresh and IP normalization do not reset quotas", async () => {
+  const first = await issue();
+  assert.equal(first.status, 200, await first.clone().text());
+  const auth = issuedCookie(first);
+  assert.deepEqual(await first.json(), { sessionReady: true });
+  const claims = JSON.parse(
+    Buffer.from(auth.split(".")[1], "base64url").toString(),
+  );
+  assert.equal(claims.iss, "pourstl-bartender-session-v1");
+  assert.equal(claims.consent, "cloud-bartender-v1");
+  assert.equal(claims.abuse, "verified");
+  assert.ok(claims.exp - claims.iat > 0 && claims.exp - claims.iat <= 300);
+  assert.deepEqual(await (await status("issuer", auth)).json(), {
+    enabled: true,
+    sessionReady: true,
+  });
+  const firstTurn = await call("issuer", auth);
+  assert.equal(firstTurn.status, 200, await firstTurn.clone().text());
+  const second = await issue("issuer", challenge(), {
+    "CF-Connecting-IP": "::ffff:203.0.113.10",
+  });
+  assert.equal(second.status, 200);
+  const auth2 = issuedCookie(second);
+  const refreshed = JSON.parse(
+    Buffer.from(auth2.split(".")[1], "base64url").toString(),
+  );
+  assert.equal(refreshed.sub, claims.sub);
+  assert.equal((await call("issuer", auth2)).status, 200);
+  const third = await issue();
+  assert.equal(third.status, 200);
+  await expectError(
+    await call("issuer", issuedCookie(third)),
+    503,
+    "Assistant unavailable",
+  );
+  const v6a = issuedCookie(
+    await issue("issuer", challenge(), {
+      "CF-Connecting-IP": "2001:db8:1234:0056::1",
+    }),
+  );
+  const v6b = issuedCookie(
+    await issue("issuer", challenge(), {
+      "CF-Connecting-IP": "2001:db8:1234:56:ab::2",
+    }),
+  );
+  const v6c = issuedCookie(
+    await issue("issuer", challenge(), {
+      "CF-Connecting-IP": "2001:db8:1234:57::1",
+    }),
+  );
+  const actor = (value: string) =>
+    JSON.parse(Buffer.from(value.split(".")[1], "base64url").toString()).sub;
+  assert.equal(actor(v6a), actor(v6b));
+  assert.notEqual(actor(v6a), actor(v6c));
+});
+test("Siteverify rejects invalid, duplicate, wrong hostname/action and expired tokens; never emits raw upstream data", async () => {
+  for (const token of [
+    "mock-failure",
+    "mock-wrong-host",
+    "mock-wrong-action",
+    "mock-expired",
+  ]) {
+    const res = await issue("issuer", challenge({ turnstileToken: token }));
+    assert.equal(res.headers.get("set-cookie"), null);
+    await expectError(res, 401, "Verification required");
+  }
+  for (const token of [
+    "mock-invalid-json",
+    "mock-huge",
+    "mock-string-true",
+    "mock-redirect",
+  ]) {
+    const res = await issue("issuer", challenge({ turnstileToken: token }));
+    assert.equal(res.headers.get("set-cookie"), null);
+    await expectError(res, 503, "Assistant unavailable");
+  }
+  const token = challenge();
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () => issue("issuer", token)),
+  );
+  assert.equal(results.filter((result) => result.status === 200).length, 1);
+  assert.equal(results.filter((result) => result.status === 401).length, 4);
+  for (const result of results.filter((result) => result.status !== 200))
+    assert.equal(result.headers.get("set-cookie"), null);
+});
+test("Siteverify timeout is bounded and fail-closed", async () => {
+  const before = Date.now();
+  const res = await issue(
+    "issuer",
+    challenge({ turnstileToken: "mock-timeout" }),
+  );
+  assert.equal(res.headers.get("set-cookie"), null);
+  await expectError(res, 503, "Assistant unavailable");
+  assert.ok(Date.now() - before < 6400);
 });

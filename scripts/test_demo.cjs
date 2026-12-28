@@ -18,6 +18,43 @@ test('catalog has the native specs and all required ingredients exist in invento
   assert.equal(Demo.recipes.find(recipe => recipe.id === 'daiquiri').ingredients[2].amount, 0.75);
 });
 
+
+test('expanded catalog stays searchable and zero-proof drinks work with inventory', () => {
+  assert.equal(Demo.recipes.length, 708);
+  const names = new Set(Demo.recipes.map(recipe => recipe.id));
+  assert.equal(names.size, 708);
+  const state = Demo.defaults();
+  const zeroProof = Demo.searchRecipes('zero proof', 'all', state);
+  assert.equal(zeroProof.length, 16);
+  const cooler = Demo.recipes.find(recipe => recipe.id === 'cucumber-lime-cooler');
+  assert.ok(cooler);
+  const required = cooler.ingredients.filter(line => !line.optional).map(line => line.id);
+  assert.equal(Demo.matchRecipe(cooler, required).canMake, true);
+  assert.equal(Demo.matchRecipe(cooler, required.slice(1)).canMake, false);
+  assert.ok(Demo.searchRecipes('coffee', 'all', state).some(recipe => recipe.id === 'maple-iced-latte'));
+});
+
+test('licensed factual catalog remains searchable, scaled and conservatively described', () => {
+  const imported = Demo.recipes.filter(recipe => recipe.tags.includes('catalog'));
+  assert.equal(imported.length, 645);
+  assert.ok(imported.every(recipe => recipe.image === null && recipe.garnish === null));
+  for (const recipe of imported) {
+    assert.match(recipe.instructions, /Detailed mixing sequence, garnish, and variations are not included/);
+    assert.ok(!recipe.tags.includes('zero proof'));
+    for (const line of recipe.ingredients) {
+      assert.ok(Demo.units.includes(line.unit));
+      assert.ok(line.amount > 0 || ['topUp', 'rinse'].includes(line.unit));
+      assert.notEqual(Demo.formatMeasure(line.amount, line.unit, 2, 'ml'), '—');
+    }
+    const required = recipe.ingredients.filter(line => !line.optional).map(line => line.id);
+    assert.equal(Demo.matchRecipe(recipe, required).canMake, true);
+  }
+  assert.equal(Demo.formatMeasure(1, 'drop', 2, 'ml'), '2 drops');
+  assert.equal(Demo.formatMeasure(1, 'tsp', 2, 'oz'), '2 tsp');
+  assert.equal(Demo.formatMeasure(1, 'wheel', 2, 'ml'), '2 wheels');
+  assert.equal(Demo.formatMeasure(0, 'topUp', 2, 'ml'), 'to top');
+});
+
 test('new bars start empty and the starter bar can make a Negroni without garnish', () => {
   const first = Demo.defaults();
   const second = Demo.defaults();
@@ -331,7 +368,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   const byId = new Map();
   for (const id of ids) {
     const el = new FakeElement('div', id);
-    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option') el.hidden = true;
+    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option' || id === 'assistant-challenge-notice' || id === 'assistant-challenge-widget') el.hidden = true;
     byId.set(id, el);
   }
   const barPanel = new FakeElement('section', '', 'panel bar-panel');
@@ -346,6 +383,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   root.append(byId.get('workspace'));
 
   doc.body = root;
+  doc.head = new FakeElement('head');
   doc.getElementById = id => byId.get(id) || null;
   doc.querySelector = selector => root.querySelector(selector);
   doc.createElement = tag => new FakeElement(tag);
@@ -411,7 +449,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   for (const file of ['recipe-catalog.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
     vm.runInContext(fs.readFileSync(path.join(siteDir, file), 'utf8'), context, { filename: file });
   }
-  return { byId, doc, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
+  return { byId, doc, win, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
 }
 
 test('/try starts cleanly and orders panels for desktop and single-column viewports', () => {
@@ -806,7 +844,13 @@ test('bar assistant answers from My Bar, custom recipes, stand-ins, and scaling 
 
   const outOfStockReply = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: ['gin', 'sweet-vermouth'] });
   assert.match(outOfStockReply.text, /Not currently in My Bar/);
-  assert.match(outOfStockReply.text, /Campari/);
+  const allIDs = Demo.listIngredients(Demo.defaults()).map(item => item.id);
+  assert.ok(outOfStockReply.text.includes('Not currently in My Bar (' + (allIDs.length - 2) + ')'));
+  assert.match(outOfStockReply.text, new RegExp('And ' + (allIDs.length - 14) + ' more'));
+  const campariOut = Assistant.answer("What's out of stock?", {
+    ...Demo.defaults(), inventory: allIDs.filter(id => id !== 'campari'),
+  });
+  assert.match(campariOut.text, /Not currently in My Bar \(1\): Campari\./);
 
   const allExceptCrushedIce = Demo.listIngredients(Demo.defaults()).map(i => i.id).filter(id => id !== 'crushed-ice');
   const crushedIceOut = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: allExceptCrushedIce });
@@ -1055,14 +1099,18 @@ test('recipe views count selections and single-column jumps to the detail', () =
 });
 
 const onlineTick = () => new Promise(resolve => setImmediate(resolve));
-function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post } = {}) {
+function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post, issuer } = {}) {
   const sent = [], telemetry = [];
   const page = bootTryPage({ secureContext, initialState: { ...Demo.defaults(), inventory: ['gin'], shopping: ['campari'], customRecipes: [] },
     fetchMock(url, options) {
       if (url === '/api/analytics') { telemetry.push(options.body); return Promise.resolve({ ok: true }); }
       sent.push({ url, ...options });
+      if (url === '/api/bartender-session') {
+        if (!issuer) throw new Error('Unexpected session issuance');
+        return issuer(options);
+      }
       if (url !== '/api/bartender') throw new Error('Unexpected network destination');
-      if (options.method === 'GET') return Promise.resolve(Response.json(capability));
+      if (options.method === 'GET') return Promise.resolve(Response.json(typeof capability === 'function' ? capability() : capability));
       return post ? post(options) : Promise.resolve(Response.json({ answer: '<b>Online answer</b>\nSecond line' }));
     }
   });
@@ -1155,4 +1203,139 @@ test('withdrawing consent mid-request aborts local waiting and renders a local a
   f.consent(false);assert.equal(signal.aborted,true);
   assert.match(f.last().children[1].textContent,/local answer instead/);resolve(Response.json({answer:'Late online answer'}));await onlineTick();
   assert.match(f.last().children[1].textContent,/local answer instead/);assert.equal(f.el('assistant-send').disabled,false);
+});
+
+
+const issuerCapability = { enabled:false, sessionReady:false, challengeReady:true, sitekey:'fixture-public-sitekey' };
+function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, post, capability = issuerCapability, secureContext = true } = {}) {
+  let getCount = 0;
+  const f=fixtureOnline({secureContext, post, capability:()=> (++getCount === 1 ? capability : recheck),
+    issuer: issuer || (()=>Promise.resolve(Response.json({sessionReady:true}))) });
+  const widgets=[], removed=[];
+  f.page.win.turnstile={
+    ready(fn){fn();},
+    render(el,opts){const id='fixture-widget-'+widgets.length;widgets.push({el,opts,id});return id;},
+    remove(id){removed.push(id);}
+  };
+  return Object.assign(f,{widgets,removed, load(){const script=f.page.doc.head.children[0];assert.ok(script);script.listeners.get('load')[0]();return script;}});
+}
+
+test('challenge is explicit opt-in only; local mode remains available while verification is pending', async () => {
+  const f=fixtureChallenge();f.open();await onlineTick();
+  assert.equal(f.el('assistant-online-option').hidden,false);
+  assert.equal(f.el('assistant-challenge-notice').hidden,false);
+  assert.equal(f.el('assistant-online-consent').checked,false);
+  assert.equal(f.page.doc.head.children.length,0);
+  f.ask('Scale the Negroni for 4');
+  assert.equal(f.sent.length,1);
+  f.consent(true);
+  const script=f.page.doc.head.children[0];
+  assert.equal(script.src,'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+  assert.equal(script.referrerPolicy,'no-referrer');
+  assert.equal(f.el('assistant-challenge-widget').hidden,false);
+  f.ask('Explain the shaking technique');assert.equal(f.sent.length,1);
+  assert.equal(f.el('assistant-send').disabled,false);
+  f.load();
+  const {el,opts,id}=f.widgets[0];
+  assert.equal(el,f.el('assistant-challenge-widget'));
+  assert.equal(opts.sitekey,issuerCapability.sitekey);assert.equal(opts.action,'bartender_session');
+  assert.equal(opts['response-field'],false);assert.equal(opts.retry,'never');
+  assert.equal(opts['refresh-expired'],'never');
+  opts.callback('fixture-token-one');
+  opts.callback('fixture-token-duplicate');
+  await onlineTick();
+  const issue=f.sent[1];
+  assert.equal(issue.url,'/api/bartender-session');assert.equal(issue.method,'POST');
+  assert.equal(issue.credentials,'same-origin');assert.equal(issue.mode,'same-origin');assert.equal(issue.redirect,'error');
+  assert.equal(issue.headers.Authorization,undefined);
+  assert.deepEqual(JSON.parse(issue.body),{turnstileToken:'fixture-token-one',consent:'cloud-bartender-v1'});
+  assert.equal(f.sent[2].url,'/api/bartender');assert.equal(f.sent[2].method,'GET');
+  assert.equal(f.el('assistant-online-consent').checked,true);
+  assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  assert.equal(f.el('assistant-challenge-notice').hidden,true);
+  assert.deepEqual(f.removed,[id]);assert.equal(f.page.doc.head.children.length,0);
+  opts.callback('fixture-token-late');assert.equal(f.sent.length,3);
+  f.ask('Explain the stirring technique');await onlineTick();
+  assert.equal(f.sent.length,4);
+  assert.equal(f.sent[3].url,'/api/bartender');
+  assert.deepEqual(Object.keys(JSON.parse(f.sent[3].body)).sort(),['conversationId','question','requestDay','requestId']);
+  assert.doesNotMatch(JSON.stringify(f.telemetry),/fixture-token|consent|Explain the/);
+  assert.doesNotMatch(JSON.stringify([...f.page.storage.values()]),/fixture-token|cloud-bartender-v1|Explain the/);
+});
+
+test('malformed or disabled challenge capability cannot load a third-party script',async()=>{
+  for(const capability of [
+    {...issuerCapability,sitekey:'https://evil.invalid/script'},
+    {...issuerCapability,sitekey:'x'.repeat(129)},
+    {...issuerCapability,unexpected:true},
+    {...issuerCapability,challengeReady:false},
+    {...issuerCapability,enabled:true},
+  ]){
+    const f=fixtureChallenge({capability});f.open();await onlineTick();f.consent(true);
+    assert.equal(f.page.doc.head.children.length,0);assert.equal(f.el('assistant-online-option').hidden,true);
+    f.ask('Scale Negroni for 4');assert.equal(f.sent.length,1);
+  }
+  const f=fixtureChallenge({secureContext:false});f.open();await onlineTick();f.consent(true);
+  assert.equal(f.sent.length,0);assert.equal(f.page.doc.head.children.length,0);
+});
+
+test('verification fails closed on invalid token, rejected issuer or unsuccessful capability recheck',async()=>{
+  for(const response of [Response.json({error:'deny'},{status:403}),Response.json({sessionReady:true,unexpected:true}),Response.json({sessionReady:false})]){
+    const f=fixtureChallenge({issuer:()=>Promise.resolve(response)});f.open();await onlineTick();f.consent(true);f.load();
+    f.widgets[0].opts.callback('fixture-token');await onlineTick();
+    assert.equal(f.sent.length,2);
+    assert.equal(f.el('assistant-online-option').hidden,true);assert.equal(f.el('assistant-send').disabled,false);
+    f.ask('Explain stirring');assert.equal(f.sent.length,2);
+    assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  }
+  const f=fixtureChallenge({recheck:{enabled:false,sessionReady:false}});f.open();await onlineTick();f.consent(true);f.load();
+  f.widgets[0].opts.callback('fixture-token');await onlineTick();
+  assert.equal(f.sent.length,3);assert.equal(f.el('assistant-online-option').hidden,true);
+  f.ask('Explain stirring');assert.equal(f.sent.length,3);
+  const g=fixtureChallenge();g.open();await onlineTick();g.consent(true);g.load();
+  g.widgets[0].opts.callback('x '.repeat(1025));await onlineTick();
+  assert.equal(g.sent.length,1);assert.equal(g.el('assistant-online-option').hidden,true);
+});
+
+test('challenge cancellation, script errors, and timeout remove widget and ignore late callbacks',async()=>{
+  const f=fixtureChallenge();f.open();await onlineTick();f.consent(true);
+  const script=f.page.doc.head.children[0];f.consent(false);
+  script.listeners.get('load')[0]();assert.equal(f.widgets.length,0);assert.equal(f.sent.length,1);
+  assert.equal(f.page.doc.head.children.length,0);
+  for(const mode of ['error','expired-callback','timeout-callback','deadline']){
+    const g=fixtureChallenge();g.open();await onlineTick();g.consent(true);
+    const challengeDeadline=[...g.page.timeouts.values()].at(-1);
+    if(mode==='error')g.page.doc.head.children[0].listeners.get('error')[0]();
+    else {g.load();if(mode==='deadline')challengeDeadline();else g.widgets[0].opts[mode]();}
+    assert.equal(g.el('assistant-online-option').hidden,true);assert.equal(g.el('assistant-challenge-widget').hidden,true);
+    if(g.widgets.length)g.widgets[0].opts.callback('late-token');
+    await onlineTick();assert.equal(g.sent.length,1);
+  }
+  let resolveIssue, signal;
+  const g=fixtureChallenge({issuer:options=>{signal=options.signal;return new Promise(resolve=>{resolveIssue=resolve;});}});
+  g.open();await onlineTick();g.consent(true);g.load();g.widgets[0].opts.callback('fixture-token');
+  g.close();assert.equal(signal.aborted,true);resolveIssue(Response.json({sessionReady:true}));await onlineTick();
+  assert.equal(g.sent.length,2);assert.equal(g.el('assistant-online-option').hidden,true);
+  assert.equal(g.page.doc.head.children.length,0);
+});
+
+test('session expiry disables further online use and aborts pending inference without retry',async()=>{
+  let resolve, signal;
+  const f=fixtureChallenge({post:options=>{signal=options.signal;return new Promise(r=>{resolve=r;});}});
+  f.open();await onlineTick();f.consent(true);f.load();f.widgets[0].opts.callback('fixture-token');await onlineTick();
+  const expiry=[...f.page.timeouts.values()].at(-1);
+  f.ask('Scale the Negroni for 4');assert.equal(f.sent.length,4);
+  expiry();assert.equal(signal.aborted,true);assert.equal(f.el('assistant-online-option').hidden,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  resolve(Response.json({answer:'Expired online answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  f.ask('Explain stirring');assert.equal(f.sent.length,4);
+});
+
+test('Turnstile CSP limits new permission to official script and frame origin',()=>{
+  const headers=fs.readFileSync(path.join(__dirname,'..','website','_headers'),'utf8');
+  assert.match(headers,/script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(headers,/frame-src https:\/\/challenges\.cloudflare\.com; frame-ancestors 'none';/);
+  assert.match(headers,/connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+  assert.match(headers,/default-src 'none';/);assert.match(headers,/form-action 'none';/);
 });

@@ -157,7 +157,18 @@ Optional OmniAgent online mode is a guarded integration seam, not an active
 provider or deployment. The checkbox is hidden and unchecked on every dialog
 open; a secure-context, same-origin GET `/api/bartender` must return the exact
 `{enabled:true,sessionReady:true}` capability from a verified server session
-before the option appears. No fabricated session, client bearer, or provider
+before direct online use. If the exact four-field capability instead reports
+`{enabled:false,sessionReady:false,challengeReady:true,sitekey:<public key>}`,
+the customer may opt into browser verification. No Turnstile code loads until
+explicit opt-in; it then loads only the fixed official Cloudflare script and
+renders the `bartender_session` action. The client submits the single-use token
+and consent version to same-origin POST `/api/bartender-session` as exactly
+`{turnstileToken,consent:'cloud-bartender-v1'}`, and rechecks the two-field
+capability before enabling online questions. No challenge data is persisted,
+auto-retried or sent to analytics; the widget is removed on completion,
+failure or cancellation. The server is authoritative for session expiry;
+the client also disables its option after five minutes. No fabricated
+session, client bearer, or provider
 credential is used. Capability does not guarantee live provider health.
 After explicit selection, a general question may be sent to the fixed
 same-origin POST `/api/bartender` as exactly
@@ -167,7 +178,9 @@ inventory, conversation history and other app data are not serialized;
 inventory, dietary, privacy and helper queries stay local. Use only the
 question you intentionally submit and do not include confidential material.
 The server must issue and validate the secure HttpOnly session cookie through
-an approved verified-session/abuse mechanism; this client never creates one.
+the approved server-side verification mechanism; this client never creates
+or reads the HttpOnly cookie. The widget and server configuration must be
+provisioned and validated independently before a live rollout.
 Responses are bounded plain text, source-labeled, and fall back to local rules
 on refusal, malformed response, network errors, timeout, or cancellation.
 Requests are never automatically retried. Closing the dialog or switching off

@@ -144,7 +144,7 @@
     </div>
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     <div id="manual-copy" class="manual-copy" hidden><label for="recipe-copy">Copy recipe text</label><textarea id="recipe-copy" readonly rows="8"></textarea><button type="button" id="close-copy" class="secondary">Close</button></div>
-    <p class="demo-footer"><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <button type="button" id="reset" class="text-button">Clear app data</button></p>
+    <p class="demo-footer"><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/catalog-license.txt">Catalog credits and license</a> · <button type="button" id="reset" class="text-button">Clear app data</button></p>
   </main>
   <dialog id="assistant-dialog" aria-labelledby="assistant-title">
     <div class="assistant-header">
@@ -156,6 +156,8 @@
     <div id="assistant-online-option" class="assistant-online-option" hidden>
       <label><input type="checkbox" id="assistant-online-consent" disabled> Ask OmniAgent online for general bartending questions.</label>
       <p>Optional. When selected, your submitted question and random request identifiers go to the PourSTL AI service for processing. My Bar, custom recipes, shopping lists, saved data and conversation history are not sent. Do not include personal or confidential information in a question. <a href="/privacy">Privacy</a></p>
+      <p id="assistant-challenge-notice" hidden>To enable online mode, Cloudflare Turnstile checks your browser for abuse. It may process device and network information. This check is optional; the local assistant still works without it.</p>
+      <div id="assistant-challenge-widget" hidden></div>
     </div>
     <p id="assistant-online-status" class="assistant-privacy" role="status" aria-live="polite"></p>
     <form id="assistant-form" class="assistant-form">
