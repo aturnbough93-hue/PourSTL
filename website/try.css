@@ -212,6 +212,7 @@ h2 {
 }
 
 .inventory-option {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
