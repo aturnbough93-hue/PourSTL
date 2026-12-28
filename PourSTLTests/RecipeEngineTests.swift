@@ -923,12 +923,29 @@ final class HomeLibrarySnapshotTests: XCTestCase {
         )
 
         martini.name = "Martini"
+        martini.ingredients[0].unit = "dash"
         XCTAssertNotEqual(
             baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all)
+        )
+
+        martini.ingredients[0].unit = "oz"
+        let replacement = IngredientLine(name: "Gin", amount: 1, unit: "oz", isOptional: false, position: 0)
+        martini.ingredients = [replacement]
+        XCTAssertNotEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all)
+        )
+
+        let afterReplacement = HomeLibraryFingerprint(
+            recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all
+        )
+        XCTAssertNotEqual(
+            afterReplacement,
             HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "gin", selectedTag: nil, availability: .all)
         )
         XCTAssertNotEqual(
-            baseline,
+            afterReplacement,
             HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: "classic", availability: .ready)
         )
     }

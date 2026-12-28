@@ -14,7 +14,10 @@ struct HomeLibraryFingerprint: Equatable {
     }
 
     struct IngredientStamp: Equatable {
+        var id: PersistentIdentifier
         var name: String
+        var unit: String
+        var amount: Double
         var isOptional: Bool
         var position: Int
     }
@@ -47,7 +50,14 @@ struct HomeLibraryFingerprint: Equatable {
                 isCustom: recipe.isCustom,
                 tags: recipe.tags,
                 ingredients: recipe.sortedIngredients.map {
-                    IngredientStamp(name: $0.name, isOptional: $0.isOptional, position: $0.position)
+                    IngredientStamp(
+                        id: $0.persistentModelID,
+                        name: $0.name,
+                        unit: $0.unit,
+                        amount: $0.amount,
+                        isOptional: $0.isOptional,
+                        position: $0.position
+                    )
                 }
             )
         }
