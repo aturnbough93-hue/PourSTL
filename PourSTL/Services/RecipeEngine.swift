@@ -335,8 +335,9 @@ enum ShoppingInsights {
         recipes: [Recipe], inventory: [InventoryItem], excluding excludedProductNames: Set<String> = [], limit: Int = 3
     ) -> [UnlockCandidate] {
         var votes: [String: (displayName: String, count: Int)] = [:]
+        let context = RecipeEngine.MatchContext(inventory: inventory)
         for recipe in recipes.sorted(by: { $0.name < $1.name }) {
-            let match = RecipeEngine.match(recipe, inventory: inventory)
+            let match = RecipeEngine.match(recipe, context: context)
             guard let line = match.missing.first else { continue }
             let key = line.canonicalName
             guard !key.isEmpty, !excludedProductNames.contains(key),
@@ -625,6 +626,24 @@ struct ReorderPlan {
 
 enum RecipeEngine {
 
+    /// Inventory lookup tables reused across every recipe in a ranked pass.
+    struct MatchContext {
+        let stocked: Set<String>
+        let stockedForSwaps: Set<String>
+
+        init(inventory: [InventoryItem]) {
+            let inStock = inventory.filter(\.isAvailable)
+            stocked = Set(inStock.map(\.canonicalName))
+            let citrusJuices: Set<String> = ["lemon juice", "lime juice"]
+            stockedForSwaps = Set(inStock.compactMap { item -> String? in
+                let canonical = item.canonicalName
+                if citrusJuices.contains(canonical),
+                   !IngredientNormalizer.normalize(item.name).hasSuffix(canonical) { return nil }
+                return canonical
+            })
+        }
+    }
+
     static func isStocked(_ line: IngredientLine, in stocked: Set<String>) -> Bool {
         let canonical = line.canonicalName
         return IngredientNormalizer.assumedAvailable.contains(canonical)
@@ -633,37 +652,44 @@ enum RecipeEngine {
     }
 
     static func match(_ recipe: Recipe, inventory: [InventoryItem]) -> RecipeMatch {
-        let inStock = inventory.filter(\.isAvailable)
-        let stocked = Set(inStock.map(\.canonicalName))
+        match(recipe, context: MatchContext(inventory: inventory))
+    }
+
+    static func match(_ recipe: Recipe, context: MatchContext) -> RecipeMatch {
         var missing: [IngredientLine] = []
         var missingOptional: [IngredientLine] = []
         for line in recipe.sortedIngredients {
-            if isStocked(line, in: stocked) { continue }
+            if isStocked(line, in: context.stocked) { continue }
             if line.isOptional {
                 missingOptional.append(line)
             } else {
                 missing.append(line)
             }
         }
-        let citrusJuices: Set<String> = ["lemon juice", "lime juice"]
-        let stockedForSwaps = Set(inStock.compactMap { item -> String? in
-            let canonical = item.canonicalName
-            if citrusJuices.contains(canonical),
-               !IngredientNormalizer.normalize(item.name).hasSuffix(canonical) { return nil }
-            return canonical
-        })
-        return RecipeMatch(recipe: recipe, missing: missing, missingOptional: missingOptional, stockedForSwaps: stockedForSwaps)
+        return RecipeMatch(
+            recipe: recipe,
+            missing: missing,
+            missingOptional: missingOptional,
+            stockedForSwaps: context.stockedForSwaps
+        )
     }
 
     /// All recipes matched against inventory, sorted can-make first then fewest missing.
     static func rankedMatches(recipes: [Recipe], inventory: [InventoryItem]) -> [RecipeMatch] {
-        recipes
-            .map { match($0, inventory: inventory) }
+        let context = MatchContext(inventory: inventory)
+        return recipes
+            .map { match($0, context: context) }
             .sorted { lhs, rhs in
                 if lhs.canMake != rhs.canMake { return lhs.canMake }
                 if lhs.missing.count != rhs.missing.count { return lhs.missing.count < rhs.missing.count }
                 return lhs.recipe.name < rhs.recipe.name
             }
+    }
+
+    static func matchesByID(recipes: [Recipe], inventory: [InventoryItem]) -> [PersistentIdentifier: RecipeMatch] {
+        Dictionary(uniqueKeysWithValues: rankedMatches(recipes: recipes, inventory: inventory).map {
+            ($0.recipe.persistentModelID, $0)
+        })
     }
 
     /// Real-time search across drink name, ingredient raw/canonical names, and tags.
@@ -672,17 +698,19 @@ enum RecipeEngine {
     static func search(recipes: [Recipe], query: String, tag: String? = nil) -> [Recipe] {
         let q = IngredientNormalizer.normalize(query)
         let canonicalQuery = IngredientNormalizer.canonicalName(for: query)
+        let normalizedTag = tag.map { IngredientNormalizer.normalize($0) }
         return recipes.filter { recipe in
-            if let tag, !recipe.tags.contains(where: { IngredientNormalizer.normalize($0) == IngredientNormalizer.normalize(tag) }) {
+            if let normalizedTag, !recipe.tags.contains(where: { IngredientNormalizer.normalize($0) == normalizedTag }) {
                 return false
             }
             if q.isEmpty { return true }
             if IngredientNormalizer.normalize(recipe.name).contains(q) { return true }
             if recipe.tags.contains(where: { IngredientNormalizer.normalize($0).contains(q) }) { return true }
             return recipe.ingredients.contains { line in
-                IngredientNormalizer.normalize(line.name).contains(q)
-                    || line.canonicalName.contains(q)
-                    || (!q.isEmpty && line.canonicalName == canonicalQuery)
+                let canonical = line.canonicalName
+                return IngredientNormalizer.normalize(line.name).contains(q)
+                    || canonical.contains(q)
+                    || canonical == canonicalQuery
             }
         }
     }

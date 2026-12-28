@@ -16,7 +16,7 @@ struct HomeView: View {
     @State private var availability: AvailabilityFilter = .all
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum AvailabilityFilter: String, CaseIterable {
+    fileprivate enum AvailabilityFilter: String, CaseIterable {
         case all = "All drinks", ready = "Can make", almost = "Almost there"
     }
     @State private var path = NavigationPath()
@@ -25,53 +25,55 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
+    @State private var derivedCache = HomeDerivedCache()
 
     private var checkedInVenue: Venue? { venues.first { $0.isCheckedIn } }
 
-    private var filteredRecipes: [Recipe] {
-        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
-        guard availability != .all else { return searched }
-        let eligible = Set(ranked.filter {
-            availability == .ready ? $0.canMake : $0.isAlmost
-        }.map { $0.recipe.persistentModelID })
-        return searched.filter { eligible.contains($0.persistentModelID) }
+    private var derivedKey: HomeDerivedCache.Key {
+        HomeDerivedCache.Key(
+            recipes: RecipeMatchSnapshot(recipes),
+            inventory: InventoryMatchSnapshot(inventory),
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability
+        )
     }
 
-    private var ranked: [RecipeMatch] {
-        RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
-    }
-
-    private var makeable: [RecipeMatch] { ranked.filter { $0.canMake } }
-    private var almost: [RecipeMatch] { ranked.filter { $0.isAlmost } }
-
-    /// Most frequent tags across the library become filter chips.
-    private var filterTags: [String] {
-        var counts: [String: Int] = [:]
-        for recipe in recipes {
-            for tag in recipe.tags { counts[tag, default: 0] += 1 }
-        }
-        return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+    /// Use the cached library pass when inputs are unchanged. A miss recomputes
+    /// immediately so the first frame and any invalidation stay correct.
+    private func resolvedDerived() -> HomeDerivedCache {
+        let key = derivedKey
+        if derivedCache.key == key { return derivedCache }
+        return HomeDerivedCache.make(
+            key: key,
+            recipes: recipes,
+            inventory: inventory,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability
+        )
     }
 
     var body: some View {
+        let derived = resolvedDerived()
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if let venue = checkedInVenue {
                         venueIndicator(venue)
                     }
-                    whatCanIMakeSection
+                    whatCanIMakeSection(derived)
                     availabilityPicker
-                    filterChips
-                    drinkGrid
+                    filterChips(derived)
+                    drinkGrid(derived)
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
             .background(PourColor.background)
             .refreshable {
-                // Recipes are local; a refresh still re-runs matching and
-                // gives users the expected pull-to-refresh behavior.
+                // Recipes are local. Matching recomputes when the cache key
+                // changes; pull-to-refresh keeps the expected gesture.
                 Haptics.selection()
             }
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
@@ -141,6 +143,17 @@ struct HomeView: View {
         .onChange(of: recipes.count) { _, _ in
             openPendingRecipe()
         }
+        .onChange(of: derivedKey, initial: true) { _, key in
+            guard derivedCache.key != key else { return }
+            derivedCache = HomeDerivedCache.make(
+                key: key,
+                recipes: recipes,
+                inventory: inventory,
+                searchText: searchText,
+                selectedTag: selectedTag,
+                availability: availability
+            )
+        }
     }
 
     private func replayOnboardingIfRequested() {
@@ -197,13 +210,13 @@ struct HomeView: View {
     // MARK: - What can I make
 
     @ViewBuilder
-    private var whatCanIMakeSection: some View {
+    private func whatCanIMakeSection(_ derived: HomeDerivedCache) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PourSectionHeader(
                 title: "What can I make",
-                trailing: inventory.isEmpty ? nil : "\(makeable.count) drinks"
+                trailing: inventory.isEmpty ? nil : "\(derived.makeable.count) drinks"
             )
-            .accessibilityLabel("What can I make, \(makeable.count) drinks")
+            .accessibilityLabel("What can I make, \(derived.makeable.count) drinks")
 
             if inventory.isEmpty {
                 moduleCard {
@@ -234,7 +247,7 @@ struct HomeView: View {
                         .accessibilityAddTraits(.isButton)
                     }
                 }
-            } else if makeable.isEmpty {
+            } else if derived.makeable.isEmpty {
                 moduleCard {
                     HStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
@@ -244,7 +257,7 @@ struct HomeView: View {
                             Text("Nothing fully stocked yet")
                                 .font(.headline)
                                 .foregroundStyle(PourColor.textPrimary)
-                            Text("\(almost.count) drinks need only 1–2 ingredients.")
+                            Text("\(derived.almostCount) drinks need only 1–2 ingredients.")
                                 .font(.subheadline)
                                 .foregroundStyle(PourColor.textSecondary)
                         }
@@ -254,7 +267,7 @@ struct HomeView: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(makeable.prefix(10), id: \.recipe.persistentModelID) { match in
+                        ForEach(derived.makeable.prefix(10), id: \.recipe.persistentModelID) { match in
                             Button {
                                 path.append(match.recipe)
                             } label: {
@@ -291,10 +304,10 @@ struct HomeView: View {
     // MARK: - Filter chips
 
     @ViewBuilder
-    private var filterChips: some View {
+    private func filterChips(_ derived: HomeDerivedCache) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(filterTags, id: \.self) { tag in
+                ForEach(derived.filterTags, id: \.self) { tag in
                     let selected = selectedTag == tag
                     Button {
                         withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
@@ -320,8 +333,8 @@ struct HomeView: View {
     // MARK: - Grid
 
     @ViewBuilder
-    private var drinkGrid: some View {
-        if filteredRecipes.isEmpty {
+    private func drinkGrid(_ derived: HomeDerivedCache) -> some View {
+        if derived.filteredRecipes.isEmpty {
             EmptyStateView(
                 symbol: "wineglass",
                 title: searchText.isEmpty ? "No drinks found" : "No results for “\(searchText)”",
@@ -335,13 +348,66 @@ struct HomeView: View {
             )
         } else {
             DrinkCardGrid(
-                recipes: filteredRecipes,
+                recipes: derived.filteredRecipes,
                 inventory: inventory,
-                matches: Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) })
+                matches: derived.matchesByID
             ) { recipe in
                 path.append(recipe)
             }
         }
+    }
+}
+
+/// Cached Home library pass. Rebuild when recipes, inventory, search, or filters change.
+private struct HomeDerivedCache {
+    struct Key: Equatable {
+        var recipes: RecipeMatchSnapshot
+        var inventory: InventoryMatchSnapshot
+        var searchText: String
+        var selectedTag: String?
+        var availability: HomeView.AvailabilityFilter
+    }
+
+    var key: Key?
+    var ranked: [RecipeMatch] = []
+    var matchesByID: [PersistentIdentifier: RecipeMatch] = [:]
+    var makeable: [RecipeMatch] = []
+    var almostCount = 0
+    var filteredRecipes: [Recipe] = []
+    var filterTags: [String] = []
+
+    static func make(
+        key: Key,
+        recipes: [Recipe],
+        inventory: [InventoryItem],
+        searchText: String,
+        selectedTag: String?,
+        availability: HomeView.AvailabilityFilter
+    ) -> HomeDerivedCache {
+        let ranked = RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
+        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
+        let filtered: [Recipe]
+        if availability == .all {
+            filtered = searched
+        } else {
+            let eligible = Set(ranked.filter {
+                availability == .ready ? $0.canMake : $0.isAlmost
+            }.map { $0.recipe.persistentModelID })
+            filtered = searched.filter { eligible.contains($0.persistentModelID) }
+        }
+        var counts: [String: Int] = [:]
+        for recipe in recipes {
+            for tag in recipe.tags { counts[tag, default: 0] += 1 }
+        }
+        return HomeDerivedCache(
+            key: key,
+            ranked: ranked,
+            matchesByID: Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) }),
+            makeable: ranked.filter(\.canMake),
+            almostCount: ranked.filter(\.isAlmost).count,
+            filteredRecipes: filtered,
+            filterTags: counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+        )
     }
 }
 
@@ -360,11 +426,12 @@ struct DrinkCardGrid: View {
     }
 
     var body: some View {
+        let resolvedMatches = matches ?? RecipeEngine.matchesByID(recipes: recipes, inventory: inventory)
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(recipes) { recipe in
                 DrinkCard(
                     recipe: recipe,
-                    match: matches?[recipe.persistentModelID]
+                    match: resolvedMatches[recipe.persistentModelID]
                         ?? RecipeEngine.match(recipe, inventory: inventory),
                     onSelect: onSelect
                 )
