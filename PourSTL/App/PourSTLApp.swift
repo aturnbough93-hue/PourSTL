@@ -12,8 +12,25 @@ enum AppTab: String {
 enum RecipeLink {
     static func url(for recipe: Recipe) -> URL? {
         guard !recipe.isCustom else { return nil }
-        let id = IngredientNormalizer.normalize(recipe.name).replacingOccurrences(of: " ", with: "-")
-        return SiteLinks.home.appending(path: "try").appending(queryItems: [URLQueryItem(name: "recipe", value: id)])
+        return SiteLinks.home.appending(path: "try").appending(queryItems: [URLQueryItem(name: "recipe", value: id(for: recipe.name))])
+    }
+
+    /// The website's ID for a drink, made the way `slug` in scripts/export_web_catalog.py makes it.
+    static func id(for name: String) -> String {
+        let letters = name.decomposedStringWithCompatibilityMapping.unicodeScalars.filter(\.isASCII)
+        return String(String.UnicodeScalarView(letters)).lowercased()
+            .replacingOccurrences(of: "'", with: "")
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: "-")
+    }
+
+    /// The drink a link asks for. A website ID comes first, because "Corpse Reviver #2"
+    /// and "Corpse Reviver №2" are different drinks with the same spoken name.
+    static func recipe(for request: String, in recipes: [Recipe]) -> Recipe? {
+        let id = request.lowercased(), name = IngredientNormalizer.normalize(request)
+        return recipes.first { !$0.isCustom && self.id(for: $0.name) == id }
+            ?? recipes.first { IngredientNormalizer.normalize($0.name) == name }
     }
 
     static func recipeID(in url: URL) -> String? {

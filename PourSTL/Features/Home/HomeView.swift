@@ -152,9 +152,7 @@ struct HomeView: View {
 
     private func openPendingRecipe() {
         guard let name = router.pendingRecipeName, !recipes.isEmpty else { return }
-        if let recipe = recipes.first(where: {
-            IngredientNormalizer.normalize($0.name) == IngredientNormalizer.normalize(name)
-        }) {
+        if let recipe = RecipeLink.recipe(for: name, in: recipes) {
             path.append(recipe)
         }
         router.pendingRecipeName = nil

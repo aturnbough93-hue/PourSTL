@@ -435,17 +435,26 @@ final class DeepLinkRouterTests: XCTestCase {
     func testClassicRecipesShareAWebsiteLinkThatOpensTheSameRecipe() throws {
         let expected = [
             "Negroni": "negroni", "French 75": "french-75", "Bee's Knees": "bees-knees",
-            "Dark 'n' Stormy": "dark-n-stormy", "Corpse Reviver #2": "corpse-reviver-2",
+            "Dark 'n' Stormy": "dark-n-stormy", "Corpse Reviver #2": "corpse-reviver-2", "Corpse Reviver №2": "corpse-reviver-no2",
+            "Gin & Tonic": "gin-tonic", "Piña Colada": "pina-colada", "Appetizer à l’Italienne": "appetizer-a-litalienne",
         ]
+        let recipes = expected.keys.map { Recipe(name: $0) }
         for (name, id) in expected {
             let link = try XCTUnwrap(RecipeLink.url(for: Recipe(name: name)))
             XCTAssertEqual(link.absoluteString, "https://pourstl.com/try?recipe=\(id)")
             let router = DeepLinkRouter()
             router.handle(link)
-            XCTAssertEqual(
-                IngredientNormalizer.normalize(router.pendingRecipeName ?? ""), IngredientNormalizer.normalize(name)
-            )
+            XCTAssertEqual(RecipeLink.recipe(for: router.pendingRecipeName ?? "", in: recipes)?.name, name)
         }
+    }
+
+    func testLinksByNameStillFindBuiltInAndPersonalRecipes() {
+        let recipes = [Recipe(name: "Negroni"), Recipe(name: "Gin & Tonic"), Recipe(name: "Smoky Negroni", isCustom: true), Recipe(name: "山崎", isCustom: true)]
+        XCTAssertEqual(RecipeLink.recipe(for: "Negroni", in: recipes)?.name, "Negroni")
+        XCTAssertEqual(RecipeLink.recipe(for: "gin and tonic", in: recipes)?.name, "Gin & Tonic")
+        XCTAssertEqual(RecipeLink.recipe(for: "smoky negroni", in: recipes)?.name, "Smoky Negroni")
+        XCTAssertEqual(RecipeLink.recipe(for: "山崎", in: recipes)?.name, "山崎")
+        XCTAssertNil(RecipeLink.recipe(for: "響", in: recipes))
     }
 
     func testPersonalRecipesDoNotGetAWebsiteLink() {
