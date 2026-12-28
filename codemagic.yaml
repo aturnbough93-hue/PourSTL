@@ -3,7 +3,9 @@
 # Both workflows run on each push to the PourSTL 1.0 release branch, and can be
 # started by hand on any branch. scripts/run_macos_ci.py refuses other automatic
 # runs. Add [skip ci] to a commit message to save free Mac minutes.
-# Xcode 26.6 because Apple requires Xcode 26 or later for App Store builds.
+# Apple requires Xcode 26 or later for App Store builds. Xcode 26.2 is the newest
+# version here whose simulator can run the purchase tests. scripts/run_macos_ci.py
+# explains why.
 workflows:
   pourstl-unit-tests:
     name: PourSTL unit tests and unsigned simulator app
@@ -18,7 +20,7 @@ workflows:
           source: true
       cancel_previous_builds: true
     environment:
-      xcode: "26.6"
+      xcode: "26.2"
     scripts:
       - name: Run existing unit tests and preserve evidence
         script: |
@@ -45,7 +47,7 @@ workflows:
           source: true
       cancel_previous_builds: true
     environment:
-      xcode: "26.6"
+      xcode: "26.2"
     scripts:
       - name: Run existing simulator QA and preserve evidence
         script: |

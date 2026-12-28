@@ -10,8 +10,10 @@ jobs:
         type: enum
         enum: [unit, qa]
     macos:
-      # Apple requires Xcode 26 or later for App Store builds.
-      xcode: "26.6"
+      # CircleCI has retired Xcode 26.2, and its later Xcode 26 images fail the
+      # purchase tests (see scripts/run_macos_ci.py). App Store builds need Xcode
+      # 26 or later, which Codemagic tests.
+      xcode: "16.4.0"
     resource_class: m4pro.medium
     steps:
       - checkout

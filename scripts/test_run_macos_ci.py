@@ -13,6 +13,7 @@ import run_macos_ci as ci
 # What each supported Mac image reports for its newest simulators.
 DEVICES = json.dumps({"devices": {
     "com.apple.CoreSimulator.SimRuntime.iOS-18-5": [{"isAvailable": True, "name": "iPhone 16 Pro Max"}],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-2": [{"isAvailable": True, "name": "iPhone 17 Pro Max"}],
     "com.apple.CoreSimulator.SimRuntime.iOS-26-5": [{"isAvailable": True, "name": "iPhone 17 Pro Max"}],
 }})
 
@@ -65,21 +66,21 @@ esac""")
     def test_the_app_store_xcode_is_supported(self):
         # Apple rejects uploads built with anything older than Xcode 26.
         self.assertTrue(any(int(version.split(".")[0]) >= 26 for version in ci.TOOLCHAINS))
-        self.xcode("26.6")
-        self.xcrun(sdk="26.5")
+        self.xcode("26.2")
+        self.xcrun(sdk="26.2")
         for mode in ci.MODES:
             with self.subTest(mode):
                 _, status, script = self.run_wrapper(mode)
                 script.assert_called_once()
-                self.assertEqual(status["xcode"], "Xcode 26.6\nBuild version TEST")
+                self.assertEqual(status["xcode"], "Xcode 26.2\nBuild version TEST")
                 self.assertEqual(status["documentedQADevice"], "iPhone 17 Pro Max")
             for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
                 path.unlink()
 
     def test_an_unexpected_xcode_or_sdk_never_starts_the_tests(self):
         for version, sdk, message in (
-            ("26.3", "26.2", "Expected Xcode 16.4 or 26.6, found 26.3"),
-            ("26.6", "18.5", "Expected iOS Simulator SDK 26.5"),
+            ("26.3", "26.2", "Expected Xcode 16.4 or 26.2, found 26.3"),
+            ("26.2", "18.5", "Expected iOS Simulator SDK 26.2"),
         ):
             with self.subTest(version=version, sdk=sdk):
                 self.xcode(version)
@@ -90,6 +91,17 @@ esac""")
                 self.assertIn(message, status["error"])
             for path in (self.repo / ".ci-artifacts/mac-testing").glob("*/run-status.json"):
                 path.unlink()
+
+    def test_simulators_that_break_the_purchase_tests_are_refused(self):
+        # SKTestSession fails on iOS 26.3 to 26.5 simulators under xcodebuild.
+        for sdk, _ in ci.TOOLCHAINS.values():
+            self.assertNotIn(sdk, ("26.3", "26.4", "26.5"))
+        self.xcode("26.6")
+        self.xcrun(sdk="26.5")
+        code, status, script = self.run_wrapper()
+        self.assertEqual(code, 2)
+        script.assert_not_called()
+        self.assertIn("found 26.6", status["error"])
 
     def test_only_pushes_to_the_release_branch_start_by_themselves(self):
         for source, branch, allowed in (

@@ -77,21 +77,24 @@ be submitted to the App Store.
 
 Choose Xcode 26 or later for both. Apple has
 [rejected uploads from older versions](https://developer.apple.com/news/upcoming-requirements/)
-since April 28, 2026.
+since April 28, 2026. For Check, choose Xcode 26.2 if it is offered. The purchase
+tests fail on iOS 26.3 to 26.5 simulators because of
+[a fault in Apple's test tool](https://developer.apple.com/forums/thread/826971).
 
 Both schemes are shared, signing is automatic, and the app has no package
 dependencies. It should need no project changes or `ci_scripts`, but no Xcode
 Cloud build has been tried yet.
 
-Without a Mac, use Codemagic or CircleCI. Both compile and test the app with
-Xcode 26.6, and neither signs or uploads anything. Both also work with GitLab, so
-connect them to the GitLab project after the import.
+Without a Mac, use Codemagic or CircleCI. Both compile and test the app, and
+neither signs or uploads anything. Both also work with GitLab, so connect them to
+the GitLab project after the import.
 
-- **Codemagic** already has PourSTL set up. The two workflows in
+- **Codemagic** already has PourSTL set up and uses Xcode 26.2. The two workflows in
   [`codemagic.yaml`](../codemagic.yaml) run on each push to the 1.0 release branch.
   For any other branch, start them by hand or through the API.
 - **CircleCI** has to be connected first. [`.circleci/config.yml`](../.circleci/config.yml)
-  then runs on each push to a branch it lists.
+  then runs on each push to a branch it lists. It uses Xcode 16.4, so its results
+  do not cover the Xcode that App Store builds need.
 
 ## 5. Retire GitHub
 
