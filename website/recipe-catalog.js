@@ -633,7 +633,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/boulevardier.webp"
+    "image": "assets/recipes/boulevardier.webp"
   },
   {
     "id": "sazerac",
@@ -686,7 +686,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/sazerac.webp"
   },
   {
     "id": "french-75",
@@ -732,7 +732,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": null
+    "image": "assets/recipes/french-75.webp"
   },
   {
     "id": "mai-tai",
@@ -784,7 +784,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mai-tai.webp"
   },
   {
     "id": "tom-collins",
@@ -830,7 +830,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": null
+    "image": "assets/recipes/tom-collins.webp"
   },
   {
     "id": "gimlet",
@@ -869,7 +869,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/gimlet.webp"
   },
   {
     "id": "aviation",

@@ -254,9 +254,13 @@ enum RecipePhotography {
     // BEGIN GENERATED APPROVED RECIPE PHOTOS
     static let approvedNames: [String: String] = [
         "Aperol Spritz": "RecipePhotography/recipe-aperol-spritz",
+        "Boulevardier": "RecipePhotography/recipe-boulevardier",
         "Cosmopolitan": "RecipePhotography/recipe-cosmopolitan",
         "Daiquiri": "RecipePhotography/recipe-daiquiri",
         "Espresso Martini": "RecipePhotography/recipe-espresso-martini",
+        "French 75": "RecipePhotography/recipe-french-75",
+        "Gimlet": "RecipePhotography/recipe-gimlet",
+        "Mai Tai": "RecipePhotography/recipe-mai-tai",
         "Manhattan": "RecipePhotography/recipe-manhattan",
         "Margarita": "RecipePhotography/recipe-margarita",
         "Martini": "RecipePhotography/recipe-martini",
@@ -264,7 +268,9 @@ enum RecipePhotography {
         "Moscow Mule": "RecipePhotography/recipe-moscow-mule",
         "Negroni": "RecipePhotography/recipe-negroni",
         "Old Fashioned": "RecipePhotography/recipe-old-fashioned",
+        "Sazerac": "RecipePhotography/recipe-sazerac",
         "Sidecar": "RecipePhotography/recipe-sidecar",
+        "Tom Collins": "RecipePhotography/recipe-tom-collins",
         "Whiskey Sour": "RecipePhotography/recipe-whiskey-sour",
     ]
     // END GENERATED APPROVED RECIPE PHOTOS

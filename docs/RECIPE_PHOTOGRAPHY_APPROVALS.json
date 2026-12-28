@@ -481,6 +481,228 @@
         "bytes": 112546,
         "visual_dhash": "ce9e96cfef6f6fa5"
       }
+    },
+    "boulevardier": {
+      "recipe_id": "boulevardier",
+      "recipe_name": "Boulevardier",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-9855a5c1-d2a5-4d70-9b39-e5fef9844068.png",
+      "source": {
+        "sha256": "712eb9f33e75a9dddb64f6ab80a14159b136eb68c2cc8dc947775258cdf461a8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2149952,
+        "visual_dhash": "d1a68ecdedb292f6"
+      },
+      "original_archive": "boulevardier.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Deep red amber liquid and one clear ice cube in a short rocks glass, orange twist only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-boulevardier",
+      "web": {
+        "path": "website/assets/recipes/boulevardier.webp",
+        "sha256": "1141c609087550691985a20282d6e660c39098a84055be1da2856de80757ad53",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 70504,
+        "visual_dhash": "d1a68eccedb292f6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-boulevardier.imageset/photo.jpg",
+        "sha256": "e679ccf95eb868dedb13f5208a995cd68e47f3d7616b1a792966da4620a5e9d6",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 119120,
+        "visual_dhash": "d1a68eccedb292f6"
+      }
+    },
+    "sazerac": {
+      "recipe_id": "sazerac",
+      "recipe_name": "Sazerac",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca9a29f3-d79c-4b9e-92a5-f2e84cdc27c6.png",
+      "source": {
+        "sha256": "a56397bb42dd10e330f24b6fae0905ba7436ce9732330ef16159451d33bc1b5a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2132500,
+        "visual_dhash": "deb6a6a6e6b6b6b6"
+      },
+      "original_archive": "sazerac.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Amber rye drink served neat in a short faceted old-fashioned glass, no ice, lemon peel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-sazerac",
+      "web": {
+        "path": "website/assets/recipes/sazerac.webp",
+        "sha256": "05a82ac28d477919e56a172adfe379015d05cbca37de36fc6bb397818ef7fd76",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 70322,
+        "visual_dhash": "deb6a6a6e6b6b6b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sazerac.imageset/photo.jpg",
+        "sha256": "60e1e03e7131c077ab03ac658bdae14e3c224ff28b11a849d711f35a2eb30199",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 121421,
+        "visual_dhash": "dab6a6a6e6b6b6b6"
+      }
+    },
+    "french-75": {
+      "recipe_id": "french-75",
+      "recipe_name": "French 75",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-0d08ff31-d807-419a-ad61-d26e2c82e142.png",
+      "source": {
+        "sha256": "716bc11b299eebf115331e13419010cabdbc5eda54384d5dd10062b1e5bee303",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1790098,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      },
+      "original_archive": "french-75.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale straw sparkling drink in a tall stemmed flute, small bubbles and lemon twist only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-french-75",
+      "web": {
+        "path": "website/assets/recipes/french-75.webp",
+        "sha256": "bbd118b287246f9aab82a69c01959c2063ccf1f36c76cebd74eba3378c1fbdba",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30308,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-french-75.imageset/photo.jpg",
+        "sha256": "b4ced38f56e620f6a24c3e6d61cd1056b30ea14533f8f0d1bb1965de4574b676",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 66653,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      }
+    },
+    "mai-tai": {
+      "recipe_id": "mai-tai",
+      "recipe_name": "Mai Tai",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7a05895c-b836-47a3-bdef-8d3277b27fe0.png",
+      "source": {
+        "sha256": "9397b6b5ca0f5c259e8a7bb47776e2503e2902bbfc79efb1ec20c9081dbbe9fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2134979,
+        "visual_dhash": "df9d9e969e9ff636"
+      },
+      "original_archive": "mai-tai.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Cloudy amber-gold rum cocktail over crushed ice, short rocks glass, lime shell and mint sprig only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mai-tai",
+      "web": {
+        "path": "website/assets/recipes/mai-tai.webp",
+        "sha256": "2e796bd24ddb045a31697aa5ba7edac6baa86d60d0af4af9af4cfbf16eaa3173",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 61344,
+        "visual_dhash": "df9d9e969e9ff636"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mai-tai.imageset/photo.jpg",
+        "sha256": "a6313ef47c56b60c68bcc3f32841b7627d53ec10eb89bdc4084f8880160c1d19",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107438,
+        "visual_dhash": "df9d9e969e9ff636"
+      }
+    },
+    "tom-collins": {
+      "recipe_id": "tom-collins",
+      "recipe_name": "Tom Collins",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-c71c4c3a-abba-4077-8ff5-6e3576b5e1b6.png",
+      "source": {
+        "sha256": "4cd8d619934c419d0fa2d3142d7f3d1ee053109541776daac3fdec9c93916970",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1993002,
+        "visual_dhash": "a7c7cd4d4d4c4f0f"
+      },
+      "original_archive": "tom-collins.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale cloudy citrus drink over ice in a tall Collins glass with lemon wheel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-tom-collins",
+      "web": {
+        "path": "website/assets/recipes/tom-collins.webp",
+        "sha256": "a37935340cfdfd692b795849b2f35325fde1525721e780f01d1310d1543fe0c4",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 44632,
+        "visual_dhash": "a7c7cd4d4d4c4f0f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-tom-collins.imageset/photo.jpg",
+        "sha256": "ad33e48260b18474446c58c7fe648e7725f94d2c36da6b1dbc9e70e5e43bc12d",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88265,
+        "visual_dhash": "a7c7cd4d4d4d4f0f"
+      }
+    },
+    "gimlet": {
+      "recipe_id": "gimlet",
+      "recipe_name": "Gimlet",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5b4c1846-9271-40af-9628-3abed0c85ec0.png",
+      "source": {
+        "sha256": "fde2d5e86776e32e913bb6612a121c1e28b373ca5b989e9e138fd0c789bcb72e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1995274,
+        "visual_dhash": "f6968ecdebebcded"
+      },
+      "original_archive": "gimlet.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale slightly greenish lime drink in stemmed coupe, no ice and lime wheel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-gimlet",
+      "web": {
+        "path": "website/assets/recipes/gimlet.webp",
+        "sha256": "34ea41d35c126bdef71c913fce643293cbb0ca77df1c0354586d78b5f268759f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37768,
+        "visual_dhash": "f6968ecdebefcded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-gimlet.imageset/photo.jpg",
+        "sha256": "f8a8517b051b2b8be81c19079cd5fd9420d09fc83a7386959d68d7232d1d7204",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 82913,
+        "visual_dhash": "f6968ecdebebcded"
+      }
     }
   }
 }
