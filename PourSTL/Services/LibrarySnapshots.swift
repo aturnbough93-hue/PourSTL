@@ -7,6 +7,8 @@ struct RecipeMatchSnapshot: Equatable {
     struct Line: Equatable {
         let id: PersistentIdentifier
         let name: String
+        let amount: Double
+        let unit: String
         let isOptional: Bool
         let position: Int
     }
@@ -27,7 +29,16 @@ struct RecipeMatchSnapshot: Equatable {
                 name: recipe.name,
                 tags: recipe.tags,
                 lines: recipe.ingredients
-                    .map { Line(id: $0.persistentModelID, name: $0.name, isOptional: $0.isOptional, position: $0.position) }
+                    .map {
+                        Line(
+                            id: $0.persistentModelID,
+                            name: $0.name,
+                            amount: $0.amount,
+                            unit: $0.unit,
+                            isOptional: $0.isOptional,
+                            position: $0.position
+                        )
+                    }
                     .sorted { lhs, rhs in
                         if lhs.position != rhs.position { return lhs.position < rhs.position }
                         return String(describing: lhs.id) < String(describing: rhs.id)
@@ -111,4 +122,18 @@ struct InventoryListSnapshot: Equatable {
             )
         }
     }
+}
+
+/// Level-1 Home key: ranked matches depend only on recipe and inventory matching fields.
+struct HomeMatchSnapshotKey: Equatable {
+    var recipes: RecipeMatchSnapshot
+    var inventory: InventoryMatchSnapshot
+}
+
+/// Level-2 Home key: search, tag, and availability reuse the level-1 matches.
+struct HomeFilterSnapshotKey: Equatable {
+    var matches: HomeMatchSnapshotKey
+    var searchText: String
+    var selectedTag: String?
+    var availability: String
 }
