@@ -914,7 +914,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/aviation.webp"
   },
   {
     "id": "paper-plane",
@@ -959,7 +959,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/paper-plane.webp"
   },
   {
     "id": "clover-club",
@@ -1004,7 +1004,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/clover-club.webp"
   },
   {
     "id": "dark-n-stormy",
@@ -1042,7 +1042,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/dark-n-stormy.webp"
   },
   {
     "id": "paloma",
@@ -1087,7 +1087,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/paloma.webp"
   },
   {
     "id": "bees-knees",
@@ -1126,7 +1126,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/bees-knees.webp"
   },
   {
     "id": "corpse-reviver-2",
@@ -1179,7 +1179,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/corpse-reviver-2.webp"
   },
   {
     "id": "last-word",
@@ -1225,7 +1225,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/last-word.webp"
   },
   {
     "id": "mint-julep",

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 19,
+  "approved_count": 27,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 689,
+  "pending_count": 681,
   "records": [
     {
       "recipe_id": "martini",
@@ -1383,8 +1383,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aviation.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-aviation"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "aviation",
+        "recipe_name": "Aviation",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7b35b4cc-c322-435a-83f1-4604b928b0c7.png",
+        "source": {
+          "sha256": "f641089fd589c7bb03d79c1ae80e5a3e0547679e921fc2367d2b7e98c4158cfa",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1918151,
+          "visual_dhash": "182c0c981010303c"
+        },
+        "original_archive": "aviation.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Lavender-grey violette variation in stemmed coupe; dark cherry only, off-center vessel and distinct composition.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-aviation",
+        "web": {
+          "path": "website/assets/recipes/aviation.webp",
+          "sha256": "a86c0194349a7418c1e04c01f1f27d03e37f2683e88646fc2ae3b77d6b77a6a7",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 39810,
+          "visual_dhash": "182c0c981010303c"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aviation.imageset/photo.jpg",
+          "sha256": "057261e700e1057fb133ae718da68695b994ebe705bc1493508561b49c2695c5",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 84030,
+          "visual_dhash": "082d0c981010303c"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1417,8 +1453,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paper-plane.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-paper-plane"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "paper-plane",
+        "recipe_name": "Paper Plane",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7a8d9487-5595-4f8a-b1e3-ecacf9f55b52.png",
+        "source": {
+          "sha256": "9a7da09bcc46113afee74528b170f6b7dfc563d399dd9507846de778250f1542",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1909186,
+          "visual_dhash": "7f161f0fefefe7e7"
+        },
+        "original_archive": "paper-plane.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Copper-orange slightly cloudy Paper Plane from Aperol and bourbon in a coupe, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-paper-plane",
+        "web": {
+          "path": "website/assets/recipes/paper-plane.webp",
+          "sha256": "f0e4cd3e06786e6986aa15336bc9d7dfb111148ab6ffd6915e17c84fea671e9f",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 39430,
+          "visual_dhash": "7f161f0fefefe7e7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paper-plane.imageset/photo.jpg",
+          "sha256": "8d226cfcdea8515a6b0ad0b3a2dc71946cdf377d18ec91511a57ce959666bffc",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 81706,
+          "visual_dhash": "7f161f0fefefe7e7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1452,8 +1524,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-clover-club.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-clover-club"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "clover-club",
+        "recipe_name": "Clover Club",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5bcc7809-1f06-4554-a40c-dc6302cb0064.png",
+        "source": {
+          "sha256": "4806cedaf1c44ba8130f8a5839e4b88cb7b4a9dbcb9023e418bc7f46ac5c5212",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1964256,
+          "visual_dhash": "96969ecdefefedc7"
+        },
+        "original_archive": "clover-club.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Pink raspberry drink in coupe with egg-white foam and exactly three raspberries.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-clover-club",
+        "web": {
+          "path": "website/assets/recipes/clover-club.webp",
+          "sha256": "c6cffa741d3ccd0206358aac85dc0840368cd5a8f639d1e439a5c249d7f733de",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 41928,
+          "visual_dhash": "96969ecdefefedc5"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-clover-club.imageset/photo.jpg",
+          "sha256": "f4d2264f98591709ec331d8716ac4b97e36b929d62dee636e65e642e1fe20981",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 87552,
+          "visual_dhash": "96969ecdefefedc7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1484,8 +1592,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-dark-n-stormy.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-dark-n-stormy"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "dark-n-stormy",
+        "recipe_name": "Dark 'n' Stormy",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-d310b3fe-a473-4539-b67b-b611ba7627d0.png",
+        "source": {
+          "sha256": "25b492c19a3a46f1ad97b56cac038d52c57d9eaff33cfecd203de6df2031218a",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2021565,
+          "visual_dhash": "c5d5cdcdcdcdcdd7"
+        },
+        "original_archive": "dark-n-stormy.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Tall highball over ice with natural dark rum/ginger beer gradient, carbonation and one lime wedge.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-dark-n-stormy",
+        "web": {
+          "path": "website/assets/recipes/dark-n-stormy.webp",
+          "sha256": "7a2d7b328503a0bb5272cbd672d210f7f2c14c82b8b09c816c6fead177c9efe9",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 60322,
+          "visual_dhash": "c5d5cdcdcdcdcdd7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-dark-n-stormy.imageset/photo.jpg",
+          "sha256": "e2ab17b59e921b9651f289b25dc2024216ddbc61c06624863c460be9b739c4d1",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 103935,
+          "visual_dhash": "c5d5cdcdcdcdcdd7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1517,8 +1661,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paloma.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-paloma"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "paloma",
+        "recipe_name": "Paloma",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ec4afaf3-a2b7-4476-9656-e944ec666b4e.png",
+        "source": {
+          "sha256": "7ee16e04b24a4bed25841649e9fa195eaec3b3dfa09b9298a7c67b0546311717",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2131312,
+          "visual_dhash": "c6cecdcdcdcd4d94"
+        },
+        "original_archive": "paloma.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Pale grapefruit-pink carbonated highball over ice with optional salt rim and lime wedge only.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-paloma",
+        "web": {
+          "path": "website/assets/recipes/paloma.webp",
+          "sha256": "87a0913f10ef48771c0420881715e926e795d0d19817391df3ac5cf4a4e3109c",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 54752,
+          "visual_dhash": "c6cecdcdcdcd4d94"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paloma.imageset/photo.jpg",
+          "sha256": "867d23bdaf15ceece96a04c5f72fdb43fa961fbd903dac9a5bde4b1c8d807324",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 105439,
+          "visual_dhash": "c6cecdcdcdcd4d94"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1549,8 +1729,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bees-knees.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-bees-knees"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "bees-knees",
+        "recipe_name": "Bee's Knees",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-eb036c01-ef8a-4894-beab-2508ea3798db.png",
+        "source": {
+          "sha256": "180ff773b3f3f509e9e20307bc54fffc2e1403a0c4fe7985e85afd11a8a2358f",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1947981,
+          "visual_dhash": "f7960e4d0bcbcd07"
+        },
+        "original_archive": "bees-knees.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Golden honey-lemon cocktail in coupe with a distinctive carved stem and one lemon twist.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-bees-knees",
+        "web": {
+          "path": "website/assets/recipes/bees-knees.webp",
+          "sha256": "9719b848e440b85de97832b05ca968291f708f345639c3a0a9296787ff877d4a",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 43224,
+          "visual_dhash": "f7960e4d0bcbcd07"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bees-knees.imageset/photo.jpg",
+          "sha256": "6d25bc957123d6323eda3a824ff924066d79956891b5b2f27b2bde5748b4a551",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 85404,
+          "visual_dhash": "f7960e4d0bcbcd07"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1583,8 +1799,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-corpse-reviver-2.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-corpse-reviver-2"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "corpse-reviver-2",
+        "recipe_name": "Corpse Reviver #2",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1d6ff7ef-3587-4bbc-ad33-7087fc201746.png",
+        "source": {
+          "sha256": "b6e6bd97f9042628374b38096a975ef940b2342cff5aaa80a440fbd9ad0ebe5a",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1947773,
+          "visual_dhash": "f39696cdebefcfe7"
+        },
+        "original_archive": "corpse-reviver-2.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Pale straw/orange cloudy cocktail in coupe with one orange peel, distinct light background.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-corpse-reviver-2",
+        "web": {
+          "path": "website/assets/recipes/corpse-reviver-2.webp",
+          "sha256": "dba433aa8f6198c3f7d1360eae0454cbbebe8c027e842fbccab483f9f86817e9",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 40268,
+          "visual_dhash": "f39696cdebefcfe7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-corpse-reviver-2.imageset/photo.jpg",
+          "sha256": "0c3b5bd706add100681f68bb017d685e4fdc5b38173d7a57634380da72ba0882",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 82734,
+          "visual_dhash": "f39696cdebefcfe7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1617,8 +1869,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-last-word.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-last-word"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "last-word",
+        "recipe_name": "Last Word",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-be3d9122-817d-467b-bded-ee3e715a4775.png",
+        "source": {
+          "sha256": "c28a098596b61f6b0e649abd194e91106a3ad54d3dc60ecf994111d5d48b8b34",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1928275,
+          "visual_dhash": "de968ecdefefc7e7"
+        },
+        "original_archive": "last-word.png",
+        "reviewer": "Dot",
+        "visual_review": "Individually visually inspected by Dot: Pale green Chartreuse-lime shaken drink in coupe with no garnish; separate source/composition and color.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-last-word",
+        "web": {
+          "path": "website/assets/recipes/last-word.webp",
+          "sha256": "0501348f489aa341e4d8affc1bf15abbd5e35fed0f0fee12e1e086a7f9bac9dd",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 35252,
+          "visual_dhash": "de968ecdefefc7e7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-last-word.imageset/photo.jpg",
+          "sha256": "918f4bf07a54333d6c9aecb76653c7dc901130bdd0f69ea8668ac9e07dd62c13",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 75495,
+          "visual_dhash": "de968ecdefefc7e7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
