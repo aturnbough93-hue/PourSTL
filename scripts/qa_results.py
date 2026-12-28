@@ -131,7 +131,7 @@ def main():
         ("S8", "Current testing screenshots", "pass" if shot_ok and outcome(found, ["testCaptureTestingScreenshots"]) == "pass" else "fail", "Eight portrait PNGs captured by this run. The barcode image follows manual entry. These are testing evidence, not App Store approval."),
         ("S9", "Classic variation can be cancelled", outcome(found, ["testClassicVariationCanBeCancelledWithoutChangingTheOriginal"]), "Pre-filled Negroni variation editor is dismissed; the original remains read-only."),
         ("S10", "Offline Bar Assistant", outcome(found, ["testAssistantAnswersFromTheDemoBar"]), "A supported starter question returns Negroni from the demo inventory. No AI service is connected."),
-        ("S11", "Pro sheet navigation keeps free recipes available", outcome(found, ["testProSheetCanBeDismissedWithoutPurchasing"]), "Subscription sheet opens, exposes Restore purchases, and dismisses. No purchase or restore action is invoked; billing still needs StoreKit and sandbox validation."),
+        ("S11", "Pro sheet navigation keeps free recipes available", outcome(found, ["testProSheetCanBeDismissedWithoutPurchasing"]), "Monthly and yearly local prices and Restore purchases appear. Dismissing keeps recipes free. This UI test never buys or restores."),
     ]
 
     failures = []

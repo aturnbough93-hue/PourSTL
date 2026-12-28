@@ -41,7 +41,7 @@ source review or a historical simulator run.
 - [ ] What can I make matches correctly (normalized ingredients)
 - [ ] Free scaling (1–24) + oz/ml conversion accurate
 - [ ] Verified Pro access unlocks batches up to 200, ingredient costing and CSV prep sheets; Free opens the upgrade sheet instead
-- [ ] With configured products in Apple’s sandbox, verify purchase, restore and expiration, and, if Billing Grace Period is on in App Store Connect, that Pro stays active until grace ends and then locks; Free tools remain usable
+- [ ] On the signed candidate, use separate sandbox accounts to buy monthly and yearly. Verify each localized offer, cancellation, unlock, relaunch, restore and expiration. If billing grace is enabled, check access through the end of grace. Keep free tools available throughout.
 - [ ] Timer haptics + Reduce Motion
 - [ ] Timer local alerts fire when the phone is locked, and the timer still works if notifications are declined
 - [ ] Shopping list add/delete/clear
@@ -69,6 +69,12 @@ source review or a historical simulator run.
 - [ ] Internal testers are App Store Connect users and members of the selected internal group
 - [ ] External requires first build review
 - [ ] Screenshots match actual UI (no mockups) and are freshly captured from the candidate build
+
+## Before releasing paid subscriptions
+
+- [ ] Verify the Paid Apps Agreement, banking and tax status in App Store Connect.
+- [ ] Attach both subscriptions and their review screenshots to the first submission. Keep release manual.
+- [ ] After review, run the [live catalog check](appstore/subscriptions/README.md#check-the-live-catalog) for every launch storefront and compare both prices with the approved prices. Record the date, territory and results alongside the sandbox evidence.
 
 ## Security / Privacy
 - [ ] No API keys or secrets in source
