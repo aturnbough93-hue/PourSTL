@@ -27,6 +27,12 @@ struct HomeView: View {
 
     private var checkedInVenue: Venue? { venues.first { $0.isCheckedIn } }
 
+    private var showsEventPlannerMenuItem: Bool { true }
+    private var showsAssistantMenuItem: Bool { true }
+    private var hasMoreFeaturesMenuItems: Bool {
+        showsEventPlannerMenuItem || showsAssistantMenuItem
+    }
+
     private var filteredRecipes: [Recipe] {
         let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
         guard availability != .all else { return searched }
@@ -86,22 +92,28 @@ struct HomeView: View {
                     .accessibilityLabel("New recipe")
                     .accessibilityAddTraits(.isButton)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            if ProGate.isLocked(.eventPlanner, isPro: pro.isPro) { showEventUpsell = true }
-                            else { showEventPlanner = true }
+                if hasMoreFeaturesMenuItems {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            if showsEventPlannerMenuItem {
+                                Button {
+                                    if ProGate.isLocked(.eventPlanner, isPro: pro.isPro) { showEventUpsell = true }
+                                    else { showEventPlanner = true }
+                                } label: {
+                                    Label("Event Planner", systemImage: pro.isPro ? "calendar" : "lock")
+                                }
+                            }
+                            if showsAssistantMenuItem {
+                                Button { showAssistant = true } label: {
+                                    Label("Bar Assistant", systemImage: "sparkles")
+                                }
+                            }
                         } label: {
-                            Label("Event Planner", systemImage: pro.isPro ? "calendar" : "lock")
+                            Image(systemName: "ellipsis.circle")
+                                .foregroundStyle(PourColor.textSecondary)
                         }
-                        Button { showAssistant = true } label: {
-                            Label("Bar Assistant", systemImage: "sparkles")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .foregroundStyle(PourColor.textSecondary)
+                        .accessibilityLabel("More features")
                     }
-                    .accessibilityLabel("More features")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

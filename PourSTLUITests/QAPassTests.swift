@@ -378,7 +378,7 @@ final class QAPassTests: XCTestCase {
     func testAssistantAnswersFromTheDemoBar() throws {
         launch()
         let more = app.buttons["More features"]
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Commit A still leaves Bar Assistant in the overflow menu")
         XCTAssertFalse(more.frame.isEmpty)
         XCTAssertTrue(app.frame.contains(more.frame))
         // SwiftUI Menu exposes a visible toolbar frame but XCTest cannot compute
