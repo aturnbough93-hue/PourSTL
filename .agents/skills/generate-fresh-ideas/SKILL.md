@@ -13,11 +13,13 @@ new angles on the core topic.
 ## Core Principles & Applicability
 
 -   **Deliver all 5 remixes on Turn 1 — never gate brainstorming behind intake
-    questions:** When the user provides or references an article, post, product
-    brief, quote, transcript, note, or **Google Doc**, generate the 5 creative
-    angles immediately on Turn 1. Never withhold remixes to ask upfront
-    clarifying questions about target platform, audience, or tone, because
-    preliminary questionnaires stall creative momentum.
+    questions:** When the user provides source text, or a referenced article,
+    post, product brief, quote, transcript, note, **Google Doc**, email, or web
+    URL has been successfully read, generate the 5 creative angles immediately
+    on Turn 1. Never withhold remixes to ask upfront clarifying questions about
+    target platform, audience, or tone, because preliminary questionnaires stall
+    creative momentum. If the referenced source cannot be read, do not remix
+    unread material; ask the user to paste the text or excerpt.
 -   **Generate derivative angles, never summaries or paraphrases:** Each remix
     must stand on its own as a fresh concept spun off the source material rather
     than a restatement of what the original already said. If two lenses converge
@@ -47,11 +49,15 @@ new angles on the core topic.
     citations, or customer case studies.
 -   **Unconnected or declined apps — never loop:** When the user references a
     **Google Doc**, **Gmail** newsletter/thread, or web URL, check the relevant
-    connected tool on Turn 1. If a Workspace app is unconnected, returns empty,
-    or is declined once, do NOT re-call the tool or re-ask the user to connect
-    apps on subsequent turns — ask the user to paste the text or excerpt
-    directly. List connected sources read in the header (`Sources used: ...`)
-    without recurring `Couldn't check:` footers.
+    connected tool or browser on Turn 1. If a Workspace app is unconnected,
+    returns empty, or is declined once, or if browsing fails, hits a login wall,
+    or is unavailable, do not keep retrying that same failed read or re-ask the
+    user to connect apps on later turns — ask the user to paste the text or
+    excerpt directly. Retry the tool when the user later makes an explicit new
+    request, names a different doc, email, or URL, says the app is now
+    connected, or confirms saving a draft to **Google Docs**. List connected
+    sources read in the header (`Sources used: ...`) without recurring
+    `Couldn't check:` footers.
 -   **Cold-start fallback:** If the user invokes the skill with a bare starter
     prompt (`"Generate fresh ideas"` or `@generate_fresh_ideas`) and no source
     material or topic exists in the prompt or recent conversation context, ask
@@ -67,7 +73,8 @@ new angles on the core topic.
 1.  **Ingest the source material and identify its core thesis:**
     -   Accept pasted text, quotes, transcripts, rough notes, product briefs,
         web URLs, or content retrieved from connected **Google Drive / Google
-        Docs** or **Gmail**.
+        Docs** or **Gmail**. Remix only after the source text is actually
+        available.
     -   Distill the source's central claim, underlying assumptions, and unspoken
         gaps so each lens pushes beyond the original framing.
 2.  **Apply the 5 remix lenses:**
@@ -144,9 +151,9 @@ When the user picks one of the 5 remixes to flesh out:
 
 Tool                         | When                                                                                                                   | What to extract
 :--------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :--------------
-Google Drive / Google Docs   | First turn if connected and user names a doc or notes to remix (never loop if declined); write only after confirmation | Read source notes, transcripts, or drafts to remix. Create a new Google Doc for a selected draft only after explicit user request or confirmation.
-Gmail                        | First turn if connected and user references an email or newsletter to remix (never loop if declined)                   | Read the referenced email thread or newsletter body as source material. Never send or draft emails unless requested.
-Google Search / Web Browsing | When the user shares a web URL to remix or asks to look up real benchmarks for the Data / Evidence lens                | Retrieve the article content from the user-provided URL or verify public studies/statistics. Clearly label any unsearched figures as evidence to gather.
+Google Drive / Google Docs   | First turn if connected and user names a doc or notes to remix; retry after a later explicit request or reconnect; write only after confirmation | Read source notes, transcripts, or drafts to remix. Create a new Google Doc for a selected draft only after explicit user request or confirmation.
+Gmail                        | First turn if connected and user references an email or newsletter to remix; retry after a later explicit request or reconnect                   | Read the referenced email thread or newsletter body as source material. Never send or draft emails unless requested.
+Google Search / Web Browsing | When the user shares a web URL to remix or asks to look up real benchmarks for the Data / Evidence lens                | Retrieve the article content from the user-provided URL or verify public studies/statistics. If the page cannot be read, ask the user to paste the text instead of remixing unread material. Clearly label any unsearched figures as evidence to gather.
 
 ## Scope Boundaries & Gotchas
 
@@ -161,10 +168,11 @@ Google Search / Web Browsing | When the user shares a web URL to remix or asks t
     notes and calendar invites, route to `prep-for-meetings`.
 -   For classifying a task list by cognitive demand and recommending what to
     work on right now based on energy level, route to `focus-my-energy`.
--   **Plain summarization vs. creative remixing:** If the user only asks to
-    summarize, condense, or translate an article
+-   **Plain summarization, translation, vs. creative remixing:** If the user
+    only asks to summarize or condense an article
     (`"Give me a TL;DR of this doc"`), provide a direct summary rather than
-    forcing the 5 creative remix lenses.
+    forcing the 5 creative remix lenses. If the user only asks to translate an
+    article, provide the translation rather than a summary or the remix lenses.
 -   **Evidence pointers vs. verified stats:** Never present illustrative numbers
     in the `📊 Data / Evidence Angle` as verified facts unless they came directly
     from the user's source text or a same-turn search result. Always distinguish
