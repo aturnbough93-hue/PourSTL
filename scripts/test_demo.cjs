@@ -211,7 +211,7 @@ test('manual shopping supports restocking and preserves previous browser data', 
   assert.equal(Demo.addIngredient(state, '  ', 'inventory'), state);
 });
 
-function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, visibilityState = 'visible' } = {}) {
+function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, secureContext = Boolean(clipboardWrite), visibilityState = 'visible' } = {}) {
   const siteDir = path.join(__dirname, '..', 'website');
   const html = fs.readFileSync(path.join(siteDir, 'try.html'), 'utf8');
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -236,6 +236,8 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
       this.checked = false;
       this.value = '';
       this.textContent = '';
+      this.scrollTop = 0;
+      this.scrollHeight = 0;
       this.children = [];
       this.parentNode = null;
       this.dataset = {};
@@ -312,6 +314,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     }
     select() { this.selected = true; this.focus(); }
     scrollIntoView() {}
+    getBoundingClientRect() { return { top: 0 }; }
     querySelector(selector) {
       const classMatch = /^\.([a-z0-9-]+)$/i.exec(selector);
       const recipeMatch = /^\[data-recipe="([^"]+)"\]$/.exec(selector);
@@ -328,7 +331,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   const byId = new Map();
   for (const id of ids) {
     const el = new FakeElement('div', id);
-    if (id === 'workspace' || id === 'manual-copy') el.hidden = true;
+    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option') el.hidden = true;
     byId.set(id, el);
   }
   const barPanel = new FakeElement('section', '', 'panel bar-panel');
@@ -376,7 +379,9 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     document: doc,
     navigator,
     Blob: globalThis.Blob,
-    isSecureContext: Boolean(clipboardWrite),
+    isSecureContext: secureContext,
+    AbortController: globalThis.AbortController,
+    TextDecoder: globalThis.TextDecoder,
     localStorage: {
       getItem: key => (storage.has(key) ? storage.get(key) : null),
       setItem: (key, value) => storage.set(key, String(value)),
@@ -406,7 +411,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   for (const file of ['recipe-catalog.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
     vm.runInContext(fs.readFileSync(path.join(siteDir, file), 'utf8'), context, { filename: file });
   }
-  return { byId, doc, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners };
+  return { byId, doc, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
 }
 
 test('/try starts cleanly and orders panels for desktop and single-column viewports', () => {
@@ -684,6 +689,7 @@ test('service worker redirects /try/ to the cached offline app route', async () 
   assert.equal(await dispatch({ ...request, url }), appPage);
   assert.equal(dispatch({ ...request, mode: 'cors' }), undefined);
   assert.equal(dispatch({ ...request, url: origin + '/support/' }), undefined);
+  assert.equal(dispatch({ ...request, url: origin + '/api/bartender', mode: 'cors' }), undefined, 'never cache capability/session responses');
 });
 
 test('bar assistant parses intents accurately including scaling, substitutions, dietary, and privacy', () => {
@@ -1046,4 +1052,107 @@ test('recipe views count selections and single-column jumps to the detail', () =
   const phone = bootTryPage({ compact: true, singleColumn: true, fetchMock });
   clickRecipe(phone, true);
   assert.deepEqual(names, ['app_open', 'recipe_view', 'app_open', 'recipe_view']);
+});
+
+const onlineTick = () => new Promise(resolve => setImmediate(resolve));
+function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post } = {}) {
+  const sent = [], telemetry = [];
+  const page = bootTryPage({ secureContext, initialState: { ...Demo.defaults(), inventory: ['gin'], shopping: ['campari'], customRecipes: [] },
+    fetchMock(url, options) {
+      if (url === '/api/analytics') { telemetry.push(options.body); return Promise.resolve({ ok: true }); }
+      sent.push({ url, ...options });
+      if (url !== '/api/bartender') throw new Error('Unexpected network destination');
+      if (options.method === 'GET') return Promise.resolve(Response.json(capability));
+      return post ? post(options) : Promise.resolve(Response.json({ answer: '<b>Online answer</b>\nSecond line' }));
+    }
+  });
+  return {
+    page, sent, telemetry,
+    el: id => page.byId.get(id),
+    open() { this.el('open-assistant').listeners.get('click')[0](); },
+    consent(on) { this.el('assistant-online-consent').checked = on; this.el('assistant-online-consent').listeners.get('change')[0](); },
+    ask(q) { this.el('assistant-input').value = q; this.el('assistant-form').listeners.get('submit')[0]({preventDefault(){}}); },
+    close() { this.el('close-assistant').listeners.get('click')[0](); },
+    last() { return this.el('assistant-log').children.at(-1); },
+  };
+}
+test('online option is hidden without valid server capability, even if checkbox is programmatically checked', async () => {
+  for (const capability of [{enabled:false,sessionReady:false},{enabled:true,sessionReady:false},{enabled:true,sessionReady:true,unexpected:'bad'}]) {
+    const f=fixtureOnline({capability});
+    f.open();
+    assert.equal(f.el('assistant-online-option').hidden,true);
+    await onlineTick();
+    assert.equal(f.el('assistant-online-option').hidden,true);
+    f.consent(true);f.ask('Scale the Negroni for 4');
+    assert.equal(f.sent.filter(x=>x.method==='POST').length,0);
+    assert.equal(f.last().children[1].textContent,Assistant.ON_DEVICE_NOTE);
+  }
+  const insecure=fixtureOnline({secureContext:false}); insecure.open(); await onlineTick();
+  assert.equal(insecure.sent.length,0); assert.equal(insecure.el('assistant-online-option').hidden,true);
+});
+test('verified capability is still unchecked; explicit consent sends only exact gateway question metadata', async () => {
+  const f=fixtureOnline();
+  f.open(); await onlineTick();
+  assert.equal(f.el('assistant-online-option').hidden,false);
+  assert.equal(f.el('assistant-online-consent').checked,false);
+  const get=f.sent[0]; assert.equal(get.method,'GET'); assert.equal(get.body,undefined);
+  f.ask('Scale the Negroni for 4'); assert.equal(f.sent.length,1);
+  f.consent(true);
+  f.ask('What can I make?'); assert.equal(f.sent.length,1,'inventory stays local');
+  f.ask('Is Negroni safe for nut allergies?'); assert.equal(f.sent.length,1,'dietary guard stays local');
+  f.ask('Do you upload my bar?'); assert.equal(f.sent.length,1,'privacy answer stays local');
+  f.ask('Explain shaking technique'); assert.equal(f.el('assistant-send').disabled,true);
+  f.ask('duplicate pending turn'); assert.equal(f.sent.length,2);
+  await onlineTick();
+  const first=f.sent[1];assert.equal(first.url,'/api/bartender');
+  assert.equal(first.credentials,'same-origin');assert.equal(first.mode,'same-origin');assert.equal(first.redirect,'error');assert.equal(first.cache,'no-store');
+  assert.equal(first.headers.Authorization,undefined);
+  const data=JSON.parse(first.body);assert.deepEqual(Object.keys(data).sort(),['conversationId','question','requestDay','requestId']);
+  assert.equal(data.question,'Explain shaking technique');
+  assert.match(data.conversationId,/^[0-9a-f-]{36}$/i);assert.match(data.requestId,/^[0-9a-f-]{36}$/i);
+  assert.notEqual(data.requestId,data.conversationId);assert.match(data.requestDay,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(f.last().children[1].textContent,'OmniAgent · online AI');
+  assert.equal(f.last().children[0].children[0].textContent,'<b>Online answer</b>');
+  assert.equal(f.last().children[0].children[1].tagName,'BR');
+  assert.equal(f.el('assistant-send').disabled,false);
+  f.ask('Scale the Negroni for 3'); await onlineTick();
+  const second=JSON.parse(f.sent[2].body);assert.equal(second.conversationId,data.conversationId);assert.notEqual(second.requestId,data.requestId);
+  assert.doesNotMatch(JSON.stringify(f.telemetry),/Explain shaking|conversationId|requestId|Online answer/);
+  f.close(); f.open(); await onlineTick(); assert.equal(f.el('assistant-online-consent').checked,false);
+  f.consent(true);f.ask('Explain stirring technique');await onlineTick();
+  assert.notEqual(JSON.parse(f.sent.at(-1).body).conversationId,data.conversationId);
+  assert.doesNotMatch(JSON.stringify([...f.page.storage.values()]),/Explain shaking|conversationId|Online answer/);
+});
+test('online deny, unavailable or malformed response falls back once and hides the opt-in', async () => {
+  for (const response of [Response.json({error:'no'},{status:401}),Response.json({error:'unavailable'},{status:503}),Response.json({answer:'',extra:'bad'}),Response.json({answer:'x'.repeat(4001)}),new Response('<html>not-json</html>')]) {
+    const f=fixtureOnline({post:()=>Promise.resolve(response)});
+    f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');await onlineTick();
+    assert.equal(f.sent.length,2);assert.match(f.last().children[1].textContent,/OmniAgent unavailable; local answer instead/);
+    assert.equal(f.el('assistant-online-option').hidden,true);assert.equal(f.el('assistant-send').disabled,false);
+    f.ask('Scale the Martini for 2');assert.equal(f.sent.length,2);
+  }
+});
+test('online timeout aborts and falls back without retry; late replies after close are ignored', async () => {
+  let resolveLate, signal;
+  const f=fixtureOnline({post:options=>{signal=options.signal;return new Promise(resolve=>{resolveLate=resolve;});}});
+  f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');
+  const deadline=[...f.page.timeouts.values()].at(-1);deadline();await onlineTick();
+  assert.equal(signal.aborted,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);assert.equal(f.sent.length,2);
+  resolveLate(Response.json({answer:'Late private answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  let resolveClose;
+  const g=fixtureOnline({post:options=>{signal=options.signal;return new Promise(resolve=>{resolveClose=resolve;});}});
+  g.open();await onlineTick();g.consent(true);g.ask('Explain stirring');
+  g.close();assert.equal(signal.aborted,true);
+  g.open();await onlineTick();resolveClose(Response.json({answer:'Stale online reply'}));await onlineTick();
+  assert.equal(g.last().className,'assistant-empty'); assert.equal(g.el('assistant-online-consent').checked,false);
+});
+test('withdrawing consent mid-request aborts local waiting and renders a local answer, not a late remote answer', async () => {
+  let resolve, signal;
+  const f=fixtureOnline({post:options=>{signal=options.signal;return new Promise(r=>{resolve=r;});}});
+  f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');
+  f.consent(false);assert.equal(signal.aborted,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);resolve(Response.json({answer:'Late online answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);assert.equal(f.el('assistant-send').disabled,false);
 });

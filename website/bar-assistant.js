@@ -856,7 +856,7 @@
         return makeReply('Ask what you can make, what can stand in for a bottle, or how to scale a recipe.', STARTER_QUESTIONS);
       case 'privacy':
         return makeReply(
-          'This offline recipe helper uses a fixed set of question patterns and your recipes and My Bar in this browser. It does not use an AI model or send questions anywhere. This conversation is cleared when you close the dialog.',
+          'This offline recipe helper uses a fixed set of question patterns and your recipes and My Bar in this browser. The local mode does not use an AI model or send questions anywhere. If an optional online OmniAgent mode is available, it sends submitted general questions only when selected. The displayed conversation is cleared when you close the dialog.',
           STARTER_QUESTIONS
         );
       case 'unsupportedDietaryRequest':

@@ -718,6 +718,111 @@
   const assistantLog = $('assistant-log');
   const assistantInput = $('assistant-input');
   let assistantTurns = [];
+  const assistantOnlineOption = $('assistant-online-option');
+  const assistantOnlineConsent = $('assistant-online-consent');
+  const assistantOnlineStatus = $('assistant-online-status');
+  const assistantSend = $('assistant-send');
+  let assistantEpoch = 0;
+  let assistantOpen = false;
+  let onlineReady = false;
+  let onlineConversationId = null;
+  let capabilityController = null;
+  let onlineTurn = null;
+  const onlineSource = 'OmniAgent · online AI';
+  const onlineFallback = 'OmniAgent unavailable; local answer instead.';
+  const onlineOnlyGeneral = new Set(['unrecognized', 'substitution', 'scale', 'recipe']);
+
+  function setOnlineOption(ready) {
+    onlineReady = ready === true;
+    if (assistantOnlineOption) assistantOnlineOption.hidden = !onlineReady;
+    if (assistantOnlineConsent) {
+      assistantOnlineConsent.disabled = !onlineReady;
+      if (!onlineReady) assistantOnlineConsent.checked = false;
+    }
+  }
+
+  function setOnlineBusy(busy, status = '') {
+    if (assistantSend) assistantSend.disabled = busy;
+    if (assistantOnlineStatus) assistantOnlineStatus.textContent = status;
+  }
+
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  function newRandomId() {
+    const id = window.crypto.randomUUID();
+    if (!uuid.test(id)) throw new Error('Random ID unavailable');
+    return id;
+  }
+
+  // Fetch only the fixed same-origin gateway. No internal bearer, provider,
+  // account key or state is supplied. Abort and a deadline guard both fetch
+  // and body reads (even if a response ignores abort).
+  async function onlineJSON(controller, options, timeoutMs, maxBytes) {
+    let timer, aborted;
+    async function read() {
+      const response = await window.fetch('/api/bartender', {
+        credentials: 'same-origin', mode: 'same-origin', redirect: 'error',
+        cache: 'no-store', referrerPolicy: 'no-referrer',
+        ...options, signal: controller.signal
+      });
+      if (response.status !== 200 || !/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) return null;
+      const announced = Number(response.headers.get('content-length') || 0);
+      if (announced > maxBytes || !response.body?.getReader) return null;
+      const reader = response.body.getReader();
+      const decoder = new window.TextDecoder('utf-8', { fatal: true });
+      let size = 0, text = '';
+      try {
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          size += chunk.value.byteLength;
+          if (size > maxBytes) { void reader.cancel().catch(() => {}); return null; }
+          text += decoder.decode(chunk.value, { stream: true });
+        }
+        text += decoder.decode();
+        return JSON.parse(text);
+      } finally {
+        reader.releaseLock();
+      }
+    }
+    try {
+      return await Promise.race([
+        read().catch(() => null),
+        new Promise(resolve => {
+          aborted = () => resolve(null);
+          controller.signal.addEventListener('abort', aborted, { once: true });
+          timer = window.setTimeout(() => controller.abort(), timeoutMs);
+          if (controller.signal.aborted) aborted();
+        })
+      ]);
+    } finally {
+      if (aborted) controller.signal.removeEventListener('abort', aborted);
+      window.clearTimeout(timer);
+    }
+  }
+
+  async function probeOnlineCapability() {
+    const epoch = assistantEpoch;
+    if (!assistantOpen || !assistantOnlineOption || !assistantOnlineConsent ||
+        window.isSecureContext !== true || typeof window.fetch !== 'function' ||
+        typeof window.crypto?.randomUUID !== 'function' ||
+        typeof window.AbortController !== 'function' || typeof window.TextDecoder !== 'function' ||
+        window.navigator?.onLine === false) return;
+    const controller = new window.AbortController();
+    capabilityController = controller;
+    const reply = await onlineJSON(controller, { method: 'GET', headers: { Accept: 'application/json' } }, 2000, 256);
+    if (epoch !== assistantEpoch || !assistantOpen || capabilityController !== controller || controller.signal.aborted) return;
+    capabilityController = null;
+    if (reply && Object.keys(reply).length === 2 && reply.enabled === true && reply.sessionReady === true) {
+      setOnlineOption(true);
+    }
+  }
+
+  function canAskOnline(question) {
+    return assistantOpen && onlineReady && assistantOnlineConsent?.checked === true &&
+      window.navigator?.onLine !== false && question.length <= 500 &&
+      onlineOnlyGeneral.has(Assistant.parseIntent(question).type);
+  }
+
 
   function buildAssistantTurnNode(turn) {
     const item = node('div', 'assistant-turn assistant-turn-' + turn.kind);
@@ -768,13 +873,30 @@
     assistantLog.scrollTop = assistantLog.scrollHeight;
   }
 
-  function askAssistant(rawQuestion) {
-    if (!Assistant) return;
-    const question = String(rawQuestion || '').trim();
-    if (!question) return;
-    if (assistantInput) assistantInput.value = '';
+  function appendUserTurn(question) {
     const wasEmpty = assistantTurns.length === 0;
-    const userTurn = { kind: 'user', text: question };
+    const turn = { kind: 'user', text: question };
+    assistantTurns.push(turn);
+    if (assistantLog) {
+      if (wasEmpty) assistantLog.replaceChildren();
+      assistantLog.append(buildAssistantTurnNode(turn));
+    }
+  }
+
+  function appendAssistantReply(reply) {
+    const assistantTurn = {
+      kind: 'assistant', text: reply.text, sourceNote: reply.sourceNote, followUps: reply.followUps,
+    };
+    assistantTurns.push(assistantTurn);
+    if (assistantLog) {
+      const assistantTurnNode = buildAssistantTurnNode(assistantTurn);
+      assistantLog.append(assistantTurnNode);
+      assistantLog.scrollTop += assistantTurnNode.getBoundingClientRect().top - assistantLog.getBoundingClientRect().top;
+    }
+    assistantInput?.focus({ preventScroll: true });
+  }
+
+  function localReply(question, fallback = false) {
     let reply;
     try {
       const intentType = Assistant.parseIntent(question).type;
@@ -784,45 +906,108 @@
       trackFeature('assistant_turn_failure');
       throw error;
     }
-    const assistantTurn = {
-      kind: 'assistant',
-      text: reply.text,
-      sourceNote: reply.sourceNote,
-      followUps: reply.followUps,
-    };
-    assistantTurns.push(userTurn, assistantTurn);
-    if (assistantLog) {
-      if (wasEmpty) assistantLog.replaceChildren();
-      const assistantTurnNode = buildAssistantTurnNode(assistantTurn);
-      assistantLog.append(buildAssistantTurnNode(userTurn), assistantTurnNode);
-      assistantLog.scrollTop += assistantTurnNode.getBoundingClientRect().top - assistantLog.getBoundingClientRect().top;
+    if (fallback) reply = { ...reply, sourceNote: onlineFallback + ' ' + reply.sourceNote };
+    appendAssistantReply(reply);
+  }
+
+  async function askOnline(question) {
+    const epoch = assistantEpoch;
+    let request;
+    try {
+      onlineConversationId ||= newRandomId();
+      const requestId = newRandomId();
+      request = { question, conversationId: onlineConversationId, requestId, requestDay: new Date().toISOString().slice(0, 10) };
+    } catch (_) {
+      setOnlineOption(false);
+      localReply(question, true);
+      return;
     }
-    assistantInput?.focus({ preventScroll: true });
+    const controller = new window.AbortController();
+    const turn = { controller, epoch, question };
+    onlineTurn = turn;
+    setOnlineBusy(true, 'Asking OmniAgent…');
+    const result = await onlineJSON(controller, { method: 'POST', headers: {
+      Accept: 'application/json', 'Content-Type': 'application/json'
+    }, body: JSON.stringify(request) }, 10000, 32768);
+    if (epoch !== assistantEpoch || !assistantOpen || onlineTurn !== turn) return;
+    onlineTurn = null;
+    setOnlineBusy(false);
+    if (!controller.signal.aborted && result && Object.keys(result).length === 1 &&
+        typeof result.answer === 'string' && result.answer.length <= 4000 && result.answer.trim()) {
+      const answer = result.answer.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+      if (answer) {
+        trackFeature('assistant_turn_success');
+        appendAssistantReply({ text: answer, sourceNote: onlineSource, followUps: [] });
+        return;
+      }
+    }
+    // Any unavailable/denied/malformed/timeout result falls back locally. Do
+    // not retry a possibly charged request. Re-probe only on a fresh open.
+    setOnlineOption(false);
+    localReply(question, true);
+  }
+
+  function askAssistant(rawQuestion) {
+    if (!Assistant || onlineTurn) return;
+    const question = String(rawQuestion || '').trim();
+    if (!question) return;
+    if (assistantInput) assistantInput.value = '';
+    appendUserTurn(question);
+    if (canAskOnline(question)) {
+      void askOnline(question);
+      return;
+    }
+    localReply(question, onlineReady && assistantOnlineConsent?.checked === true && onlineOnlyGeneral.has(Assistant.parseIntent(question).type));
   }
 
   function clearAssistant() {
+    assistantEpoch += 1;
+    assistantOpen = false;
+    capabilityController?.abort();
+    capabilityController = null;
+    onlineTurn?.controller.abort();
+    onlineTurn = null;
+    onlineConversationId = null;
+    setOnlineOption(false);
+    setOnlineBusy(false);
     assistantTurns = [];
     if (assistantInput) assistantInput.value = '';
     renderAssistant();
   }
 
+  assistantOnlineConsent?.addEventListener('change', () => {
+    if (assistantOnlineConsent.checked || !onlineTurn) return;
+    // Turning off consent cancels local waiting (it cannot unsend a request
+    // that already reached the service). Keep the question answered locally.
+    const turn = onlineTurn;
+    onlineTurn = null;
+    turn.controller.abort();
+    setOnlineBusy(false);
+    localReply(turn.question, true);
+  });
+
   if (assistantDialog && Assistant) {
     $('open-assistant')?.addEventListener('click', () => {
       trackFeature('assistant_open');
+      clearAssistant();
+      assistantOpen = true;
       renderAssistant();
       if (typeof assistantDialog.showModal === 'function') assistantDialog.showModal();
       else assistantDialog.setAttribute('open', '');
       assistantInput?.focus();
+      void probeOnlineCapability();
     });
     $('close-assistant')?.addEventListener('click', () => {
+      clearAssistant();
       if (typeof assistantDialog.close === 'function') assistantDialog.close();
       else {
         assistantDialog.removeAttribute?.('open');
-        clearAssistant();
         $('open-assistant')?.focus();
       }
     });
+    assistantDialog.addEventListener('cancel', clearAssistant);
     assistantDialog.addEventListener('close', () => {
+      if (assistantDialog.open === true) return;
       clearAssistant();
       $('open-assistant')?.focus();
     });

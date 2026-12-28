@@ -152,7 +152,12 @@
       <button type="button" id="close-assistant" class="text-button">Done</button>
     </div>
     <div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <p class="assistant-privacy">Questions stay in this browser and clear when you close this dialog. Stock checks ingredient presence, not quantities or dietary needs.</p>
+    <p class="assistant-privacy">Local mode keeps questions in this browser. The displayed conversation clears when you close this dialog. Stock checks ingredient presence, not quantities or dietary needs.</p>
+    <div id="assistant-online-option" class="assistant-online-option" hidden>
+      <label><input type="checkbox" id="assistant-online-consent" disabled> Ask OmniAgent online for general bartending questions.</label>
+      <p>Optional. When selected, your submitted question and random request identifiers go to the PourSTL AI service for processing. My Bar, custom recipes, shopping lists, saved data and conversation history are not sent. Do not include personal or confidential information in a question. <a href="/privacy">Privacy</a></p>
+    </div>
+    <p id="assistant-online-status" class="assistant-privacy" role="status" aria-live="polite"></p>
     <form id="assistant-form" class="assistant-form">
       <label class="sr-only" for="assistant-input">Question for Bar Assistant</label>
       <input id="assistant-input" maxlength="500" placeholder="Ask about your bar" autocomplete="off">

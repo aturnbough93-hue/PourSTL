@@ -31,7 +31,9 @@ redirects or DNS changes. The site uses the security headers in
 
 The [Bar Assistant Worker](../workers/bar-assistant/README.md) at
 `assistant.pourstl.com` is deployed separately from Pages. Neither the
-marketing site nor PourSTL Web calls it, and browser data is not sent to it.
+marketing site nor PourSTL Web calls it directly. The optional online
+Bar Assistant client is guarded by the first-party Pages gateway described
+below, not the Worker bearer token.
 
 ### Production project
 
@@ -148,8 +150,34 @@ previously saved `Rye` entries. It does not count as bourbon.
 **Bar Assistant** in the header uses local rules and this browser's recipes and
 My Bar to answer supported questions about what you can make, ingredient
 stand-ins, and scaled measures. Stock checks use ingredient presence, not
-quantities or dietary suitability. Questions and replies are not sent or saved;
-closing the dialog clears them.
+quantities or dietary suitability. In default local mode, questions and replies
+are not sent or saved; closing the dialog clears the displayed conversation.
+
+Optional OmniAgent online mode is a guarded integration seam, not an active
+provider or deployment. The checkbox is hidden and unchecked on every dialog
+open; a secure-context, same-origin GET `/api/bartender` must return the exact
+`{enabled:true,sessionReady:true}` capability from a verified server session
+before the option appears. No fabricated session, client bearer, or provider
+credential is used. Capability does not guarantee live provider health.
+After explicit selection, a general question may be sent to the fixed
+same-origin POST `/api/bartender` as exactly
+`{question,conversationId,requestId,requestDay}` (random UUIDv4 request and
+conversation IDs, UTC YYYY-MM-DD day). My Bar, saved recipes, shopping,
+inventory, conversation history and other app data are not serialized;
+inventory, dietary, privacy and helper queries stay local. Use only the
+question you intentionally submit and do not include confidential material.
+The server must issue and validate the secure HttpOnly session cookie through
+an approved verified-session/abuse mechanism; this client never creates one.
+Responses are bounded plain text, source-labeled, and fall back to local rules
+on refusal, malformed response, network errors, timeout, or cancellation.
+Requests are never automatically retried. Closing the dialog or switching off
+consent aborts local waiting and ignores late replies; it cannot unsend bytes
+already received by the server. No question/transcript/IDs are persisted or
+sent to feature analytics. The service worker never caches gateway responses.
+Production activation remains gated by issuer, durable global and actor quota,
+provider and raw trace privacy verification, rollback, real browser/native
+tests and approved release; do not advertise live model availability from
+this fixture.
 
 The service worker is scoped to `/try`, not the marketing or support pages.
 It caches the app, including the assistant script, after the first load. A
