@@ -175,7 +175,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/manhattan.webp"
   },
   {
     "id": "margarita",
@@ -228,7 +228,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/margarita.webp"
   },
   {
     "id": "daiquiri",
@@ -267,7 +267,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/daiquiri.webp"
+    "image": "assets/recipes/daiquiri.webp"
   },
   {
     "id": "mojito",
@@ -320,7 +320,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": null
+    "image": "assets/recipes/mojito.webp"
   },
   {
     "id": "whiskey-sour",

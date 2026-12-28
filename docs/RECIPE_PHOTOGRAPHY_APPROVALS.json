@@ -111,6 +111,154 @@
         "bytes": 123164,
         "visual_dhash": "d7b3b606cfb2a7b7"
       }
+    },
+    "manhattan": {
+      "recipe_id": "manhattan",
+      "recipe_name": "Manhattan",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-f3a999f6-3337-4b60-8b33-04eb0957246c.png",
+      "source": {
+        "sha256": "76ff40121557291a88329dada76eef6e31b95d7095b7771b61b7c83f6dd74624",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990871,
+        "visual_dhash": "f296726fefefce87"
+      },
+      "original_archive": "manhattan.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified rich red-brown clear rye/vermouth cocktail, coupe, single submerged dark cherry, no ice, full glass and distinct image.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-manhattan",
+      "web": {
+        "path": "website/assets/recipes/manhattan.webp",
+        "sha256": "687c81155dd996651c9c6a99023d78d72bc1b9eb2875c058b19bb5d711d562f8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50832,
+        "visual_dhash": "f296f26eefefce87"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-manhattan.imageset/photo.jpg",
+        "sha256": "c656cfb7e9acc2dbe51cd85eec69e50cb6800deee0acaaea5aca4705ea674e94",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 95392,
+        "visual_dhash": "f296726fefefce87"
+      }
+    },
+    "margarita": {
+      "recipe_id": "margarita",
+      "recipe_name": "Margarita",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-595fa663-dc5a-42e1-92eb-e641f386ffc3.png",
+      "source": {
+        "sha256": "d734cbef2bcfb1ec07e84c049f893ee285230d4bddfeca3957f55e6e92874bc5",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2114999,
+        "visual_dhash": "f4b606969696b6b6"
+      },
+      "original_archive": "margarita.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified pale cloudy tequila/citrus liquid in rocks glass, ice, lime wedge and partial salt rim; unique, full glass.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-margarita",
+      "web": {
+        "path": "website/assets/recipes/margarita.webp",
+        "sha256": "c8bf3e87b2b7d0354bbf56d826cd0c67e72a9c9eb885f02e833c4d5a87ac6aa0",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 57042,
+        "visual_dhash": "f4b606969696b6b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-margarita.imageset/photo.jpg",
+        "sha256": "de4f3894273a2806c2ed23c7fe15ec1c6bb8a61019edcc2c5686e62ad18af529",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 105983,
+        "visual_dhash": "f4b606969696b6b6"
+      }
+    },
+    "daiquiri": {
+      "recipe_id": "daiquiri",
+      "recipe_name": "Daiquiri",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-8a312d59-8c52-4a89-82a4-cf4369d53a7e.png",
+      "source": {
+        "sha256": "110ccf19784deffecdf46d600c92bd0d2a4ebd7bbbe331b67031e835a8475f59",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1834819,
+        "visual_dhash": "e596cfcfefed4d0f"
+      },
+      "original_archive": "daiquiri.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified pale cloudy rum/lime cocktail served up in coupe with no garnish or ice; full glass, distinct appearance.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-daiquiri",
+      "web": {
+        "path": "website/assets/recipes/daiquiri.webp",
+        "sha256": "5819f3885f791c57b4ecdb7043531f6966357c202f22f2563daed422a99a2c6a",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 34824,
+        "visual_dhash": "e596cfcfefed4d0f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-daiquiri.imageset/photo.jpg",
+        "sha256": "91a12db68cd0ec0597e2d68f2b4231eb69d83b58b976b6b7da7dd64045e4f4fb",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 74269,
+        "visual_dhash": "e596cfceafed4d0f"
+      }
+    },
+    "mojito": {
+      "recipe_id": "mojito",
+      "recipe_name": "Mojito",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-814fe977-1546-4e0f-82e8-bdaa7b40b599.png",
+      "source": {
+        "sha256": "fc64e23a86e8ade390fc44aa14c29e8c4217afb6a52d6809ae19d177d7475ad1",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2264282,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      },
+      "original_archive": "mojito.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified tall highball, clear pale citrus soda, realistic carbonation, crushed ice and muddled mint leaves, mint sprig only; full glass, distinctive.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mojito",
+      "web": {
+        "path": "website/assets/recipes/mojito.webp",
+        "sha256": "0be2f8997cc2f1a04d12a4985a885cdf57a1887d8274e9ccc43e3ac80e80a4fc",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 74960,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mojito.imageset/photo.jpg",
+        "sha256": "8316baf536db5def0bc7d954a22fe2cb3ac3f7b645f952a91aa317c5be1ff306",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 120559,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      }
     }
   }
 }
