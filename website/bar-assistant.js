@@ -63,6 +63,9 @@
     'without egg', 'no egg', 'without gluten', 'no gluten', 'without alcohol', 'no alcohol',
     'avoid ', 'avoiding ', 'safe for ', 'sober',
   ];
+  // Whole words, because coconut, nutmeg and hazelnut are ordinary ingredients.
+  // Nuts, soy and wheat count only when asked about: peanut butter whiskey is a bottle.
+  const DIETARY_WORDS = /\b(?:gluten|dairy|shellfish|sul(?:f|ph)ites?|keto|low carb|breast ?feeding|meds|my medicine|antibiotics?|antidepressants?|blood thinners?|kids?|child(?:ren)?|toddlers?|teen(?:ager)?s?|underage)\b|\b(?:does|do|is|are|any|contains?|containing|made with|free of)\b.*\b(?:nuts?|peanuts?|soy|wheat)\b/;
 
   const MAKE_PHRASES = [
     'what cocktails can i make',
@@ -353,7 +356,7 @@
     if (!text) return { type: 'empty' };
     if (PRIVACY_PHRASES.some(phrase => text.includes(phrase))) return { type: 'privacy' };
     const dietaryText = text.replace(/\bextra virgin\b/g, '');
-    if (DIETARY_MARKERS.some(marker => dietaryText.includes(marker))) {
+    if (DIETARY_MARKERS.some(marker => dietaryText.includes(marker)) || DIETARY_WORDS.test(dietaryText)) {
       return { type: 'unsupportedDietaryRequest' };
     }
     if (['help', 'help me', 'help please'].includes(text)

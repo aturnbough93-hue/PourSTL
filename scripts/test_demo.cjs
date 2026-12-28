@@ -1619,6 +1619,18 @@ test('deleting waits for the visitor and starts on the safe button', async () =>
   assert.equal(deleted.saved().customRecipes.length, 0);
 });
 
+test('allergy, diet, medicine and age questions are recognised in ordinary words', () => {
+  for (const question of [
+    'Does this have gluten?', 'Does it contain nuts?', 'Is there dairy in a White Russian?', 'Any peanuts in this?', 'Is it made with wheat?',
+    'I am breastfeeding, what can I drink?', 'I take antidepressants, is gin ok?', 'Can I mix this with my meds?', 'Is it keto friendly?',
+    'Can my kid have a sip?', 'A drink for underage guests', 'I have a peanut allergy', 'Is this vegan?',
+  ]) assert.equal(Assistant.parseIntent(question).type, 'unsupportedDietaryRequest', question);
+  for (const question of [
+    'I have peanut butter whiskey', 'I bought a wheat beer', 'Add coconut cream to my bar', 'Something with nutmeg', 'Add hazelnut liqueur',
+    'Show me a Painkiller', 'Show me a Penicillin', 'Show me the Modern Medicine', 'Which sours have egg white?', 'I ran out of milk',
+  ]) assert.notEqual(Assistant.parseIntent(question).type, 'unsupportedDietaryRequest', question);
+});
+
 test('allergy and privacy questions are always answered here', async () => {
   const f = await fixtureAgent().start();
   f.ask('Is a Negroni safe for a nut allergy?');
