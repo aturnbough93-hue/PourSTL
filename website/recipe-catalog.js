@@ -83,7 +83,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/negroni.webp"
+    "image": "assets/recipes/negroni.webp"
   },
   {
     "id": "old-fashioned",
@@ -129,7 +129,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/old-fashioned.webp"
+    "image": "assets/recipes/old-fashioned.webp"
   },
   {
     "id": "manhattan",

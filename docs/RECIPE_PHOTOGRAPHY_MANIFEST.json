@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 1,
+  "approved_count": 3,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 707,
+  "pending_count": 705,
   "records": [
     {
       "recipe_id": "martini",
@@ -96,8 +96,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-negroni.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-negroni"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "negroni",
+        "recipe_name": "Negroni",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e4df143e-f452-436a-9b9d-1faa466f8f79.png",
+        "source": {
+          "sha256": "886842f4fa2aa5238f481fdb0b791b56c9f6719565c72058a5626c9e4882351b",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2071683,
+          "visual_dhash": "1a16164e0b338524"
+        },
+        "original_archive": "negroni.png",
+        "reviewer": "Dot",
+        "visual_review": "Distinct bright red-orange Negroni in short rocks glass, single clear cube and orange twist; reviewed full frame.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-negroni",
+        "web": {
+          "path": "website/assets/recipes/negroni.webp",
+          "sha256": "6b6e3dc619d8148e2413fcb98425e253b90f4cfdfbeb4f9d8e07fc3f0ef4a76b",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 62872,
+          "visual_dhash": "1916164e0b338524"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-negroni.imageset/photo.jpg",
+          "sha256": "82eb5a53613db7b2288e9abebc21f5afd040ad2987085c1109ffaa66f700cee2",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 110217,
+          "visual_dhash": "1a16164e0b338524"
+        }
+      },
       "existing_web": {
         "path": "website/assets/negroni.webp",
         "sha256": "17a313b8a412f43e5b6ab2f0745753ea318013ef8838f10b4bb07096c026d947",
@@ -137,8 +173,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-old-fashioned.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-old-fashioned"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "old-fashioned",
+        "recipe_name": "Old Fashioned",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-68e9d55f-895c-4365-af2c-e95ded79751f.png",
+        "source": {
+          "sha256": "9ac0a51d958a591fefac80214e51cc52b18959d9eb4b38f9e8193e003691008d",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2124108,
+          "visual_dhash": "d7b3b686cfb2a7b7"
+        },
+        "original_archive": "old-fashioned.png",
+        "reviewer": "Dot",
+        "visual_review": "Distinct amber bourbon Old Fashioned, heavy-base tumbler, cube and orange peel, no cherry; verified against Negroni and Martini.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-old-fashioned",
+        "web": {
+          "path": "website/assets/recipes/old-fashioned.webp",
+          "sha256": "03ad9655b367cfd3d4a7d0f73e64c6e697be6c80ec4a28b0958c9aa8a50f9b31",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 72056,
+          "visual_dhash": "dfb3b606cfb2a7b7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-old-fashioned.imageset/photo.jpg",
+          "sha256": "95708c7bcf7b6db29d8c75d5677b4afec406835acb91f47a8a1d25bb53e3089f",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 123164,
+          "visual_dhash": "d7b3b606cfb2a7b7"
+        }
+      },
       "existing_web": {
         "path": "website/assets/old-fashioned.webp",
         "sha256": "e52a5f26d4e6b2971470a3ca8fc1759d23046cb7b2d89673c660efdf65973f83",

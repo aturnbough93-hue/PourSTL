@@ -254,6 +254,8 @@ enum RecipePhotography {
     // BEGIN GENERATED APPROVED RECIPE PHOTOS
     static let approvedNames: [String: String] = [
         "Martini": "RecipePhotography/recipe-martini",
+        "Negroni": "RecipePhotography/recipe-negroni",
+        "Old Fashioned": "RecipePhotography/recipe-old-fashioned",
     ]
     // END GENERATED APPROVED RECIPE PHOTOS
 
