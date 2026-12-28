@@ -429,6 +429,16 @@ h2 {
   display: block;
 }
 
+.recipe-media img.approved-recipe-photo {
+  object-fit: contain;
+}
+
+.photo-pending {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .recipe-media svg {
   width: 80px;
   height: 80px;
@@ -943,8 +953,10 @@ dialog p {
 
 #assistant-dialog {
   width: min(600px, calc(100vw - 32px));
-  max-height: min(82vh, 720px);
+  max-height: 90vh;
+  max-height: min(90dvh, 760px);
   padding: 20px;
+  overflow-y: auto;
 }
 
 #assistant-dialog[open] {
@@ -954,6 +966,7 @@ dialog p {
 }
 
 .assistant-header {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -965,15 +978,20 @@ dialog p {
   font-size: 22px;
 }
 
+/* The conversation gives up space first, then the options; the question box never does. */
 .assistant-log {
-  flex: 1 1 auto;
-  min-height: 220px;
-  max-height: 48vh;
+  flex: 1 1000 auto;
+  min-height: 170px;
+  min-height: min(170px, 34vh);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 4px 2px;
+}
+
+.assistant-log > * {
+  flex: none;
 }
 
 .assistant-empty {
@@ -1053,10 +1071,128 @@ dialog p {
   text-align: center;
 }
 
+.assistant-online-option {
+  flex: 0 1 auto;
+  min-height: 44px;
+  overflow-y: auto;
+  color: var(--text);
+  line-height: 1.4;
+}
+.assistant-online-option[hidden] { display: none; }
+.assistant-online-option label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 600; }
+.assistant-online-option input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.assistant-online-option p { margin: 0; font-size: 13px; color: var(--muted); }
+.is-agent .assistant-online-option p, .is-agent .assistant-online-option > label, .is-agent .assistant-local-note { display: none; }
+#assistant-challenge-widget { margin-top: 8px; max-width: 100%; overflow: auto; }
+#assistant-challenge-widget[hidden], #assistant-challenge-notice[hidden], #assistant-agent-option[hidden] { display: none; }
+#assistant-online-status:empty { display: none; }
+
+.assistant-action, .assistant-recipe, .assistant-confirm {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.assistant-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.assistant-action > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+
+.assistant-action > span:first-of-type {
+  flex: 1 1 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.assistant-action .text-button {
+  flex: none;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.assistant-action.is-undone {
+  color: var(--muted);
+}
+
+.assistant-action.is-undone > svg {
+  display: none;
+}
+
+.assistant-countdown {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.assistant-recipe, .assistant-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+}
+
+.assistant-recipe h3, .assistant-recipe p, .assistant-recipe ul, .assistant-confirm p {
+  margin: 0;
+}
+
+.assistant-recipe p:not(.assistant-note), .assistant-confirm p:not(.assistant-note) {
+  color: inherit;
+  font-size: 15px;
+}
+
+.assistant-recipe p.assistant-missing {
+  color: var(--red);
+}
+
+.assistant-recipe h3 {
+  font-size: 18px;
+}
+
+.assistant-recipe ul {
+  padding-left: 20px;
+}
+
+.assistant-recipe button, .assistant-confirm button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+
+.assistant-confirm {
+  border-color: var(--accent);
+}
+
+.assistant-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* On a very short screen the rest of the dialog scrolls behind the question box. */
 .assistant-form {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex: none;
   display: flex;
   gap: 8px;
   align-items: center;
+  padding: 6px 0;
+  background: var(--panel);
 }
 
 .assistant-form input {
@@ -1072,6 +1208,11 @@ dialog p {
 
 .assistant-form button {
   flex-shrink: 0;
+  min-width: 72px;
+}
+
+.assistant-form button[hidden] {
+  display: none;
 }
 
 #editor-error:empty {
@@ -1172,6 +1313,13 @@ dialog p {
 }
 
 @media (max-width:700px) {
+  #assistant-dialog {
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: 16px;
+  }
   body {
     font-size: 16px;
   }

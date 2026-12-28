@@ -185,6 +185,13 @@ struct SettingsView: View {
                         Text(appVersion).foregroundStyle(PourColor.textSecondary)
                     }
                     .accessibilityLabel("Version \(appVersion)")
+                    DisclosureGroup("Catalog credits and license") {
+                        Text("Factual catalog specifications adapted from Bar Assistant Public Data (MIT), revision 5bad994720ebd6815b740d396a40885455ab115e. No external photographs or recipe text are included.")
+                            .font(.caption)
+                        Text(SeedData.importedCatalogLicense)
+                            .font(.caption)
+                            .textSelection(.enabled)
+                    }
                     Text("Your account syncs custom recipes, My Bar inventory, favorites, and shopping lists. The Bar Assistant runs on this iPhone.")
                         .font(.caption)
                         .foregroundStyle(PourColor.textTertiary)

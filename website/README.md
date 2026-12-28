@@ -31,7 +31,9 @@ redirects or DNS changes. The site uses the security headers in
 
 The [Bar Assistant Worker](../workers/bar-assistant/README.md) at
 `assistant.pourstl.com` is deployed separately from Pages. Neither the
-marketing site nor PourSTL Web calls it, and browser data is not sent to it.
+marketing site nor PourSTL Web calls it directly. The optional online
+Bar Assistant client is guarded by the first-party Pages gateway described
+below, not the Worker bearer token.
 
 ### Production project
 
@@ -154,11 +156,70 @@ previously saved `Rye` entries. It does not count as bourbon.
 **Bar Assistant** in the header uses local rules and this browser's recipes and
 My Bar to answer supported questions about what you can make, ingredient
 stand-ins, and scaled measures. Stock checks use ingredient presence, not
-quantities or dietary suitability. Questions and replies are not sent or saved;
-closing the dialog clears them.
+quantities or dietary suitability. In default local mode, questions and replies
+are not sent or saved; closing the dialog clears the displayed conversation.
+
+Optional OmniAgent online mode is a guarded integration seam, not an active
+provider or deployment. The checkbox is hidden and unchecked on every dialog
+open; a secure-context, same-origin GET `/api/bartender` must return the exact
+`{enabled:true,sessionReady:true}` capability from a verified server session
+before direct online use. If the exact four-field capability instead reports
+`{enabled:false,sessionReady:false,challengeReady:true,sitekey:<public key>}`,
+the customer may opt into browser verification. No Turnstile code loads until
+explicit opt-in; it then loads only the fixed official Cloudflare script and
+renders the `bartender_session` action. The client submits the single-use token
+and consent version to same-origin POST `/api/bartender-session` as exactly
+`{turnstileToken,consent:'cloud-bartender-v1'}`, and rechecks the two-field
+capability before enabling online questions. No challenge data is persisted,
+auto-retried or sent to analytics; the widget is removed on completion,
+failure or cancellation. The server is authoritative for session expiry;
+the client also disables its option after five minutes. No fabricated
+session, client bearer, or provider
+credential is used. Capability does not guarantee live provider health.
+After explicit selection, a general question may be sent to the fixed
+same-origin POST `/api/bartender` as exactly
+`{question,conversationId,requestId,requestDay}` (random UUIDv4 request and
+conversation IDs, UTC YYYY-MM-DD day). My Bar, saved recipes, shopping,
+inventory, conversation history and other app data are not serialized;
+inventory, dietary, privacy and helper queries stay local. Use only the
+question you intentionally submit and do not include confidential material.
+The server must issue and validate the secure HttpOnly session cookie through
+the approved server-side verification mechanism; this client never creates
+or reads the HttpOnly cookie. The widget and server configuration must be
+provisioned and validated independently before a live rollout.
+Responses are bounded plain text, source-labeled, and fall back to local rules
+on refusal, malformed response, network errors, timeout, or cancellation.
+Requests are never automatically retried. Closing the dialog or switching off
+consent aborts local waiting and ignores late replies; it cannot unsend bytes
+already received by the server. No question/transcript/IDs are persisted or
+sent to feature analytics. The service worker never caches gateway responses.
+Production activation remains gated by issuer, durable global and actor quota,
+provider and raw trace privacy verification, rollback, real browser/native
+tests and approved release; do not advertise live model availability from
+this fixture.
+
+**OmniAgent on the visitor's bar** is a second, separate choice, "Let OmniAgent
+see and change my bar". It appears only when GET `/api/bartender-agent` returns
+exactly `{agent:true}`, starts unticked, and then stays on for the visit until
+the visitor turns it off, reloads or leaves; it is never saved. Reopening the
+dialog with it on sends no question and loads no challenge until something is
+asked. Turning it on also turns on online mode, and either can be turned off.
+
+- `bar-agent-tools.js` is the list of things OmniAgent may do, with the checks
+  for each. The Worker sends the same list to the model, so the two cannot differ.
+- `bar-agent.js` carries them out on the page's own state and keeps the undo
+  steps. It does not touch the network or the page; `try.js` supplies both.
+- To add an action, add its entry to `bar-agent-tools.js` and its function to
+  `bar-agent.js` with a test in `scripts/test_bar_agent.cjs`, then deploy the
+  Worker before the site.
+
+See the [gateway document](../docs/BARTENDER_GATEWAY.md) for the request format,
+limits and switches. `ingredient-names.js` holds the iPhone app's names for each
+bottle, so both count a bottle once whatever a recipe calls it; it is written by
+`scripts/export_web_catalog.py`, as `recipe-catalog.js` is.
 
 The service worker is scoped to `/try`, not the marketing or support pages.
-It caches the app, including the assistant script, after the first load. A
+It caches the app, including the assistant scripts, after the first load. A
 production build versions the cache using the static site's content.
 
 When verifying `/try` on a Pages preview, check these flows:
@@ -183,6 +244,8 @@ When verifying `/try` on a Pages preview, check these flows:
   When it finishes, the setup controls return with **Time’s up**.
 
 Use `python3 scripts/export_web_catalog.py` to refresh the browser catalog after
-changing the native seed recipes. Run `node scripts/test_demo.cjs` for app logic
-and `python3 scripts/check_website.py` for website checks. Verify the public CTA
-at https://pourstl.com and the app at https://pourstl.com/try.
+changing the native seed recipes or the app's ingredient names
+(`IngredientNormalizer.swift`), so the site and the app count the same bottle as
+one ingredient. Run `node scripts/test_demo.cjs` for app logic and
+`python3 scripts/check_website.py` for website checks. Verify the public CTA at
+https://pourstl.com and the app at https://pourstl.com/try.

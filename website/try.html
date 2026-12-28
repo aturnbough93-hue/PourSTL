@@ -24,8 +24,11 @@
   <link rel="manifest" href="app.webmanifest">
   <link rel="stylesheet" href="try.css">
   <script src="recipe-catalog.js" defer></script>
+  <script src="ingredient-names.js" defer></script>
   <script src="demo-core.js" defer></script>
   <script src="bar-assistant.js" defer></script>
+  <script src="bar-agent-tools.js" defer></script>
+  <script src="bar-agent.js" defer></script>
   <script src="feature-analytics.js" defer></script>
   <script src="try.js" defer></script>
 </head>
@@ -144,7 +147,7 @@
     </div>
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     <div id="manual-copy" class="manual-copy" hidden><label for="recipe-copy">Copy recipe text</label><textarea id="recipe-copy" readonly rows="8"></textarea><button type="button" id="close-copy" class="secondary">Close</button></div>
-    <p class="demo-footer"><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <button type="button" id="reset" class="text-button">Clear app data</button></p>
+    <p class="demo-footer"><a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/catalog-license.txt">Catalog credits and license</a> · <button type="button" id="reset" class="text-button">Clear app data</button></p>
   </main>
   <dialog id="assistant-dialog" aria-labelledby="assistant-title">
     <div class="assistant-header">
@@ -152,11 +155,24 @@
       <button type="button" id="close-assistant" class="text-button">Done</button>
     </div>
     <div id="assistant-log" class="assistant-log" role="log" aria-live="polite" aria-relevant="additions"></div>
-    <p class="assistant-privacy">Questions stay in this browser and clear when you close this dialog. Stock checks ingredient presence, not quantities or dietary needs.</p>
+    <p class="assistant-privacy assistant-local-note">Local mode keeps questions in this browser. The displayed conversation clears when you close this dialog. Stock checks ingredient presence, not quantities or dietary needs.</p>
+    <div id="assistant-online-option" class="assistant-online-option" hidden>
+      <label><input type="checkbox" id="assistant-online-consent" disabled> Ask OmniAgent online for general bartending questions</label>
+      <p>Sends only the question you submit, with random request identifiers, to the PourSTL AI service.</p>
+      <div id="assistant-agent-option" hidden>
+        <label><input type="checkbox" id="assistant-agent-consent"> Let OmniAgent see and change my bar</label>
+        <p>Also sends the names in My Bar, your lists, favorites and recipes, this conversation, and what it looks up. You see and can undo every change. Stays on until you turn it off or leave this page.</p>
+      </div>
+      <p id="assistant-challenge-notice" hidden>First checks your browser for abuse with Cloudflare Turnstile, which may process device and network information.</p>
+      <p>Optional. Leave out personal or confidential information. <a href="/privacy">Privacy</a></p>
+      <div id="assistant-challenge-widget" hidden></div>
+    </div>
+    <p id="assistant-online-status" class="assistant-privacy" role="status" aria-live="polite"></p>
     <form id="assistant-form" class="assistant-form">
       <label class="sr-only" for="assistant-input">Question for Bar Assistant</label>
       <input id="assistant-input" maxlength="500" placeholder="Ask about your bar" autocomplete="off">
       <button type="submit" id="assistant-send" class="primary">Ask</button>
+      <button type="button" id="assistant-stop" class="secondary" hidden>Stop</button>
     </form>
   </dialog>
   <dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Clear PourSTL Web data?</h2><p>This deletes your bar, shopping list, favorites, and custom recipes from this browser.</p><div class="dialog-actions"><button type="button" id="cancel-reset" class="secondary">Keep my data</button><button type="button" id="confirm-reset" class="primary">Clear app data</button></div></dialog>

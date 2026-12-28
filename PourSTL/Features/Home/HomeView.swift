@@ -390,7 +390,7 @@ struct DrinkCard: View {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(PourColor.surface)
                     .overlay {
-                        DrinkArtwork(recipe: recipe, symbolSize: 44)
+                        RecipePhotoArtwork(recipe: recipe, symbolSize: 44, symbolOpacity: 0.30)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .overlay(alignment: .bottom) {

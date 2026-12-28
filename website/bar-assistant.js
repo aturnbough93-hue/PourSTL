@@ -16,59 +16,6 @@
     'Scale the Negroni for 4',
   ];
 
-  const EXTRA_ALIASES = new Map([
-    ['beefeater', 'gin'],
-    ['tanqueray', 'gin'],
-    ['bombay sapphire', 'gin'],
-    ['hendricks', 'gin'],
-    ['london dry gin', 'gin'],
-    ['dry gin', 'gin'],
-    ['plymouth gin', 'gin'],
-    ['titos', 'vodka'],
-    ['grey goose', 'vodka'],
-    ['absolut', 'vodka'],
-    ['makers mark', 'bourbon'],
-    ['buffalo trace', 'bourbon'],
-    ['bulleit bourbon', 'bourbon'],
-    ['wild turkey', 'bourbon'],
-    ['woodford reserve', 'bourbon'],
-    ['rye', 'rye-whiskey'],
-    ['rittenhouse', 'rye-whiskey'],
-    ['sazerac rye', 'rye-whiskey'],
-    ['bulleit rye', 'rye-whiskey'],
-    ['jameson', 'irish-whiskey'],
-    ['bushmills', 'irish-whiskey'],
-    ['bacardi', 'white-rum'],
-    ['light rum', 'white-rum'],
-    ['silver rum', 'white-rum'],
-    ['blanco tequila', 'tequila'],
-    ['silver tequila', 'tequila'],
-    ['reposado tequila', 'tequila'],
-    ['patron', 'tequila'],
-    ['espolon', 'tequila'],
-    ['cointreau', 'triple-sec'],
-    ['grand marnier', 'triple-sec'],
-    ['combier', 'triple-sec'],
-    ['carpano antica', 'sweet-vermouth'],
-    ['rosso vermouth', 'sweet-vermouth'],
-    ['dolin rouge', 'sweet-vermouth'],
-    ['dolin dry', 'dry-vermouth'],
-    ['noilly prat', 'dry-vermouth'],
-    ['fresh lime juice', 'lime-juice'],
-    ['lime', 'lime-juice'],
-    ['fresh lemon juice', 'lemon-juice'],
-    ['lemon', 'lemon-juice'],
-    ['rich simple syrup', 'simple-syrup'],
-    ['sugar syrup', 'simple-syrup'],
-    ['angostura', 'angostura-bitters'],
-    ['peychauds', 'peychauds-bitters'],
-    ['club soda', 'soda-water'],
-    ['sparkling water', 'soda-water'],
-    ['seltzer', 'soda-water'],
-  ]);
-
-  const ASSUMED_AVAILABLE = new Set(['ice', 'water', 'crushed-ice', 'hot-water']);
-
   const STAND_INS = {
     gin: ['vodka'],
     vodka: ['gin'],
@@ -102,11 +49,6 @@
     milk: ['cream'],
     'angostura-bitters': ['orange-bitters'],
     'orange-bitters': ['angostura-bitters'],
-    'triple-sec': ['orange-curacao'],
-    'orange-curacao': ['triple-sec'],
-    prosecco: ['champagne', 'sparkling-wine'],
-    champagne: ['prosecco', 'sparkling-wine'],
-    'sparkling-wine': ['prosecco', 'champagne'],
   };
 
   const DIETARY_MARKERS = [
@@ -121,6 +63,9 @@
     'without egg', 'no egg', 'without gluten', 'no gluten', 'without alcohol', 'no alcohol',
     'avoid ', 'avoiding ', 'safe for ', 'sober',
   ];
+  // Whole words, because coconut, nutmeg and hazelnut are ordinary ingredients.
+  // Nuts, soy and wheat count only when asked about: peanut butter whiskey is a bottle.
+  const DIETARY_WORDS = /\b(?:gluten|dairy|shellfish|sul(?:f|ph)ites?|keto|low carb|breast ?feeding|meds|my medicine|antibiotics?|antidepressants?|blood thinners?|kids?|child(?:ren)?|toddlers?|teen(?:ager)?s?|underage)\b|\b(?:does|do|is|are|any|contains?|containing|made with|free of)\b.*\b(?:nuts?|peanuts?|soy|wheat)\b/;
 
   const MAKE_PHRASES = [
     'what cocktails can i make',
@@ -195,14 +140,6 @@
     '', 'serving', 'servings', 'person', 'people', 'guest', 'guests',
     'drink', 'drinks', 'cocktail', 'cocktails', 'time', 'times',
   ]);
-
-  const COUNT_UNITS = {
-    each: ['', ''], dash: ['dash', 'dashes'], cube: ['cube', 'cubes'],
-    twist: ['twist', 'twists'], wedge: ['wedge', 'wedges'], pinch: ['pinch', 'pinches'],
-    leaf: ['leaf', 'leaves'], barspoon: ['barspoon', 'barspoons'], part: ['part', 'parts'],
-    sprig: ['sprig', 'sprigs'], rinse: ['rinse', 'rinses'], scoop: ['scoop', 'scoops'],
-    slice: ['slice', 'slices'],
-  };
 
   function cleanText(raw) {
     return App.normalize(raw)
@@ -419,7 +356,7 @@
     if (!text) return { type: 'empty' };
     if (PRIVACY_PHRASES.some(phrase => text.includes(phrase))) return { type: 'privacy' };
     const dietaryText = text.replace(/\bextra virgin\b/g, '');
-    if (DIETARY_MARKERS.some(marker => dietaryText.includes(marker))) {
+    if (DIETARY_MARKERS.some(marker => dietaryText.includes(marker)) || DIETARY_WORDS.test(dietaryText)) {
       return { type: 'unsupportedDietaryRequest' };
     }
     if (['help', 'help me', 'help please'].includes(text)
@@ -445,16 +382,6 @@
     const scale = parseScale(text);
     if (scale) return scale;
     return { type: 'unrecognized' };
-  }
-
-  function canonicalID(raw) {
-    const cleaned = cleanText(raw);
-    const slug = cleaned.replace(/\s+/g, '-');
-    const catalogMatch = App.inventory.find(item => item.id === slug);
-    if (catalogMatch) return catalogMatch.id;
-    if (EXTRA_ALIASES.has(cleaned)) return EXTRA_ALIASES.get(cleaned);
-    if (EXTRA_ALIASES.has(slug)) return EXTRA_ALIASES.get(slug);
-    return slug;
   }
 
   function titled(raw) {
@@ -551,22 +478,6 @@
     return Number(value.toFixed(3)).toString();
   }
 
-  function formatScaledMeasure(amount, unit, factor, preference) {
-    if (!Number.isFinite(amount) || amount < 0) return '—';
-    const scaled = amount * factor;
-    if (unit === 'oz' || unit === 'ml') {
-      const target = preference === 'ml' ? 'ml' : 'oz';
-      const conv = unit === target ? 1 : unit === 'oz' ? 29.5735 : 1 / 29.5735;
-      return formatNumber(scaled * conv) + ' ' + target;
-    }
-    if (unit === 'topUp') return 'to top';
-    if (unit === 'rinse' && scaled === 0) return 'rinse';
-    const unitKey = unit === 'dashes' ? 'dash' : unit;
-    const pair = Object.prototype.hasOwnProperty.call(COUNT_UNITS, unitKey) ? COUNT_UNITS[unitKey] : [unit, unit];
-    const label = pair[scaled === 1 ? 0 : 1];
-    return [formatNumber(scaled), label].filter(Boolean).join(' ');
-  }
-
   function servingsPhrase(factor) {
     if (factor === 0.5) return 'half the written spec';
     if (Number.isInteger(factor)) {
@@ -578,7 +489,7 @@
   function buildSpec(recipe, factor, unit, includeInstructions) {
     const lines = [recipe.name + ' for ' + servingsPhrase(factor) + ':'];
     for (const line of recipe.ingredients) {
-      const measure = formatScaledMeasure(line.amount, line.unit, factor, unit);
+      const measure = App.measureText(line.amount * factor, line.unit, unit);
       const qualifiers = [];
       if (line.note) qualifiers.push(line.note);
       if (line.optional) qualifiers.push('optional');
@@ -613,10 +524,10 @@
     let focusIds = [];
     if (focus) {
       const parts = focus.split(' and ').map(p => p.trim()).filter(Boolean);
-      focusIds = parts.map(part => canonicalID(part));
+      focusIds = parts.map(part => App.ingredientID(part));
       if (focusIds.length) {
         pool = recipes.filter(recipe => focusIds.every(cid => (
-          recipe.ingredients.some(line => line.id === cid || canonicalID(line.name) === cid)
+          recipe.ingredients.some(line => line.id === cid || App.ingredientID(line.name) === cid)
         )));
       }
       if (!pool.length) {
@@ -628,7 +539,7 @@
       const base = App.matchRecipe(recipe, state.inventory);
       if (!focusIds.length) return { recipe, ...base };
       const missingFocusOptional = base.optionalMissing.filter(line => (
-        focusIds.includes(line.id) || focusIds.includes(canonicalID(line.name))
+        focusIds.includes(line.id) || focusIds.includes(App.ingredientID(line.name))
       ));
       if (!missingFocusOptional.length) return { recipe, ...base };
       const missing = [...base.missing, ...missingFocusOptional];
@@ -670,7 +581,7 @@
     const recipes = allRecipes(state);
     const names = ingredientNameMap(state);
     const stocked = new Set(state.inventory);
-    const cid = canonicalID(rawIngredient);
+    const cid = App.ingredientID(rawIngredient);
     const display = titled(rawIngredient);
     const canonicalDisplay = displayName(cid, names);
     const lines = [];
@@ -687,7 +598,7 @@
       }
       if (hit.kind === 'one') {
         resolvedRecipe = hit.recipe;
-        const used = hit.recipe.ingredients.some(line => line.id === cid || canonicalID(line.name) === cid);
+        const used = hit.recipe.ingredients.some(line => line.id === cid || App.ingredientID(line.name) === cid);
         if (used) {
           lines.push(hit.recipe.name + ' uses ' + (cid === cleanText(rawIngredient).replace(/\s+/g, '-') ? display : canonicalDisplay) + '.');
         } else {
@@ -714,7 +625,7 @@
       }
     }
 
-    if (ASSUMED_AVAILABLE.has(cid)) {
+    if (App.alwaysAvailable.has(cid)) {
       lines.push(canonicalDisplay + ' is treated as already on hand.');
     } else if (stocked.has(cid) || stocked.has(normalizedSlug)) {
       lines.push(display + ' is in your bar.');
@@ -856,7 +767,7 @@
         return makeReply('Ask what you can make, what can stand in for a bottle, or how to scale a recipe.', STARTER_QUESTIONS);
       case 'privacy':
         return makeReply(
-          'This offline recipe helper uses a fixed set of question patterns and your recipes and My Bar in this browser. It does not use an AI model or send questions anywhere. This conversation is cleared when you close the dialog.',
+          'This offline recipe helper uses a fixed set of question patterns and your recipes and My Bar in this browser. The local mode does not use an AI model or send questions anywhere. If an optional online OmniAgent mode is available, it sends submitted general questions only when selected. If you also let OmniAgent see and change your bar, each request includes the names in My Bar, your shopping list, favorites and own recipes. The displayed conversation is cleared when you close the dialog.',
           STARTER_QUESTIONS
         );
       case 'unsupportedDietaryRequest':
@@ -894,6 +805,7 @@
     ON_DEVICE_NOTE,
     STARTER_QUESTIONS,
     STAND_INS,
+    findRecipe,
     parseIntent,
     answer,
   };

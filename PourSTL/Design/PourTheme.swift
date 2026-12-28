@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Palette
 
@@ -245,5 +246,76 @@ struct PourPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(PourColor.accentFill.opacity(configuration.isPressed ? 0.85 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - Reviewed recipe photography
+enum RecipePhotography {
+    // BEGIN GENERATED APPROVED RECIPE PHOTOS
+    static let approvedNames: [String: String] = [
+        "Amaretto Sour": "RecipePhotography/recipe-amaretto-sour",
+        "Americano": "RecipePhotography/recipe-americano",
+        "Aperol Spritz": "RecipePhotography/recipe-aperol-spritz",
+        "Aviation": "RecipePhotography/recipe-aviation",
+        "Bee's Knees": "RecipePhotography/recipe-bees-knees",
+        "Bellini": "RecipePhotography/recipe-bellini",
+        "Black Russian": "RecipePhotography/recipe-black-russian",
+        "Boulevardier": "RecipePhotography/recipe-boulevardier",
+        "Clover Club": "RecipePhotography/recipe-clover-club",
+        "Corpse Reviver #2": "RecipePhotography/recipe-corpse-reviver-2",
+        "Cosmopolitan": "RecipePhotography/recipe-cosmopolitan",
+        "Daiquiri": "RecipePhotography/recipe-daiquiri",
+        "Dark 'n' Stormy": "RecipePhotography/recipe-dark-n-stormy",
+        "Espresso Martini": "RecipePhotography/recipe-espresso-martini",
+        "French 75": "RecipePhotography/recipe-french-75",
+        "Gimlet": "RecipePhotography/recipe-gimlet",
+        "Hemingway Daiquiri": "RecipePhotography/recipe-hemingway-daiquiri",
+        "Irish Coffee": "RecipePhotography/recipe-irish-coffee",
+        "Last Word": "RecipePhotography/recipe-last-word",
+        "Mai Tai": "RecipePhotography/recipe-mai-tai",
+        "Manhattan": "RecipePhotography/recipe-manhattan",
+        "Margarita": "RecipePhotography/recipe-margarita",
+        "Martini": "RecipePhotography/recipe-martini",
+        "Mint Julep": "RecipePhotography/recipe-mint-julep",
+        "Mojito": "RecipePhotography/recipe-mojito",
+        "Moscow Mule": "RecipePhotography/recipe-moscow-mule",
+        "Negroni": "RecipePhotography/recipe-negroni",
+        "Old Fashioned": "RecipePhotography/recipe-old-fashioned",
+        "Paloma": "RecipePhotography/recipe-paloma",
+        "Paper Plane": "RecipePhotography/recipe-paper-plane",
+        "Sazerac": "RecipePhotography/recipe-sazerac",
+        "Sidecar": "RecipePhotography/recipe-sidecar",
+        "Tom Collins": "RecipePhotography/recipe-tom-collins",
+        "Whiskey Sour": "RecipePhotography/recipe-whiskey-sour",
+        "White Russian": "RecipePhotography/recipe-white-russian",
+    ]
+    // END GENERATED APPROVED RECIPE PHOTOS
+
+    static func assetName(recipeName: String, isCustom: Bool) -> String? {
+        guard !isCustom else { return nil }
+        return approvedNames[recipeName]
+    }
+}
+
+struct RecipePhotoArtwork: View {
+    let recipe: Recipe
+    var symbolSize: CGFloat
+    var symbolOpacity: Double
+
+    var body: some View {
+        if let asset = RecipePhotography.assetName(recipeName: recipe.name, isCustom: recipe.isCustom),
+           let image = UIImage(named: asset) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        } else {
+            Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
+                .font(.system(size: symbolSize, weight: .regular))
+                .foregroundStyle(PourColor.accent.opacity(symbolOpacity))
+                .accessibilityHidden(true)
+        }
     }
 }
