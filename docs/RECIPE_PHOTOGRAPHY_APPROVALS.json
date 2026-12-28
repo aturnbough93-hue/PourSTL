@@ -259,6 +259,228 @@
         "bytes": 120559,
         "visual_dhash": "edcd4d4d4dcdccc5"
       }
+    },
+    "whiskey-sour": {
+      "recipe_id": "whiskey-sour",
+      "recipe_name": "Whiskey Sour",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-2f11ba95-5cdc-4ba1-92a9-ab8d9c400441.png",
+      "source": {
+        "sha256": "88cb59ea7c938abc26f51aa2b8313ec7d3f01daccbe232044b125b588db63669",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2265390,
+        "visual_dhash": "c99796069e9796b6"
+      },
+      "original_archive": "whiskey-sour.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed rocks glass, golden lemon/bourbon liquid over one large ice cube, pale optional egg-white foam, single cocktail cherry. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-whiskey-sour",
+      "web": {
+        "path": "website/assets/recipes/whiskey-sour.webp",
+        "sha256": "a3379f4b0d8491a1e66a79e94684e91a9cd383ead52c7b1fedb805a0a684bd50",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 65942,
+        "visual_dhash": "c99796069e9796b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-whiskey-sour.imageset/photo.jpg",
+        "sha256": "70050a85a33082f8823aa48c989a2a4f4c2cae0d87c5ffee306edf126be2f73f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 121832,
+        "visual_dhash": "c99796069e9796b6"
+      }
+    },
+    "cosmopolitan": {
+      "recipe_id": "cosmopolitan",
+      "recipe_name": "Cosmopolitan",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-3afb701f-3b87-4cd3-a7a9-3aec17577a17.png",
+      "source": {
+        "sha256": "9f520a91e43af09351eadfcc8777bbdccc5aece585332ff152b1124e68132260",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2117339,
+        "visual_dhash": "96974d8fefefcdee"
+      },
+      "original_archive": "cosmopolitan.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed translucent cranberry-pink citrus cocktail, v-shaped martini glass, no ice, one orange twist. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cosmopolitan",
+      "web": {
+        "path": "website/assets/recipes/cosmopolitan.webp",
+        "sha256": "99e9f88cb336463e2a37c76023fcf73b0cbcbc8199032a3b7357d785ce14ef79",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 60448,
+        "visual_dhash": "96974d8eefefcdee"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cosmopolitan.imageset/photo.jpg",
+        "sha256": "c343daa26ace825bdbf31a1d502692288e28a7c1cd6628b8716975b50bae3f33",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 111468,
+        "visual_dhash": "96974d8febefcfee"
+      }
+    },
+    "moscow-mule": {
+      "recipe_id": "moscow-mule",
+      "recipe_name": "Moscow Mule",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-829bf54a-9ec1-4468-8119-a4899b4b284e.png",
+      "source": {
+        "sha256": "1c2f590e2a51beff771fde9047154bd859db8875f5b0d2df6fd979f94edf86ae",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2461231,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      },
+      "original_archive": "moscow-mule.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed opaque hammered copper mug and handle, visible naturally iced ginger beer and single lime wedge, no invented garnish. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-moscow-mule",
+      "web": {
+        "path": "website/assets/recipes/moscow-mule.webp",
+        "sha256": "ed02bade9056ae0ba5560ccd9e4024c4ba941c20dda4779ecc7c033d6466fbfd",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 92562,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-moscow-mule.imageset/photo.jpg",
+        "sha256": "757ddcbd4977cdabb0eeb90fa426b31e7b52fea4a845503fe4729255cf08856e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 149747,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      }
+    },
+    "aperol-spritz": {
+      "recipe_id": "aperol-spritz",
+      "recipe_name": "Aperol Spritz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-2f3a0f8d-9ba5-4ceb-ae6b-97064fd90414.png",
+      "source": {
+        "sha256": "b05079840d6a4b452f939e755e6f425887bb05588f1f98f6e041455769764bc3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2240005,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      },
+      "original_archive": "aperol-spritz.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed bright transparent orange spritz, visible ice and bubbles, large stemmed wine glass with one orange slice. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-aperol-spritz",
+      "web": {
+        "path": "website/assets/recipes/aperol-spritz.webp",
+        "sha256": "bbc7261ae6131bfaa19a264632f1dd19874159b28452735a2ddb1ba63b159d6b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 73830,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aperol-spritz.imageset/photo.jpg",
+        "sha256": "025eb28a3057d1146ef3f89ec593d1bf5834fdd8199c0aa59919626011d8ebff",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 125762,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      }
+    },
+    "espresso-martini": {
+      "recipe_id": "espresso-martini",
+      "recipe_name": "Espresso Martini",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-960467ad-5670-4ba4-aa06-ba5e0e150f61.png",
+      "source": {
+        "sha256": "52fd07418be364da6fd29b02e22f42db6d5c0cd187eaf32fd693ddeaca058c7d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2129492,
+        "visual_dhash": "0e9606f1cf6f0ec7"
+      },
+      "original_archive": "espresso-martini.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed very dark coffee cocktail in rounded coupe, pale espresso crema, exactly three roasted coffee beans and no ice. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-espresso-martini",
+      "web": {
+        "path": "website/assets/recipes/espresso-martini.webp",
+        "sha256": "796ad356d89615fc3c9ebd0870dbea228552454196f0b927230c138afda90aa8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 56504,
+        "visual_dhash": "0e9606f1cf6f0fc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-espresso-martini.imageset/photo.jpg",
+        "sha256": "a38a24bf015817d74e452ac0c6ddf2b082f2ab589642f3280120c629d6b22a7a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 110081,
+        "visual_dhash": "0e9606f1cf6f0fc7"
+      }
+    },
+    "sidecar": {
+      "recipe_id": "sidecar",
+      "recipe_name": "Sidecar",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-711256fd-65ff-496e-9fd7-d131b629ea86.png",
+      "source": {
+        "sha256": "a59c36aff5f853dcb258011d202a4cd339c46c01cb8748bb45a40f223c714e84",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2164472,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      },
+      "original_archive": "sidecar.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed softly cloudy amber-gold cognac citrus cocktail in stemmed coupe, partial sugar rim, no ice or added garnish. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-sidecar",
+      "web": {
+        "path": "website/assets/recipes/sidecar.webp",
+        "sha256": "21040ffe05575ab7f9bc7038a991b55f132d8933a38ffc0360f12ffe0e846961",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59320,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sidecar.imageset/photo.jpg",
+        "sha256": "ebcbf957b733efee96322a20ef0eeb4df4e910d3aeec38610bcadeb5da85ff4f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 112546,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      }
     }
   }
 }

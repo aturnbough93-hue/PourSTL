@@ -253,13 +253,19 @@ struct PourPrimaryButtonStyle: ButtonStyle {
 enum RecipePhotography {
     // BEGIN GENERATED APPROVED RECIPE PHOTOS
     static let approvedNames: [String: String] = [
+        "Aperol Spritz": "RecipePhotography/recipe-aperol-spritz",
+        "Cosmopolitan": "RecipePhotography/recipe-cosmopolitan",
         "Daiquiri": "RecipePhotography/recipe-daiquiri",
+        "Espresso Martini": "RecipePhotography/recipe-espresso-martini",
         "Manhattan": "RecipePhotography/recipe-manhattan",
         "Margarita": "RecipePhotography/recipe-margarita",
         "Martini": "RecipePhotography/recipe-martini",
         "Mojito": "RecipePhotography/recipe-mojito",
+        "Moscow Mule": "RecipePhotography/recipe-moscow-mule",
         "Negroni": "RecipePhotography/recipe-negroni",
         "Old Fashioned": "RecipePhotography/recipe-old-fashioned",
+        "Sidecar": "RecipePhotography/recipe-sidecar",
+        "Whiskey Sour": "RecipePhotography/recipe-whiskey-sour",
     ]
     // END GENERATED APPROVED RECIPE PHOTOS
 

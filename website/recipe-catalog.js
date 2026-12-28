@@ -373,7 +373,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/whiskey-sour.webp"
   },
   {
     "id": "cosmopolitan",
@@ -419,7 +419,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cosmopolitan.webp"
   },
   {
     "id": "moscow-mule",
@@ -458,7 +458,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/moscow-mule.webp"
   },
   {
     "id": "aperol-spritz",
@@ -504,7 +504,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/aperol-spritz.webp"
   },
   {
     "id": "espresso-martini",
@@ -549,7 +549,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/espresso-martini.webp"
   },
   {
     "id": "sidecar",
@@ -588,7 +588,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/sidecar.webp"
   },
   {
     "id": "boulevardier",
