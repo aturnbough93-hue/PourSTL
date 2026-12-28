@@ -4,11 +4,17 @@ The Worker routes general cocktail and bartending questions through the isolated
 OmniAgent inference policy and a server-selected Workers AI adapter. The
 checked-in deployment configuration defaults OFF; this candidate is not a
 deployed or customer-facing integration.
-The Bar Assistant in both the iPhone app and PourSTL Web uses local rules.
-Neither app calls the Worker, and it has no access to either app's stored data.
-Each accepted API question starts a single model turn without conversation history.
+The Bar Assistant in both the iPhone app and PourSTL Web uses local rules by
+default. The iPhone app does not call the Worker. PourSTL Web reaches it only
+through the [Pages gateway](../../docs/BARTENDER_GATEWAY.md), after the visitor
+opts in, and the Worker cannot read either app's stored data.
 
-## API
+| Route                      | What it does                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `POST /v1/assistant/turn`  | Answers one general question: a single model turn with no history and no tools. |
+| `POST /v1/assistant/agent` | Chooses the next step for OmniAgent on the visitor's own bar.                   |
+
+## General questions
 
 Send a `POST /v1/assistant/turn` with `Content-Type: application/json` and an
 `Authorization: Bearer <token>` header. Keep the token in a trusted server or
@@ -30,14 +36,30 @@ The question can be up to 2,000 characters. The JSON body can be up to 8 KiB.
 The response is JSON with an `answer` string. The conversation ID is validated only.
 Answer generation uses the current question.
 
+## OmniAgent on the visitor's bar
+
+`POST /v1/assistant/agent` takes the same headers. The body, up to 32 KiB, holds
+the question, up to six earlier messages, a description of the visitor's bar and
+the tool results so far; `src/agent-turn.ts` checks every field. The response is
+either `{"answer":"…"}` or `{"calls":[{"name":"…","input":{…}}]}`.
+
+`src/agent.ts` makes one model call with the tool list from
+`website/bar-agent-tools.js`, the same file the page uses to check and run them.
+No tool has code here: the browser carries out each call and comes back with the
+results. After four rounds the model must answer. Output is limited to 800
+tokens and a call to 15 seconds, nothing is retried, and nothing is logged.
+
+Both routes share one switch and one set of daily limits. Suggested first values
+are in the [gateway document](../../docs/BARTENDER_GATEWAY.md).
+
 ## OmniAgent policy and durable admission
 
 `src/bartender-inference.mjs` is vendored byte-for-byte from
 [OmniAgent commit 659608a2](https://github.com/aturnbough93-hue/omniagent/blob/659608a23111dbe52b967dae63c873757aee0fc3/src/bartender-inference.mjs),
 Git blob `64007f9748141d2d3c299110f9e72fa45007c334`. No runtime GitHub dependency.
 The declared TS interface describes the local adapter contract; the original
-policy file must not be reformatted. The fixed Workers AI model receives only
-the policy system prompt, bounded question/output limit and abort signal;
+policy file must not be reformatted. On the general-question route the fixed
+Workers AI model receives only the policy system prompt, bounded question/output limit and abort signal;
 there are no tools, admin capabilities or automatic fallback/provider retries.
 
 `BartenderQuota` uses a private SQLite Durable Object namespace, one instance

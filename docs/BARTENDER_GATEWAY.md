@@ -45,6 +45,72 @@ derivation is domain-separated SHA-256 over the verified actor, day, and client
 idempotency key, truncated to UUIDv4 format. Signing-key rotation does not reset
 replay protection. Durable Worker quotas are authoritative.
 
+## OmniAgent on the visitor's own bar (disabled)
+
+`/api/bartender-agent` lets OmniAgent do things in PourSTL Web: stock My Bar,
+fill the shopping list, open and scale recipes, save or delete the visitor's own
+recipes, mark favorites and run the prep timer. It is a separate route because
+it receives names from the visitor's bar. It has its own switch
+(`BARTENDER_AGENT_ENABLED`) and its own choice in the page ("Let OmniAgent see
+and change my bar"), and it needs everything `/api/bartender` needs: the same
+session cookie, service binding, bearer and daily limits.
+
+**Who does what.** The model only chooses actions. The page checks each one
+against `website/bar-agent-tools.js`, carries it out on the data in the
+visitor's browser, and sends the result back for the next step. The gateway and
+the Worker run no action, keep no conversation, and have no access to a
+visitor's data beyond what a request contains. There are no admin, shell,
+repository, network or account tools.
+
+- GET returns `{"agent":true}` only when the switch is on and the gateway is
+  fully configured, otherwise `{"agent":false}`. It says nothing about the
+  session or the model's health.
+- POST takes exactly
+  `{"consent":"bar-agent-v1","requestId":"UUIDv4","requestDay":"YYYY-MM-DD","turn":{…}}`,
+  up to 33 KiB. `turn` holds the question, up to six earlier messages, a
+  description of the bar and the steps taken so far. The Worker checks it in
+  full (`workers/bar-assistant/src/agent-turn.ts`) and refuses anything
+  malformed with 400.
+- Success is `200 {"answer":"…"}` or
+  `200 {"calls":[{"name":"…","input":{…}}]}` with one to six calls. Errors are
+  the same generic ones as `/api/bartender`.
+- A visitor's request takes one model call per step, usually two or three and
+  never more than five. Each step has its own request ID and is counted
+  separately.
+
+**In the page.** Every change is listed with Undo. Deleting or replacing one of
+the visitor's recipes, or removing more than a few items at once, waits for them
+to press a button. Measures shown come from the catalog, never from the model.
+Questions recognized as being about allergies, diets, medicine or privacy are
+answered by local rules and never sent. Names in the bar and in recipes are
+treated as information, so text hidden in a recipe name cannot unlock an action
+the visitor does not see or could not undo. A failure gives the local answer;
+two in a row turn the choice off until the dialog is opened again.
+
+**Model.** `@cf/zai-org/glm-4.7-flash` on Workers AI, chosen because it supports
+tool calls and is available on the Workers Free plan. It has been tested here
+only with a scripted stand-in; try it for real before launch (step 5 below).
+
+**Suggested first limits.** These are for the owner to approve, not defaults;
+nothing runs until all six are set.
+
+| Worker setting | First value |
+| --- | --- |
+| `BAR_ASSISTANT_GLOBAL_REQUESTS` | `450` |
+| `BAR_ASSISTANT_GLOBAL_INPUT_BYTES` | `5400000` |
+| `BAR_ASSISTANT_GLOBAL_OUTPUT_TOKENS` | `360000` |
+| `BAR_ASSISTANT_ACTOR_REQUESTS` | `60` |
+| `BAR_ASSISTANT_ACTOR_INPUT_BYTES` | `720000` |
+| `BAR_ASSISTANT_ACTOR_OUTPUT_TOKENS` | `48000` |
+
+That is about 180 visitor requests a day, and about 24 for one network address.
+An agent step is estimated at 14–25 neurons, so a usual day stays inside the
+10,000 free neurons [Cloudflare gives each account](https://developers.cloudflare.com/workers-ai/platform/pricing/).
+On the Workers Free plan nothing is billed: past the free amount calls fail and
+visitors get the local answer. On Workers Paid, a day that used up every
+reservation would cost under $1. These are estimates from byte counts and list
+prices; compare them with the Workers AI dashboard after the first real day.
+
 ## Anonymous trusted issuer (source-only, disabled)
 
 The account-free web client must obtain explicit cloud-processing consent and
@@ -153,7 +219,17 @@ secret must be distinct.
    Roll back by setting gateway, issuer and Worker enable switches false.
    Issuer disable alone stops new cookies; gateway disable immediately stops
    existing sessions from calling inference.
-5. Actual Cloudflare configuration and signed customer-session issuance are not
+5. To offer OmniAgent on the bar, deploy the Worker first (an older one has no
+   `/v1/assistant/agent` route), then set `BARTENDER_AGENT_ENABLED=true` with the
+   two switches above. On the live page, ask it to add bottles, open a drink for
+   four, list what is missing for a drink, save and delete a recipe, and undo;
+   ask about an allergy and check that no request leaves the browser. Setting
+   the switch false removes the choice at once and leaves general questions
+   working.
+6. When it is on, update the home and support pages, which still describe the
+   web assistant as offline, and the sentence in `website/privacy.html` that says
+   the online choices are off.
+7. Actual Cloudflare configuration and signed customer-session issuance are not
    verified by this source-only change.
 
 ## Offline tests

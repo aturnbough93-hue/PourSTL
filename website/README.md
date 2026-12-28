@@ -192,8 +192,28 @@ provider and raw trace privacy verification, rollback, real browser/native
 tests and approved release; do not advertise live model availability from
 this fixture.
 
+**OmniAgent on the visitor's bar** is a second, separate choice, "Let OmniAgent
+see and change my bar". It appears only when GET `/api/bartender-agent` returns
+exactly `{agent:true}`, starts unticked, and then stays on for the visit until
+the visitor turns it off, reloads or leaves; it is never saved. Reopening the
+dialog with it on sends no question and loads no challenge until something is
+asked. Turning it on also turns on online mode, and either can be turned off.
+
+- `bar-agent-tools.js` is the list of things OmniAgent may do, with the checks
+  for each. The Worker sends the same list to the model, so the two cannot differ.
+- `bar-agent.js` carries them out on the page's own state and keeps the undo
+  steps. It does not touch the network or the page; `try.js` supplies both.
+- To add an action, add its entry to `bar-agent-tools.js` and its function to
+  `bar-agent.js` with a test in `scripts/test_bar_agent.cjs`, then deploy the
+  Worker before the site.
+
+See the [gateway document](../docs/BARTENDER_GATEWAY.md) for the request format,
+limits and switches. `ingredient-names.js` holds the iPhone app's names for each
+bottle, so both count a bottle once whatever a recipe calls it; it is written by
+`scripts/export_web_catalog.py`, as `recipe-catalog.js` is.
+
 The service worker is scoped to `/try`, not the marketing or support pages.
-It caches the app, including the assistant script, after the first load. A
+It caches the app, including the assistant scripts, after the first load. A
 production build versions the cache using the static site's content.
 
 When verifying `/try` on a Pages preview, check these flows:

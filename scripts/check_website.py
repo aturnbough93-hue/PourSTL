@@ -324,6 +324,15 @@ class WebsiteChecks(unittest.TestCase):
     def test_web_catalog_stays_in_sync_with_native_recipes(self):
         subprocess.run([sys.executable, str(SITE.parent / "scripts/export_web_catalog.py"), "--check"], check=True)
 
+    def test_privacy_page_covers_each_online_assistant_choice(self):
+        choices = re.findall(
+            r'<label><input type="checkbox" id="assistant-(?:online|agent)-consent"[^>]*> ([^<]+)</label>',
+            self.sources[SITE / "try.html"],
+        )
+        self.assertEqual(len(choices), 2)
+        for choice in choices:
+            self.assertIn(f"<h3>“{choice}”</h3>", self.sources[SITE / "privacy.html"])
+
     def test_website_privacy_discloses_optional_host_analytics(self):
         privacy = self.sources[SITE / "privacy.html"]
         homepage = self.sources[SITE / "index.html"]
