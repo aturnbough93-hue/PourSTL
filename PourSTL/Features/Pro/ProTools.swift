@@ -105,8 +105,8 @@ struct ProUpsellView: View {
                 .buttonStyle(PourSecondaryButtonStyle())
                 .accessibilityLabel("Manage subscription")
                 .accessibilityAddTraits(.isButton)
-            } else if store.productsState == .restricted {
-                Text(ProStoreCopy.restricted)
+            } else if store.productsState == .restricted || store.productsState == .outsideUS {
+                Text(store.productsState == .outsideUS ? ProStoreCopy.outsideUS : ProStoreCopy.restricted)
                     .multilineTextAlignment(.center)
                 retryButton
             } else if store.productsState == .loaded {

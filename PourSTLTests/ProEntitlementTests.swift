@@ -563,6 +563,37 @@ final class ProEntitlementStoreTests: XCTestCase {
         try await checkPurchase(productID: ProProductID.yearly)
     }
 
+    func testStorefrontChangeBlocksNewPurchaseButAllowsRestore() async throws {
+        var country: String? = "USA"
+        let existing = ProTransactionSnapshot(
+            productID: ProProductID.yearly, revocationDate: nil,
+            expirationDate: Date().addingTimeInterval(3600)
+        )
+        let store = ProEntitlementStore(
+            loadEntitlements: { [existing] }, restorePurchases: {},
+            observesTransactionUpdates: false, storefrontCountry: { country }
+        )
+        defer { store.stop() }
+        try await bounded("Load US offers") { await store.loadProducts() }
+        XCTAssertEqual(store.offers.map(\.id), ProProductID.ordered)
+        country = "CAN"
+        try await bounded("Check the storefront before purchase") {
+            await store.purchase(productID: ProProductID.monthly)
+        }
+        XCTAssertEqual(store.productsState, .outsideUS)
+        XCTAssertTrue(store.products.isEmpty)
+        XCTAssertTrue(session.allTransactions().isEmpty)
+        XCTAssertFalse(store.isPro)
+        await store.restore()
+        XCTAssertEqual(store.restoreStatus, .restored)
+        XCTAssertTrue(store.isPro)
+        country = nil
+        try await bounded("Missing storefront") { await store.loadProducts() }
+        XCTAssertEqual(store.productsState, .unavailable)
+        XCTAssertTrue(store.offers.isEmpty)
+        XCTAssertTrue(store.isPro)
+    }
+
     /// Exercise Product.purchase() in the local SKTestSession. Each plan starts
     /// with a clean history so the second purchase cannot be a change of plan.
     private func checkPurchase(productID: String) async throws {

@@ -3,6 +3,7 @@
 import contextlib
 from datetime import date
 import io
+import json
 import os
 from pathlib import Path
 import unittest
@@ -40,7 +41,7 @@ class CatalogTests(unittest.TestCase):
             GROUPS: {"data": [{"id": "pro"}]},
             PLANS: {"data": [], "included": []},
         }
-        for index, (product, period) in enumerate(check.PRODUCTS.items()):
+        for index, (product, (period, _)) in enumerate(check.PRODUCTS.items()):
             self.data[PLANS]["data"].append({
                 "id": str(index),
                 "relationships": {"appStoreReviewScreenshot": {"data": {"id": str(index)}}},
@@ -48,8 +49,10 @@ class CatalogTests(unittest.TestCase):
                                "state": "APPROVED", "groupLevel": 1, "marketSettings": ["APP_STORE"]},
             })
             self.data[f"/v1/subscriptions/{index}/planAvailabilities"] = {
-                "data": [{"id": f"availability{index}", "attributes": {"planType": "UPFRONT"}}],
+                "data": [{"id": f"availability{index}", "attributes": {
+                    "planType": "UPFRONT", "availableInNewTerritories": False}}],
             }
+            self.data[f"/v1/subscriptions/{index}/introductoryOffers"] = {"data": []}
             self.data[f"/v1/subscriptions/{index}/subscriptionLocalizations"] = {
                 "data": [{"attributes": {"locale": "en-US", "state": "APPROVED",
                                          "name": ("PourSTL Pro Monthly", "PourSTL Pro Yearly")[index]}}],
@@ -63,7 +66,7 @@ class CatalogTests(unittest.TestCase):
             }
             self.data[f"/v1/subscriptions/{index}/prices"] = {
                 "data": [price("standard")],
-                "included": points(standard=("5.00", "40.00")[index]),
+                "included": points(standard=("4.99", "39.99")[index]),
             }
 
     def request(self, method, url):
@@ -75,6 +78,8 @@ class CatalogTests(unittest.TestCase):
             return self.data[path + "#next"]
         if path.endswith("/subscriptions"):
             self.assertEqual(query["include"], ["appStoreReviewScreenshot"])
+        if path.endswith("/introductoryOffers"):
+            self.assertEqual(query["filter[territory]"], ["USA"])
         if path.endswith("/prices"):
             self.assertEqual(query["filter[territory]"], ["USA"])
             self.assertEqual(query["filter[planType]"], ["UPFRONT"])
@@ -82,14 +87,20 @@ class CatalogTests(unittest.TestCase):
         return self.data[path]
 
     def catalog(self):
-        return check.check_subscriptions(self, "USA", TODAY)
+        return check.check_subscriptions(self, TODAY)
 
     def test_identifiers_match_the_app(self):
         swift = Path(__file__).resolve().parents[1] / "PourSTL/Services/ProProductID.swift"
         source = swift.read_text()
         self.assertIn(f'static let monthly = "{MONTH}"', source)
         self.assertIn(f'static let yearly = "{YEAR}"', source)
-        self.assertEqual(check.PRODUCTS, {MONTH: "ONE_MONTH", YEAR: "ONE_YEAR"})
+        self.assertEqual(check.PRODUCTS, {MONTH: ("ONE_MONTH", check.Decimal("4.99")),
+                                          YEAR: ("ONE_YEAR", check.Decimal("39.99"))})
+        fixture = json.loads((swift.parents[2] / "PourSTL.storekit").read_text())
+        self.assertEqual(fixture["settings"]["_storefront"], "USA")
+        plans = fixture["subscriptionGroups"][0]["subscriptions"]
+        self.assertEqual({p["productID"]: p["displayPrice"] for p in plans},
+                         {MONTH: "4.99", YEAR: "39.99"})
 
     def test_all_collections_paginate_and_current_price_wins(self):
         for path in (GROUPS, PLANS, "/v1/subscriptionPlanAvailabilities/availability0/availableTerritories",
@@ -97,10 +108,33 @@ class CatalogTests(unittest.TestCase):
             self.data[path + "#next"] = self.data[path]
             self.data[path] = {"data": [], "links": {"next": check.asc.API_BASE + path + "?cursor=2"}}
         self.data["/v1/subscriptions/0/prices"].update(
-            data=[price("new", "2026-06-01"), price("future", "2026-06-02")],
-            included=points(future="7.00", new="6.00"),
+            data=[price("past", "2026-05-15"), price("new", "2026-06-01"), price("future", "2026-06-02")],
+            included=points(past="2.99", future="4.99", new="4.990"),
         )
-        self.assertEqual(self.catalog(), {MONTH: "USD 6.00", YEAR: "USD 40.00"})
+        self.assertEqual(self.catalog(), {MONTH: "USD 4.99", YEAR: "USD 39.99"})
+
+    def test_reject_price_drift_and_swapped_plans(self):
+        for index, value in [(0, "4.98"), (0, "39.99"), (1, "4.99"), (1, "40.00")]:
+            page = self.data[f"/v1/subscriptions/{index}/prices"]
+            with self.subTest(index=index, value=value), patch.dict(page, included=points(standard=value)):
+                with self.assertRaisesRegex(ValueError, "US price"):
+                    self.catalog()
+
+    def test_future_price_change_requires_review(self):
+        page = self.data["/v1/subscriptions/0/prices"]
+        page["data"].append(price("future", "2026-06-02"))
+        page["included"].extend(points(future="5.99"))
+        with self.assertRaisesRegex(ValueError, "conflicting price scheduled"):
+            self.catalog()
+
+    def test_unauthorized_launch_offers(self):
+        offers = self.data["/v1/subscriptions/1/introductoryOffers"]
+        offers["data"] = [{"attributes": {"endDate": "2026-05-31"}}]
+        self.assertEqual(self.catalog()[YEAR], "USD 39.99")
+        for attrs in ({"endDate": "2026-06-01"}, {"startDate": "2026-07-01"}, {}):
+            offers["data"] = [{"attributes": attrs}]
+            with self.subTest(attrs=attrs), self.assertRaisesRegex(ValueError, "introductory offer"):
+                self.catalog()
 
     def test_reject_foreign_and_looping_pages(self):
         for link in ("https://example.org" + GROUPS, "?limit=200"):
@@ -131,6 +165,24 @@ class CatalogTests(unittest.TestCase):
     def test_territory_must_be_available_for_each_plan(self):
         self.data["/v1/subscriptionPlanAvailabilities/availability1/availableTerritories"]["data"].clear()
         with self.assertRaisesRegex(ValueError, "yearly unavailable in USA"):
+            self.catalog()
+
+    def test_reject_other_territories_even_after_usa_on_first_page(self):
+        path = "/v1/subscriptionPlanAvailabilities/availability1/availableTerritories"
+        self.data[path]["links"] = {"next": check.asc.API_BASE + path + "?cursor=2"}
+        self.data[path + "#next"] = {"data": [{"id": "CAN", "attributes": {"currency": "CAD"}}]}
+        with self.assertRaisesRegex(ValueError, "expected only USA"):
+            self.catalog()
+
+    def test_reject_automatic_expansion_installments_and_wrong_currency(self):
+        attrs = self.data["/v1/subscriptions/0/planAvailabilities"]["data"][0]["attributes"]
+        with patch.dict(attrs, availableInNewTerritories=True), self.assertRaisesRegex(ValueError, "expansion"):
+            self.catalog()
+        with patch.dict(attrs, planType="MONTHLY"), self.assertRaisesRegex(ValueError, "upfront"):
+            self.catalog()
+        path = "/v1/subscriptionPlanAvailabilities/availability0/availableTerritories"
+        self.data[path]["data"][0]["attributes"]["currency"] = "CAD"
+        with self.assertRaisesRegex(ValueError, "USD"):
             self.catalog()
 
     def test_incomplete_drafts_report_all_setup_gaps(self):

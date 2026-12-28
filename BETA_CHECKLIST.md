@@ -74,7 +74,7 @@ source review or a historical simulator run.
 
 - [ ] Verify the Paid Apps Agreement, banking and tax status in App Store Connect.
 - [ ] Attach both subscriptions and their review screenshots to the first submission. Keep release manual.
-- [ ] After review, run the [live catalog check](appstore/subscriptions/README.md#check-the-live-catalog) for every launch storefront and compare both prices with the approved prices. Record the date, territory and results alongside the sandbox evidence.
+- [ ] After review, run the [live catalog check](appstore/subscriptions/README.md#check-the-live-catalog). Confirm US-only availability, no automatic expansion, $4.99 monthly and $39.99 yearly. Record the date and results alongside the sandbox evidence.
 
 ## Security / Privacy
 - [ ] No API keys or secrets in source

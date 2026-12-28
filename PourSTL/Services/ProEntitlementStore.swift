@@ -50,6 +50,7 @@ final class ProEntitlementStore {
     private let now: () -> Date
     private let loadEntitlements: () async -> [ProTransactionSnapshot]
     private let restorePurchases: () async throws -> Void
+    private let storefrontCountry: () async -> String?
     private let observesTransactionUpdates: Bool
 
     init(
@@ -57,12 +58,14 @@ final class ProEntitlementStore {
         loadEntitlements: (() async -> [ProTransactionSnapshot])? = nil,
         restorePurchases: (() async throws -> Void)? = nil,
         observesTransactionUpdates: Bool = true,
-        periodEndCheckLimit: Duration = .seconds(10)
+        periodEndCheckLimit: Duration = .seconds(10),
+        storefrontCountry: @escaping () async -> String? = { await Storefront.current?.countryCode }
     ) {
         self.now = now
         self.periodEndCheckLimit = periodEndCheckLimit
         self.loadEntitlements = loadEntitlements ?? { await Self.currentEntitlements() }
         self.restorePurchases = restorePurchases ?? { try await AppStore.sync() }
+        self.storefrontCountry = storefrontCountry
         self.observesTransactionUpdates = observesTransactionUpdates
     }
 
@@ -122,14 +125,26 @@ final class ProEntitlementStore {
         hasStarted = false
     }
 
+    /// StoreKit identifies the customer's App Store, independent of device
+    /// language or location. Only new sales depend on the storefront.
+    private func canOfferSubscriptions() async -> Bool {
+        if !AppStore.canMakePayments {
+            productsState = .restricted
+        } else if let country = await storefrontCountry() {
+            if country == "USA" { return true }
+            productsState = .outsideUS
+        } else {
+            productsState = .unavailable
+        }
+        products = []
+        return false
+    }
+
     func loadProducts() async {
         guard productsState != .loading else { return }
         products = []
-        guard AppStore.canMakePayments else {
-            productsState = .restricted
-            return
-        }
         productsState = .loading
+        guard await canOfferSubscriptions() else { return }
         do {
             let loaded = try await Product.products(for: ProProductID.ordered)
             products = Self.subscriptionOffers(loaded)
@@ -147,13 +162,10 @@ final class ProEntitlementStore {
             Haptics.error()
             return
         }
-        guard AppStore.canMakePayments else {
-            products = []
-            productsState = .restricted
-            return
-        }
         var transactionToFinish: Transaction?
         await performPurchase {
+            // A customer may have switched App Store accounts with the sheet open.
+            guard await canOfferSubscriptions() else { return .offerUnavailable }
             switch try await product.purchase() {
             case .success(let verification):
                 guard let transaction = Self.verifiedSubscription(verification) else {
@@ -184,6 +196,8 @@ final class ProEntitlementStore {
         notice = nil
         do {
             switch try await purchase() {
+            case .offerUnavailable:
+                purchaseStatus = .idle
             case .verified(let transaction):
                 applyVerifiedTransaction(transaction)
                 let unlocks = ProEntitlementDecision.isActive(
