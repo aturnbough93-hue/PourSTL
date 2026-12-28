@@ -173,7 +173,7 @@ test('opening a recipe gives exact scaled measures from the page, not from the m
   assert.equal(seen.state.unit, 'ml');
   assert.equal(result.drink, 'Negroni');
   assert.equal(result.servings, 4);
-  assert.ok(result.measures.includes('118.294 ml Gin'));
+  assert.ok(result.measures.includes('118 ml Gin'));
   assert.deepEqual(result.missing, ['Sweet Vermouth']);
   const [card] = seen.shown;
   assert.equal(card.type, 'recipe');

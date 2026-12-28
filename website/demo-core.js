@@ -229,13 +229,24 @@
     return Number(value.toFixed(3)).toString();
   }
 
+  // Round for display as the iPhone app does: ounces to the quarter, milliliters
+  // to the whole number, or to the half below ten.
+  function displayVolume(value, unit) {
+    if (unit === 'ml') return value >= 10 ? Math.round(value) : Math.round(value * 2) / 2;
+    const quarters = Math.round(value * 4) / 4;
+    return quarters === 0 && value > 0 ? Math.round(value * 100) / 100 : quarters;
+  }
+
   function formatMeasure(amount, unit, servings, preference) {
-    if (!Number.isFinite(amount) || amount < 0) return '—';
-    const scaled = amount * boundedServings(servings);
+    return measureText(amount * boundedServings(servings), unit, preference);
+  }
+
+  function measureText(scaled, unit, preference) {
+    if (!Number.isFinite(scaled) || scaled < 0) return '—';
     if (volumeUnits.includes(unit)) {
       const target = preference === 'ml' ? 'ml' : 'oz';
       const factor = unit === target ? 1 : unit === 'oz' ? 29.5735 : 1 / 29.5735;
-      return formatNumber(scaled * factor) + ' ' + target;
+      return formatNumber(displayVolume(scaled * factor, target)) + ' ' + target;
     }
     if (unit === 'topUp') return 'to top';
     if (unit === 'rinse' && scaled === 0) return 'rinse';
@@ -311,7 +322,7 @@
 
   return {
     inventory, recipes, units, starterInventory, maxCustomRecipes, defaults, validateState,
-    validateRecipe, resolveRecipe, listIngredients, ingredientID, ingredientName, alwaysAvailable, matchesIngredient, otherIngredientName, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
+    validateRecipe, resolveRecipe, listIngredients, ingredientID, ingredientName, alwaysAvailable, matchesIngredient, otherIngredientName, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure, measureText,
     addIngredient, addMissing, removeShoppingItem, purchase, recipeText, shoppingText, stockedSwap, canMakeWithSwaps,
   };
 });

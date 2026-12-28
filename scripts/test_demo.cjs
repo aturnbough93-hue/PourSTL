@@ -256,9 +256,22 @@ test('bars and lists saved under the old names keep their bottles and the recipe
   }
 });
 
+test('measures are rounded the way the iPhone app rounds them', () => {
+  for (const [amount, unit, preference, shown] of [
+    [50, 'ml', 'oz', '1.75 oz'], [15, 'ml', 'oz', '0.5 oz'], [60, 'ml', 'oz', '2 oz'], [0.74, 'oz', 'oz', '0.75 oz'],
+    [2.5, 'ml', 'oz', '0.08 oz'], [7.4, 'ml', 'ml', '7.5 ml'], [45, 'ml', 'ml', '45 ml'], [2, 'oz', 'ml', '59 ml'],
+  ]) assert.equal(Demo.formatMeasure(amount, unit, 1, preference), shown);
+  for (const line of Demo.recipes.flatMap(recipe => recipe.ingredients).filter(item => ['oz', 'ml'].includes(item.unit))) {
+    assert.match(Demo.formatMeasure(line.amount, line.unit, 1, 'oz'), /^(?:\d+(?:\.25|\.5|\.75)?|0\.\d\d?) oz$/);
+    assert.match(Demo.formatMeasure(line.amount, line.unit, 1, 'ml'), /^(?:\d+|\d\.5) ml$/);
+  }
+  const scaled = Assistant.answer('Scale the Negroni for 3', { ...Demo.defaults(), unit: 'ml' });
+  assert.match(scaled.text, /89 ml Gin/);
+});
+
 test('scaling and conversion retain small/countable native units', () => {
-  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59.147 ml');
-  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '66.54 ml');
+  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59 ml');
+  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '67 ml');
   assert.equal(Demo.formatMeasure(2.5, 'oz', 2, 'oz'), '5 oz');
   assert.equal(Demo.formatMeasure(29.5735, 'ml', 1, 'oz'), '1 oz');
   assert.equal(Demo.formatMeasure(3, 'dash', 2, 'ml'), '6 dashes');
@@ -272,7 +285,7 @@ test('scaling and conversion retain small/countable native units', () => {
 test('copied recipe text includes selected quantities, optional items, and full instructions', () => {
   const text = Demo.recipeText('old-fashioned', 2, 'ml');
   assert.match(text, /Old Fashioned — 2 servings/);
-  assert.match(text, /118\.294 ml Bourbon/);
+  assert.match(text, /118 ml Bourbon/);
   assert.match(text, /6 dashes Angostura Bitters/);
   assert.match(text, /2 twists Orange Twist \(optional\)/);
   assert.match(text, /Muddle until dissolved/);
