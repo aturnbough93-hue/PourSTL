@@ -1,7 +1,7 @@
 name = "pourstl-bar-assistant"
 main = "src/index.ts"
 compatibility_date = "2026-11-05"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "enable_abortsignal_rpc"]
 send_metrics = false
 workers_dev = false
 preview_urls = false
@@ -18,3 +18,15 @@ enabled = false
 
 [observability.traces]
 enabled = false
+
+# Production MUST remain disabled until explicit reviewed quota/provider approval.
+[vars]
+BAR_ASSISTANT_ENABLED = "false"
+
+[[durable_objects.bindings]]
+name = "BAR_ASSISTANT_QUOTA"
+class_name = "BartenderQuota"
+
+[[migrations]]
+tag = "bartender-quota-v1"
+new_sqlite_classes = ["BartenderQuota"]

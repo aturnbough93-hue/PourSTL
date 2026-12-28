@@ -1,6 +1,9 @@
 # PourSTL Bar Assistant Worker
 
-The Worker answers general cocktail and bartending questions through Workers AI.
+The Worker routes general cocktail and bartending questions through the isolated
+OmniAgent inference policy and a server-selected Workers AI adapter. The
+checked-in deployment configuration defaults OFF; this candidate is not a
+deployed or customer-facing integration.
 The Bar Assistant in both the iPhone app and PourSTL Web uses local rules.
 Neither app calls the Worker, and it has no access to either app's stored data.
 Each accepted API question starts a single model turn without conversation history.
@@ -9,7 +12,11 @@ Each accepted API question starts a single model turn without conversation histo
 
 Send a `POST /v1/assistant/turn` with `Content-Type: application/json` and an
 `Authorization: Bearer <token>` header. Keep the token in a trusted server or
-operator environment. Use a random UUIDv4 as `conversationId`. The ID is
+operator environment. The trusted gateway must supply `X-Pour-Actor-ID` (opaque
+server-issued UUIDv4), `X-Pour-Request-ID` (unique UUIDv4 retained across retries),
+and `X-Pour-Request-Day` (UTC date, YYYY-MM-DD). Never trust client-supplied actor
+or request headers; gateway identity, rate/abuse checks, and consent are
+separate required gates. Use a random UUIDv4 as `conversationId`. The ID is
 validated for compatibility but is not propagated into tracing or model context.
 The question can be up to 2,000 characters. The JSON body can be up to 8 KiB.
 
@@ -22,6 +29,43 @@ The question can be up to 2,000 characters. The JSON body can be up to 8 KiB.
 
 The response is JSON with an `answer` string. The conversation ID is validated only.
 Answer generation uses the current question.
+
+## OmniAgent policy and durable admission
+
+`src/bartender-inference.mjs` is vendored byte-for-byte from
+[OmniAgent commit 659608a2](https://github.com/aturnbough93-hue/omniagent/blob/659608a23111dbe52b967dae63c873757aee0fc3/src/bartender-inference.mjs),
+Git blob `64007f9748141d2d3c299110f9e72fa45007c334`. No runtime GitHub dependency.
+The declared TS interface describes the local adapter contract; the original
+policy file must not be reformatted. The fixed Workers AI model receives only
+the policy system prompt, bounded question/output limit and abort signal;
+there are no tools, admin capabilities or automatic fallback/provider retries.
+
+`BartenderQuota` uses a private SQLite Durable Object namespace, one instance
+per UTC day. It transactionally reserves one request, system+question UTF-8
+bytes and the full maximum output-token budget against both actor and global
+counters. Duplicate request IDs across actors are denied for that day; denied
+or timed-out attempts are never refunded. A retry must preserve the original
+request ID and day; stale day headers are rejected. The gateway must never
+reissue old retries under a new request identity. Ledger stores opaque UUID
+keys, counts and no prompts/answers; cleanup alarm deletes each day's records
+after the following UTC day. Actual provider-side cost is **not** inferred
+from these conservative admission units.
+
+Activation requires all seven explicit settings: `BAR_ASSISTANT_ENABLED`
+exactly `true`, and positive decimal limits in
+`BAR_ASSISTANT_GLOBAL_REQUESTS`, `BAR_ASSISTANT_GLOBAL_INPUT_BYTES`,
+`BAR_ASSISTANT_GLOBAL_OUTPUT_TOKENS`, `BAR_ASSISTANT_ACTOR_REQUESTS`,
+`BAR_ASSISTANT_ACTOR_INPUT_BYTES`, `BAR_ASSISTANT_ACTOR_OUTPUT_TOKENS`.
+Actor limits cannot exceed global; caps must be selected only after actual
+provider quota/cost, retention and authorization review. Missing, invalid,
+zero or out-of-range configuration, missing bindings, ledger errors, duplicate
+admissions, and timeouts fail closed. `enable_abortsignal_rpc` is explicit
+because the pinned Workers runtime otherwise rejects the policy's cancellation
+signal at the AI service boundary.
+
+The new Durable Object binding/migration would create production resources if
+deployed: **do not deploy or enable without the separate deployment and
+provider-usage approvals**. No public gateway or client wiring is included.
 
 ## Local validation
 
@@ -44,8 +88,7 @@ AI SDK telemetry is explicitly disabled, including recording inputs and outputs.
 The Worker does not wrap model calls in Agents observability or pass the
 conversation ID to telemetry. Wrangler disables Worker observability, logs and
 traces by default. Provider warnings are suppressed, and provider errors return
-a generic response and are not logged
-by this application.
+a generic response and are not logged by this application.
 
 The question still goes to the configured Workers AI provider for inference.
 These settings do not establish provider-side retention, account-level
