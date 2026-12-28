@@ -956,7 +956,7 @@ dialog p {
   max-height: 90vh;
   max-height: min(90dvh, 760px);
   padding: 20px;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 #assistant-dialog[open] {
@@ -982,11 +982,16 @@ dialog p {
 .assistant-log {
   flex: 1 1000 auto;
   min-height: 170px;
+  min-height: min(170px, 34vh);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 4px 2px;
+}
+
+.assistant-log > * {
+  flex: none;
 }
 
 .assistant-empty {
@@ -1092,8 +1097,9 @@ dialog p {
 
 .assistant-action {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
   min-height: 44px;
   padding: 6px 14px;
 }
@@ -1108,7 +1114,7 @@ dialog p {
 }
 
 .assistant-action > span:first-of-type {
-  flex: 1 1 auto;
+  flex: 1 1 150px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1176,11 +1182,17 @@ dialog p {
   gap: 8px;
 }
 
+/* On a very short screen the rest of the dialog scrolls behind the question box. */
 .assistant-form {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   flex: none;
   display: flex;
   gap: 8px;
   align-items: center;
+  padding: 6px 0;
+  background: var(--panel);
 }
 
 .assistant-form input {

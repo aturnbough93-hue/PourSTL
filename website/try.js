@@ -778,6 +778,7 @@
   let agent = null;
   let agentRun = null;
   let agentFailures = 0;
+  let agentChosen = false; // Kept for this visit only, so reopening does not ask again.
   let sessionWaiter = null;
   let focusAfterClose = null;
 
@@ -794,6 +795,16 @@
   // Once OmniAgent is on, the conversation takes the space of the explanations.
   function showAgentMode() {
     assistantDialog.classList.toggle('is-agent', agentMode());
+  }
+
+  // Ticks both choices again for a visitor who left OmniAgent on. Nothing is
+  // sent, and the browser is not checked, until something is asked.
+  function restoreAgentChoice() {
+    if (!agentChosen || assistantAgentOption.hidden || agentMode()) return;
+    assistantOnlineConsent.checked = true;
+    assistantAgentConsent.checked = true;
+    showAgentMode();
+    if (!assistantTurns.length) renderAssistant();
   }
 
   function setOnlineOption(ready, sitekey = null, keepConsent = false) {
@@ -889,6 +900,7 @@
     if (epoch !== assistantEpoch || !assistantOpen) return;
     agentOffered = Boolean(reply) && Object.keys(reply).length === 1 && reply.agent === true;
     assistantAgentOption.hidden = !agentOffered || assistantOnlineOption.hidden;
+    restoreAgentChoice();
   }
 
   async function probeOnlineCapability(issued = false, keepConsent = issued) {
@@ -1451,8 +1463,18 @@
   }
 
   function agentConsentChanged() {
-    if (!assistantAgentConsent.checked) agentRun?.controller.abort();
-    else if (!assistantOnlineConsent.checked) {
+    agentChosen = assistantAgentConsent.checked;
+    if (!agentChosen) {
+      agentRun?.controller.abort();
+      if (!onlineReady && !challenge) {
+        // Without a session the first choice alone would do nothing.
+        assistantOnlineConsent.checked = false;
+        if (!challengeSitekey) {
+          setOnlineOption(false);
+          setOnlineBusy(false, 'Online session expired. Local assistant remains available.');
+        }
+      }
+    } else if (!assistantOnlineConsent.checked) {
       assistantOnlineConsent.checked = true;
       onlineConsentChanged();
     }
@@ -1484,7 +1506,7 @@
       if (typeof assistantDialog.showModal === 'function') assistantDialog.showModal();
       else assistantDialog.setAttribute('open', '');
       assistantInput?.focus();
-      void probeOnlineCapability();
+      void probeOnlineCapability().then(restoreAgentChoice);
       void probeAgent();
     });
     $('close-assistant')?.addEventListener('click', () => closeAssistant());

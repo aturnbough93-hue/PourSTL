@@ -1252,7 +1252,7 @@ function fixtureOnline({ secureContext = true, capability = { enabled: true, ses
     }
   });
   return {
-    page, sent, telemetry, agentSent,
+    page, sent, telemetry, agentSent, stopOffering() { agent = false; },
     el: id => page.byId.get(id),
     open() { this.el('open-assistant').listeners.get('click')[0](); },
     consent(on) { this.el('assistant-online-consent').checked = on; this.el('assistant-online-consent').listeners.get('change')[0](); },
@@ -1713,6 +1713,63 @@ test('a request refused because the session lapsed early is verified and sent on
   const [first, second] = f.turns();
   assert.notEqual(first.requestId, second.requestId);
   assert.deepEqual(first.turn, second.turn);
+});
+
+test('the bar option stays on for the visit until the visitor turns it off, and opening sends nothing', async () => {
+  const f = await fixtureAgent({ replies: [calls(['open_recipe', { drink: 'Negroni' }]), { answer: 'Here it is.' }, { answer: 'Any time.' }] }).start();
+  f.ask('Show me the Negroni'); await settle();
+  press(f.log(), 'View recipe'); await settle();
+  assert.equal(f.last().className, 'assistant-empty');
+  f.open();
+  assert.equal(f.el('assistant-agent-consent').checked, false, 'not before the server offers it again');
+  await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  assert.match(allText(f.log()), /Ask OmniAgent to do it/);
+  assert.equal(f.turns().length, 2);
+  f.ask('Thanks'); await settle();
+  assert.deepEqual(f.turns()[2].turn.history, [], 'the closed conversation is gone');
+  f.allow(false);
+  f.close(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  assert.equal(f.el('assistant-online-consent').checked, false);
+
+  const g = await fixtureAgent().start();
+  g.close(); g.stopOffering(); g.open(); await settle();
+  assert.equal(g.el('assistant-agent-option').hidden, true);
+  assert.equal(g.el('assistant-online-consent').checked, false);
+});
+
+test('reopening after the session ended checks the browser only once something is asked', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'Hello again.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.close(); f.expired(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  assert.equal(f.widgets.length, 1);
+  f.ask('Hi'); await settle();
+  assert.equal(f.widgets.length, 2);
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.match(allText(f.last()), /Hello again\./);
+});
+
+test('turning the bar option off without a session leaves no ticked choice that does nothing', async () => {
+  const f = withAgent(fixtureChallenge, {});
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  [...f.page.timeouts.values()].at(-1)();
+  f.allow(false);
+  assert.equal(f.el('assistant-online-option').hidden, true);
+  assert.match(f.el('assistant-online-status').textContent, /session expired/i);
+
+  f.close(); f.expired(); f.open(); await settle();
+  f.allow(); f.close(); f.open(); await settle();
+  f.allow(false);
+  assert.equal(f.el('assistant-online-consent').checked, false);
+  f.consent(true);
+  assert.equal(f.el('assistant-challenge-widget').hidden, false);
 });
 
 test('asking while the browser check is still running waits for it', async () => {
