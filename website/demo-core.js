@@ -1,20 +1,18 @@
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./recipe-catalog.js'));
+    module.exports = factory(require('./recipe-catalog.js'), require('./ingredient-names.js'));
   } else {
-    root.PourWeb = factory(pourRecipeCatalog);
+    root.PourWeb = factory(pourRecipeCatalog, pourIngredientNames);
   }
-})(globalThis, function (catalog) {
+})(globalThis, function (catalog, ingredientNames) {
   'use strict';
 
-  const legacyIngredientIDs = new Map([['rye', 'rye-whiskey']]);
-  const ingredientAliases = new Map([
-    ...legacyIngredientIDs,
-    ['london-dry-gin', 'gin'], ['blanco-tequila', 'tequila'],
-    ['sugar-cube', 'sugar-cubes'], ['mint-leaves', 'mint'],
-    ['angostura', 'angostura-bitters'], ['peychauds', 'peychauds-bitters'],
-  ]);
+  // One bottle, one ID: brands, styles and spellings the iPhone app counts as the same ingredient.
+  const ingredientAliases = new Map(Object.entries(ingredientNames)
+    .flatMap(([id, others]) => [id, ...others].map(name => [name, id])));
+  const nameModifiers = ['fresh-', 'chilled-', 'dry-', 'sweet-', 'premium-'];
+  const alwaysAvailable = new Set(['ice', 'water']);
   const volumeUnits = ['oz', 'ml'];
   const swaps = {
     'lemon-juice': ['lime-juice', 'Lime juice'],
@@ -38,20 +36,35 @@
     return String(value || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
   }
 
+  function slug(name) {
+    return normalize(name).replace(/['’]/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  }
+
   function ingredientID(name) {
-    const id = normalize(name).replace(/['’]/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-    return ingredientAliases.get(id) || id;
+    const id = slug(name);
+    if (ingredientAliases.has(id)) return ingredientAliases.get(id);
+    const modifier = nameModifiers.find(word => id.startsWith(word) && ingredientAliases.has(id.slice(word.length)));
+    return modifier ? ingredientAliases.get(id.slice(modifier.length)) : id;
+  }
+
+  function titled(id) {
+    const special = { 'creme-de-cacao': 'Crème de Cacao', pimms: 'Pimm’s' };
+    return Object.hasOwn(special, id) ? special[id]
+      : id.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   }
 
   const recipes = catalog.map(recipe => ({
     ...recipe,
     ingredients: recipe.ingredients.map(line => ({ ...line, id: ingredientID(line.name) })),
   })).sort((a, b) => Number(b.id === 'negroni') - Number(a.id === 'negroni') || a.name.localeCompare(b.name));
+  // My Bar shows the plain name, not whichever brand a recipe happens to use.
   const catalogNames = new Map();
-  for (const recipe of recipes) {
-    for (const line of recipe.ingredients) {
-      if (!catalogNames.has(line.id)) catalogNames.set(line.id, line.name);
-    }
+  for (const { name } of catalog.flatMap(recipe => recipe.ingredients)) {
+    const id = ingredientID(name);
+    if (slug(name) === id && !catalogNames.has(id)) catalogNames.set(id, name);
+  }
+  for (const { id } of recipes.flatMap(recipe => recipe.ingredients)) {
+    if (!catalogNames.has(id)) catalogNames.set(id, titled(id));
   }
 
   const recipeIDs = new Set(recipes.map(recipe => recipe.id));
@@ -64,10 +77,21 @@
     };
   }
 
-  function cleanIDs(value, allowed, legacyIDs) {
+  function cleanIDs(value, allowed, currentID = id => id) {
     if (!Array.isArray(value)) return [];
-    return [...new Set(value.filter(id => typeof id === 'string')
-      .map(id => legacyIDs?.get(id) ?? id).filter(id => allowed.has(id)))];
+    return [...new Set(value.filter(id => typeof id === 'string').map(currentID).filter(id => allowed.has(id)))];
+  }
+
+  // Saved lists may use an ingredient's older ID; keep every recipe each item is for.
+  function cleanSources(value) {
+    const sources = new Map();
+    for (const [key, names] of value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : []) {
+      if (!Array.isArray(names)) continue;
+      const id = ingredientID(key);
+      const known = sources.get(id) || [];
+      sources.set(id, [...new Set([...known, ...names.slice(0, 250).map(name => boundedText(name, 80)).filter(Boolean)])].slice(0, 250));
+    }
+    return sources;
   }
 
   function boundedServings(value) {
@@ -125,17 +149,13 @@
     }
     const allNames = new Map([...catalogNames, ...addedNames]);
     const allRecipes = new Set([...recipeIDs, ...customRecipes.keys()]);
-    const stocked = cleanIDs(raw.inventory, allNames, legacyIngredientIDs);
-    const shopping = cleanIDs(raw.shopping, allNames, legacyIngredientIDs);
+    const stocked = cleanIDs(raw.inventory, allNames, ingredientID);
+    const shopping = cleanIDs(raw.shopping, allNames, ingredientID);
     const pending = raw.version === 1 ? shopping.filter(id => !stocked.includes(id)) : shopping;
+    const sources = cleanSources(raw.shoppingRecipes);
     return {
       version: 2, inventory: stocked, shopping: pending,
-      shoppingRecipes: Object.fromEntries(pending.flatMap(id => {
-        const names = raw.shoppingRecipes?.[id];
-        if (!Array.isArray(names)) return [];
-        const sources = [...new Set(names.slice(0, 250).map(name => boundedText(name, 80)).filter(Boolean))];
-        return sources.length ? [[id, sources]] : [];
-      })),
+      shoppingRecipes: Object.fromEntries(pending.flatMap(id => sources.get(id)?.length ? [[id, sources.get(id)]] : [])),
       servings: boundedServings(raw.servings), unit: raw.unit === 'ml' ? 'ml' : 'oz',
       selected: allRecipes.has(raw.selected) ? raw.selected : fallback.selected,
       customRecipes: [...customRecipes.values()], ingredientNames: [...addedNames.values()],
@@ -148,6 +168,19 @@
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  function otherIngredientName(item, query) {
+    const words = slug(query).replace(/-/g, ' ');
+    if (!words || slug(item.name).replace(/-/g, ' ').includes(words)) return null;
+    const other = (Object.hasOwn(ingredientNames, item.id) ? ingredientNames[item.id] : [])
+      .find(name => name.replace(/-/g, ' ').includes(words));
+    return other ? titled(other) : null;
+  }
+
+  function matchesIngredient(item, query) {
+    const words = slug(query).replace(/-/g, ' ');
+    return !words || slug(item.name).replace(/-/g, ' ').includes(words) || otherIngredientName(item, query) !== null;
+  }
+
   function resolveRecipe(recipe, customRecipes = []) {
     if (recipe?.ingredients) return recipe;
     return [...recipes, ...customRecipes].find(item => item.id === recipe);
@@ -156,7 +189,7 @@
   function matchRecipe(recipe, stockIDs) {
     const spec = resolveRecipe(recipe);
     if (!spec) return { canMake: false, missing: [], optionalMissing: [] };
-    const stocked = new Set(stockIDs);
+    const stocked = new Set([...stockIDs, ...alwaysAvailable]);
     const missing = spec.ingredients.filter(item => !item.optional && !stocked.has(item.id));
     const optionalMissing = spec.ingredients.filter(item => item.optional && !stocked.has(item.id));
     return { canMake: missing.length === 0, missing, optionalMissing };
@@ -274,7 +307,7 @@
 
   return {
     inventory, recipes, units, starterInventory, maxCustomRecipes, defaults, validateState,
-    validateRecipe, resolveRecipe, listIngredients, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
+    validateRecipe, resolveRecipe, listIngredients, ingredientID, alwaysAvailable, matchesIngredient, otherIngredientName, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
     addIngredient, addMissing, removeShoppingItem, purchase, recipeText, shoppingText, stockedSwap, canMakeWithSwaps,
   };
 });

@@ -16,59 +16,6 @@
     'Scale the Negroni for 4',
   ];
 
-  const EXTRA_ALIASES = new Map([
-    ['beefeater', 'gin'],
-    ['tanqueray', 'gin'],
-    ['bombay sapphire', 'gin'],
-    ['hendricks', 'gin'],
-    ['london dry gin', 'gin'],
-    ['dry gin', 'gin'],
-    ['plymouth gin', 'gin'],
-    ['titos', 'vodka'],
-    ['grey goose', 'vodka'],
-    ['absolut', 'vodka'],
-    ['makers mark', 'bourbon'],
-    ['buffalo trace', 'bourbon'],
-    ['bulleit bourbon', 'bourbon'],
-    ['wild turkey', 'bourbon'],
-    ['woodford reserve', 'bourbon'],
-    ['rye', 'rye-whiskey'],
-    ['rittenhouse', 'rye-whiskey'],
-    ['sazerac rye', 'rye-whiskey'],
-    ['bulleit rye', 'rye-whiskey'],
-    ['jameson', 'irish-whiskey'],
-    ['bushmills', 'irish-whiskey'],
-    ['bacardi', 'white-rum'],
-    ['light rum', 'white-rum'],
-    ['silver rum', 'white-rum'],
-    ['blanco tequila', 'tequila'],
-    ['silver tequila', 'tequila'],
-    ['reposado tequila', 'tequila'],
-    ['patron', 'tequila'],
-    ['espolon', 'tequila'],
-    ['cointreau', 'triple-sec'],
-    ['grand marnier', 'triple-sec'],
-    ['combier', 'triple-sec'],
-    ['carpano antica', 'sweet-vermouth'],
-    ['rosso vermouth', 'sweet-vermouth'],
-    ['dolin rouge', 'sweet-vermouth'],
-    ['dolin dry', 'dry-vermouth'],
-    ['noilly prat', 'dry-vermouth'],
-    ['fresh lime juice', 'lime-juice'],
-    ['lime', 'lime-juice'],
-    ['fresh lemon juice', 'lemon-juice'],
-    ['lemon', 'lemon-juice'],
-    ['rich simple syrup', 'simple-syrup'],
-    ['sugar syrup', 'simple-syrup'],
-    ['angostura', 'angostura-bitters'],
-    ['peychauds', 'peychauds-bitters'],
-    ['club soda', 'soda-water'],
-    ['sparkling water', 'soda-water'],
-    ['seltzer', 'soda-water'],
-  ]);
-
-  const ASSUMED_AVAILABLE = new Set(['ice', 'water', 'crushed-ice', 'hot-water']);
-
   const STAND_INS = {
     gin: ['vodka'],
     vodka: ['gin'],
@@ -102,11 +49,6 @@
     milk: ['cream'],
     'angostura-bitters': ['orange-bitters'],
     'orange-bitters': ['angostura-bitters'],
-    'triple-sec': ['orange-curacao'],
-    'orange-curacao': ['triple-sec'],
-    prosecco: ['champagne', 'sparkling-wine'],
-    champagne: ['prosecco', 'sparkling-wine'],
-    'sparkling-wine': ['prosecco', 'champagne'],
   };
 
   const DIETARY_MARKERS = [
@@ -448,16 +390,6 @@
     return { type: 'unrecognized' };
   }
 
-  function canonicalID(raw) {
-    const cleaned = cleanText(raw);
-    const slug = cleaned.replace(/\s+/g, '-');
-    const catalogMatch = App.inventory.find(item => item.id === slug);
-    if (catalogMatch) return catalogMatch.id;
-    if (EXTRA_ALIASES.has(cleaned)) return EXTRA_ALIASES.get(cleaned);
-    if (EXTRA_ALIASES.has(slug)) return EXTRA_ALIASES.get(slug);
-    return slug;
-  }
-
   function titled(raw) {
     return String(raw || '')
       .replace(/-/g, ' ')
@@ -614,10 +546,10 @@
     let focusIds = [];
     if (focus) {
       const parts = focus.split(' and ').map(p => p.trim()).filter(Boolean);
-      focusIds = parts.map(part => canonicalID(part));
+      focusIds = parts.map(part => App.ingredientID(part));
       if (focusIds.length) {
         pool = recipes.filter(recipe => focusIds.every(cid => (
-          recipe.ingredients.some(line => line.id === cid || canonicalID(line.name) === cid)
+          recipe.ingredients.some(line => line.id === cid || App.ingredientID(line.name) === cid)
         )));
       }
       if (!pool.length) {
@@ -629,7 +561,7 @@
       const base = App.matchRecipe(recipe, state.inventory);
       if (!focusIds.length) return { recipe, ...base };
       const missingFocusOptional = base.optionalMissing.filter(line => (
-        focusIds.includes(line.id) || focusIds.includes(canonicalID(line.name))
+        focusIds.includes(line.id) || focusIds.includes(App.ingredientID(line.name))
       ));
       if (!missingFocusOptional.length) return { recipe, ...base };
       const missing = [...base.missing, ...missingFocusOptional];
@@ -671,7 +603,7 @@
     const recipes = allRecipes(state);
     const names = ingredientNameMap(state);
     const stocked = new Set(state.inventory);
-    const cid = canonicalID(rawIngredient);
+    const cid = App.ingredientID(rawIngredient);
     const display = titled(rawIngredient);
     const canonicalDisplay = displayName(cid, names);
     const lines = [];
@@ -688,7 +620,7 @@
       }
       if (hit.kind === 'one') {
         resolvedRecipe = hit.recipe;
-        const used = hit.recipe.ingredients.some(line => line.id === cid || canonicalID(line.name) === cid);
+        const used = hit.recipe.ingredients.some(line => line.id === cid || App.ingredientID(line.name) === cid);
         if (used) {
           lines.push(hit.recipe.name + ' uses ' + (cid === cleanText(rawIngredient).replace(/\s+/g, '-') ? display : canonicalDisplay) + '.');
         } else {
@@ -715,7 +647,7 @@
       }
     }
 
-    if (ASSUMED_AVAILABLE.has(cid)) {
+    if (App.alwaysAvailable.has(cid)) {
       lines.push(canonicalDisplay + ' is treated as already on hand.');
     } else if (stocked.has(cid) || stocked.has(normalizedSlug)) {
       lines.push(display + ' is in your bar.');

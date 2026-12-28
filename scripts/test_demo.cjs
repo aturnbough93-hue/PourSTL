@@ -66,7 +66,7 @@ test('new bars start empty and the starter bar can make a Negroni without garnis
   const match = Demo.matchRecipe('negroni', Demo.starterInventory);
   assert.equal(match.canMake, true);
   assert.deepEqual(match.missing, []);
-  assert.deepEqual(match.optionalMissing.map(item => item.id), ['orange-twist']);
+  assert.deepEqual(match.optionalMissing.map(item => item.id), ['orange']);
 });
 
 test('shopping text groups pending items and retains multiple source recipes without duplicate entries', () => {
@@ -189,6 +189,73 @@ test('saved Rye in My Bar survives reloading as rye whiskey', () => {
   assert.deepEqual(Demo.addMissing(reloaded, 'manhattan').shopping, []);
 });
 
+test('an ordinary home bar can make the classics whatever name a recipe gives the bottle', () => {
+  let bar = Demo.defaults();
+  for (const name of ['Gin', 'Bourbon', 'White Rum', 'Tequila', 'Triple Sec', 'Sweet Vermouth', 'Dry Vermouth', 'Lime Juice',
+    'Lemon Juice', 'Simple Syrup', 'Soda Water', 'Tonic Water', 'Angostura Bitters', 'Grenadine', 'Orgeat', 'Sugar']) {
+    bar = Demo.addIngredient(bar, name, 'inventory');
+  }
+  for (const id of ['margarita', 'old-fashioned', 'gin-tonic', 'john-collins', 'bacardi-cocktail', 'gin-fizz', 'tom-collins']) {
+    const recipe = Demo.resolveRecipe(id);
+    assert.ok(recipe, id);
+    assert.deepEqual(Demo.matchRecipe(recipe, bar.inventory).missing.map(line => line.name), [], id);
+  }
+});
+
+test('My Bar lists a bottle once, under a plain name, and finds it by its other names', () => {
+  const listed = Demo.listIngredients(Demo.defaults());
+  const named = id => listed.find(item => item.id === id)?.name;
+  for (const [id, name] of [['orange-liqueur', 'Orange Liqueur'], ['angostura-bitters', 'Angostura Bitters'], ['bourbon', 'Bourbon'],
+    ['lime-juice', 'Lime Juice'], ['elderflower-liqueur', 'Elderflower Liqueur'], ['aged-rum', 'Aged Rum'],
+    ['creme-de-cacao', 'Crème de Cacao'], ['pimms', 'Pimm’s']]) assert.equal(named(id), name);
+  for (const duplicate of ['bourbon-whiskey', 'club-soda', 'tonic', 'triple-sec', 'cointreau', 'angostura-aromatic-bitters', 'grenadine-syrup',
+    'orgeat-syrup', 'maraschino', 'light-rum', 'tequila-blanco', 'scotch-whiskey']) assert.equal(named(duplicate), undefined, duplicate);
+  const find = query => listed.filter(item => Demo.matchesIngredient(item, query)).map(item => item.id);
+  assert.deepEqual(find('Cointreau'), ['orange-liqueur']);
+  assert.deepEqual(find('st. germain'), ['elderflower-liqueur']);
+  assert.ok(find('campari').includes('campari'));
+  assert.equal(find('  ').length, listed.length);
+  assert.deepEqual(find('nothing like this'), []);
+  assert.equal(Demo.otherIngredientName(listed.find(item => item.id === 'orange-liqueur'), 'cointreau'), 'Cointreau');
+  assert.equal(Demo.otherIngredientName(listed.find(item => item.id === 'orange-liqueur'), 'orange'), null);
+});
+
+test('brands and spellings people type count as the bottle recipes ask for', () => {
+  let bar = Demo.defaults();
+  for (const name of ["Hendrick's", 'Kahlúa', 'fresh lime juice', "Maker's Mark", 'club soda']) bar = Demo.addIngredient(bar, name, 'inventory');
+  assert.deepEqual(bar.inventory, ['gin', 'coffee-liqueur', 'lime-juice', 'bourbon', 'soda-water']);
+  assert.deepEqual(bar.ingredientNames, []);
+  assert.deepEqual(Demo.addIngredient(Demo.defaults(), 'Tabasco', 'inventory').inventory, ['hot-sauce']);
+});
+
+test('every curated stand-in uses the name My Bar uses', () => {
+  for (const id of Object.entries(Assistant.STAND_INS).flat(2)) assert.equal(Demo.ingredientID(id), id);
+  const reply = Assistant.answer('What can I substitute for Cointreau?', { ...Demo.defaults(), inventory: ['orange-liqueur'] });
+  assert.match(reply.text, /Cointreau already counts as Orange Liqueur in your bar\./);
+  assert.match(reply.text, /Cointreau is in your bar\./);
+});
+
+test('ice and water never count as missing', () => {
+  for (const name of ['Ice', 'Crushed Ice', 'Water', 'Hot water']) {
+    const recipe = { ingredients: [{ id: Demo.ingredientID(name), name, optional: false }] };
+    assert.equal(Demo.matchRecipe(recipe, []).canMake, true, name);
+  }
+});
+
+test('bars and lists saved under the old names keep their bottles and the recipes they are for', () => {
+  const saved = Demo.validateState({
+    ...Demo.defaults(), inventory: ['club-soda', 'cointreau', 'triple-sec', 'fresh-lime-juice'], ingredientNames: ['Fresh lime juice'],
+    shopping: ['bourbon-whiskey', 'grenadine-syrup'],
+    shoppingRecipes: { 'bourbon-whiskey': ['Gold Rush'], bourbon: ['Old Fashioned'], 'grenadine-syrup': ['Jack Rose'] },
+  });
+  assert.deepEqual(saved.inventory, ['soda-water', 'orange-liqueur', 'lime-juice']);
+  assert.deepEqual(saved.shopping, ['bourbon', 'grenadine']);
+  assert.deepEqual(saved.shoppingRecipes, { bourbon: ['Gold Rush', 'Old Fashioned'], grenadine: ['Jack Rose'] });
+  for (const bad of [null, 'text', ['list'], { bourbon: 'text' }, { __proto__: ['x'] }]) {
+    assert.deepEqual(Demo.validateState({ ...Demo.defaults(), shopping: ['bourbon'], shoppingRecipes: bad }).shoppingRecipes, {});
+  }
+});
+
 test('scaling and conversion retain small/countable native units', () => {
   assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59.147 ml');
   assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '66.54 ml');
@@ -243,7 +310,7 @@ test('manual shopping supports restocking and preserves previous browser data', 
   let state = Demo.validateState({ version: 1, inventory: ['gin'], shopping: ['dry-vermouth'], selected: 'martini' });
   state = Demo.addIngredient(state, 'Gin', 'shopping');
   state = Demo.addIngredient(state, 'Agave nectar', 'inventory');
-  assert.deepEqual(state.inventory, ['gin', 'agave-nectar']);
+  assert.deepEqual(state.inventory, ['gin', 'agave-syrup']);
   assert.deepEqual(state.shopping, ['dry-vermouth', 'gin']);
   assert.equal(state.selected, 'martini');
   assert.deepEqual(Demo.purchase(state, 'gin').inventory, state.inventory);
@@ -448,7 +515,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   win.window = win;
 
   const context = vm.createContext(win);
-  for (const file of ['recipe-catalog.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
+  for (const file of ['recipe-catalog.js', 'ingredient-names.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
     vm.runInContext(fs.readFileSync(path.join(siteDir, file), 'utf8'), context, { filename: file });
   }
   return { byId, doc, win, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
@@ -903,9 +970,9 @@ test('bar assistant answers from My Bar, custom recipes, stand-ins, and scaling 
   });
   assert.match(campariOut.text, /Not currently in My Bar \(1\): Campari\./);
 
-  const allExceptCrushedIce = Demo.listIngredients(Demo.defaults()).map(i => i.id).filter(id => id !== 'crushed-ice');
-  const crushedIceOut = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: allExceptCrushedIce });
-  assert.match(crushedIceOut.text, /Not currently in My Bar \(1\): Crushed Ice\./);
+  const allExceptIce = Demo.listIngredients(Demo.defaults()).map(i => i.id).filter(id => id !== 'ice');
+  const iceOut = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: allExceptIce });
+  assert.match(iceOut.text, /Not currently in My Bar \(1\): Ice\./);
 
   const dietaryReply = Assistant.answer('Is Negroni safe for nut allergies?', state);
   assert.match(dietaryReply.text, /can't verify allergies/);

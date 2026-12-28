@@ -218,6 +218,8 @@ When verifying `/try` on a Pages preview, check these flows:
   When it finishes, the setup controls return with **Time’s up**.
 
 Use `python3 scripts/export_web_catalog.py` to refresh the browser catalog after
-changing the native seed recipes. Run `node scripts/test_demo.cjs` for app logic
-and `python3 scripts/check_website.py` for website checks. Verify the public CTA
-at https://pourstl.com and the app at https://pourstl.com/try.
+changing the native seed recipes or the app's ingredient names
+(`IngredientNormalizer.swift`), so the site and the app count the same bottle as
+one ingredient. Run `node scripts/test_demo.cjs` for app logic and
+`python3 scripts/check_website.py` for website checks. Verify the public CTA at
+https://pourstl.com and the app at https://pourstl.com/try.

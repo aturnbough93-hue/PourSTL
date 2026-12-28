@@ -77,7 +77,7 @@
   }
 
   function renderInventory() {
-    const results = App.listIngredients(state).filter(item => App.normalize(item.name).includes(inventoryQuery));
+    const results = App.listIngredients(state).filter(item => App.matchesIngredient(item, inventoryQuery));
     results.sort((a, b) => Number(state.inventory.includes(b.id)) - Number(state.inventory.includes(a.id)));
     const container = $('inventory');
     container.replaceChildren();
@@ -100,7 +100,10 @@
         container.querySelector('input[value="' + item.id + '"]')?.focus({ preventScroll: true });
         feedback(item.name + (wasChecked ? ' stocked.' : ' removed from My Bar.'));
       });
-      label.append(input, node('span', '', item.name));
+      const name = node('span', '', item.name);
+      const otherName = App.otherIngredientName(item, inventoryQuery);
+      if (otherName) name.append(node('span', 'ingredient-note', 'includes ' + otherName));
+      label.append(input, name);
       container.append(label);
     }
   }

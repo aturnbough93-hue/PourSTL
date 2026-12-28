@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the native seed recipes to the browser app's bundled catalog."""
+"""Export the native seed recipes and ingredient names to the browser app."""
 
 import argparse
 import hashlib
@@ -74,17 +74,46 @@ def export():
     )
 
 
+def export_names():
+    """Names that mean the same ingredient, so the site matches a bar the way the app does."""
+    source = (ROOT / "PourSTL/Services/IngredientNormalizer.swift").read_text()
+    table = re.search(r"static let aliasMap: \[String: String\] = \[\n(.*?)^    \]", source, re.MULTILINE | re.DOTALL)
+    entries = re.sub(r"^\s*//.*$", "", table.group(1), flags=re.MULTILINE) if table else ""
+    pairs = re.findall(rf"({STRING}): ({STRING}),", entries)
+    if not pairs or re.sub(rf"{STRING}: {STRING},|\s", "", entries):
+        raise ValueError("Unsupported native ingredient name format")
+    keys = [json.loads(alias) for alias, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Repeated ingredient names crash the iPhone app at launch")
+    names = {}
+    owner = {}
+    for alias, canonical in pairs:
+        alias, canonical = slug(json.loads(alias)), slug(json.loads(canonical))
+        if owner.setdefault(alias, canonical) != canonical:
+            raise ValueError(f"Two ingredients share the name {alias}")
+        others = names.setdefault(canonical, [])
+        if alias != canonical and alias not in others:
+            others.append(alias)
+    if any(owner.get(canonical) != canonical for canonical in names):
+        raise ValueError("Every ingredient must keep its own name")
+    return (
+        "// Generated from the native ingredient names by scripts/export_web_catalog.py.\n"
+        "const pourIngredientNames = " + json.dumps(names, indent=2) + ";\n"
+        "if (typeof module === 'object' && module.exports) module.exports = pourIngredientNames;\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    path = ROOT / "website/recipe-catalog.js"
-    data = export()
-    if args.check:
-        if not path.exists() or path.read_text() != data:
-            parser.exit(1, "Run python3 scripts/export_web_catalog.py to sync the browser catalog.\n")
-    else:
-        path.write_text(data)
+    for name, data in (("recipe-catalog.js", export()), ("ingredient-names.js", export_names())):
+        path = ROOT / "website" / name
+        if args.check:
+            if not path.exists() or path.read_text() != data:
+                parser.exit(1, "Run python3 scripts/export_web_catalog.py to sync the browser catalog.\n")
+        else:
+            path.write_text(data)
 
 
 if __name__ == "__main__":
