@@ -382,6 +382,15 @@ test('a reply offers buttons only for real drinks it names that are not already 
   assert.deepEqual((await ask(agent, 'Something with rum')).drinks, ['Daiquiri']);
 });
 
+test('a drink saved in this conversation is not mistaken for the one it is named after', async () => {
+  const { agent } = page(bar(), { replies: [
+    use('open_recipe', { drink: 'Negroni' }), say('Here is the Negroni.'), use('save_recipe', smoky), say('Saved as Smoky Negroni.'), say('Your Smoky Negroni is there.'),
+  ] });
+  await ask(agent, 'Show me a Negroni');
+  assert.deepEqual((await ask(agent, 'Save it with mezcal')).drinks, []);
+  assert.deepEqual((await ask(agent, 'Is it saved?')).drinks, ['Smoky Negroni']);
+});
+
 test('the model cannot loop forever', async () => {
   const { agent, seen } = page(bar(), { replies: Array.from({ length: 20 }, () => use('find_drinks', { show: 'ready' })) });
   const outcome = await ask(agent, 'Loop');

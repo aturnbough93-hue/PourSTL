@@ -13,6 +13,7 @@
   let editorID = null;
   let timerEndsAt = 0;
   let timerTick;
+  let agentTimer = null;
   let copyFeedbackTimeout;
   const compact = window.matchMedia('(max-width: 1000px)');
   const singleColumn = window.matchMedia('(max-width: 700px)');
@@ -691,20 +692,37 @@
     showTimerControls(false);
     $('timer-display').textContent = '';
     $('timer-complete').hidden = true;
+    agentTimer?.countdown.remove();
+    agentTimer?.stop.remove();
+    agentTimer = null;
   }
 
+  function startTimer(seconds) {
+    stopTimer();
+    trackFeature('timer_start');
+    timerEndsAt = Date.now() + seconds * 1000;
+    showTimerControls(true);
+    timerTick = window.setInterval(updateTimer, 250);
+    updateTimer();
+  }
+
+  const secondsLeft = () => Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+
   function updateTimer() {
-    const seconds = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+    const seconds = secondsLeft();
     if (seconds > 0) {
       $('timer-display').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      if (agentTimer) agentTimer.countdown.textContent = $('timer-display').textContent;
       return;
     }
     const stopHadFocus = document.activeElement === $('timer-stop');
+    const askedFor = agentTimer !== null;
     trackFeature('timer_complete');
     stopTimer();
     $('timer-complete').hidden = false;
     if (stopHadFocus) $('timer-start').focus({ preventScroll: true });
     feedback('Prep timer finished.');
+    if (askedFor && assistantOpen) appendToLog(agentLine({ text: 'Time’s up.' }));
     if (typeof navigator.vibrate === 'function') navigator.vibrate(200);
   }
 
@@ -712,13 +730,8 @@
     const duration = $('timer-seconds');
     if (!duration.reportValidity() || !Number.isInteger(duration.valueAsNumber)) return;
     const startHadFocus = document.activeElement === $('timer-start');
-    trackFeature('timer_start');
-    timerEndsAt = Date.now() + duration.valueAsNumber * 1000;
-    $('timer-complete').hidden = true;
-    showTimerControls(true);
+    startTimer(duration.valueAsNumber);
     if (startHadFocus) $('timer-stop').focus();
-    timerTick = window.setInterval(updateTimer, 250);
-    updateTimer();
     feedback('Prep timer started.');
   });
   $('timer-stop').addEventListener('click', () => {
@@ -750,6 +763,38 @@
   const onlineSource = 'OmniAgent · online AI';
   const onlineFallback = 'OmniAgent unavailable; local answer instead.';
   const onlineOnlyGeneral = new Set(['unrecognized', 'substitution', 'scale', 'recipe']);
+  // OmniAgent acting on this bar: a second, separate choice on top of online mode.
+  const assistantAgentOption = $('assistant-agent-option');
+  const assistantAgentConsent = $('assistant-agent-consent');
+  const assistantStop = $('assistant-stop');
+  const alwaysLocal = new Set(['unsupportedDietaryRequest', 'privacy']);
+  const agentStarters = [
+    'I have gin, Campari and sweet vermouth. What can I make?',
+    'Show me a Margarita for 4',
+    'Put what I’m missing for an Old Fashioned on my shopping list',
+  ];
+  let agentOffered = false;
+  let agentProbe = null;
+  let agent = null;
+  let agentRun = null;
+  let agentFailures = 0;
+  let sessionWaiter = null;
+  let focusAfterClose = null;
+
+  function agentMode() {
+    return agentOffered && assistantOnlineConsent?.checked === true && assistantAgentConsent?.checked === true;
+  }
+
+  function settleSession(ready) {
+    const waiter = sessionWaiter;
+    sessionWaiter = null;
+    waiter?.(ready);
+  }
+
+  // Once OmniAgent is on, the conversation takes the space of the explanations.
+  function showAgentMode() {
+    assistantDialog.classList.toggle('is-agent', agentMode());
+  }
 
   function setOnlineOption(ready, sitekey = null, keepConsent = false) {
     onlineReady = ready === true;
@@ -760,6 +805,11 @@
     if (assistantOnlineConsent) {
       assistantOnlineConsent.disabled = !available;
       if (!keepConsent) assistantOnlineConsent.checked = false;
+    }
+    if (assistantAgentOption) {
+      assistantAgentOption.hidden = !available || !agentOffered;
+      if (!keepConsent || !available) assistantAgentConsent.checked = false;
+      showAgentMode();
     }
   }
 
@@ -779,7 +829,7 @@
   // account key or state is supplied. Abort and a deadline guard both fetch
   // and body reads (even if a response ignores abort).
   async function onlineJSON(controller, options, timeoutMs, maxBytes, path = '/api/bartender') {
-    if (path !== '/api/bartender' && path !== '/api/bartender-session') return null;
+    if (!['/api/bartender', '/api/bartender-session', '/api/bartender-agent'].includes(path)) return null;
     let timer, aborted;
     async function read() {
       const response = await window.fetch(path, {
@@ -823,27 +873,41 @@
     }
   }
 
-  async function probeOnlineCapability(issued = false) {
+  function canUseNetwork() {
+    return assistantOpen && assistantOnlineOption && assistantOnlineConsent &&
+      window.isSecureContext === true && typeof window.fetch === 'function' &&
+      typeof window.crypto?.randomUUID === 'function' &&
+      typeof window.AbortController === 'function' && typeof window.TextDecoder === 'function' &&
+      window.navigator?.onLine !== false;
+  }
+
+  async function probeAgent() {
     const epoch = assistantEpoch;
-    if (!assistantOpen || !assistantOnlineOption || !assistantOnlineConsent ||
-        window.isSecureContext !== true || typeof window.fetch !== 'function' ||
-        typeof window.crypto?.randomUUID !== 'function' ||
-        typeof window.AbortController !== 'function' || typeof window.TextDecoder !== 'function' ||
-        window.navigator?.onLine === false) return;
+    if (!canUseNetwork() || !window.PourBarAgent || !assistantAgentOption) return;
+    agentProbe = new window.AbortController();
+    const reply = await onlineJSON(agentProbe, { method: 'GET', headers: { Accept: 'application/json' } }, 2000, 256, '/api/bartender-agent');
+    if (epoch !== assistantEpoch || !assistantOpen) return;
+    agentOffered = Boolean(reply) && Object.keys(reply).length === 1 && reply.agent === true;
+    assistantAgentOption.hidden = !agentOffered || assistantOnlineOption.hidden;
+  }
+
+  async function probeOnlineCapability(issued = false, keepConsent = issued) {
+    const epoch = assistantEpoch;
+    if (!canUseNetwork()) return;
     const controller = new window.AbortController();
     capabilityController = controller;
     const reply = await onlineJSON(controller, { method: 'GET', headers: { Accept: 'application/json' } }, 2000, 256);
     if (epoch !== assistantEpoch || !assistantOpen || capabilityController !== controller || controller.signal.aborted) return;
     capabilityController = null;
     if (reply && Object.keys(reply).length === 2 && reply.enabled === true && reply.sessionReady === true) {
-      setOnlineOption(true, null, issued && assistantOnlineConsent.checked);
+      setOnlineOption(true, null, keepConsent && assistantOnlineConsent.checked);
       scheduleSessionExpiry();
       return true;
     }
     if (!issued && reply && Object.keys(reply).length === 4 && reply.enabled === false &&
         reply.sessionReady === false && reply.challengeReady === true && typeof reply.sitekey === 'string' &&
         /^[A-Za-z0-9_-]{1,128}$/.test(reply.sitekey) && challengeWidget && challengeNotice) {
-      setOnlineOption(false, reply.sitekey);
+      setOnlineOption(false, reply.sitekey, keepConsent);
     }
     return false;
   }
@@ -868,6 +932,10 @@
     sessionTimer = window.setTimeout(() => {
       if (epoch !== assistantEpoch || !assistantOpen) return;
       sessionTimer = null;
+      if (agentMode()) {
+        onlineReady = false; // The next request verifies the browser again.
+        return;
+      }
       setOnlineOption(false);
       if (onlineTurn) {
         const turn = onlineTurn;
@@ -904,6 +972,7 @@
     stopChallenge();
     setOnlineOption(false);
     setOnlineBusy(false, 'Online verification unavailable. Local assistant remains available.');
+    settleSession(false);
   }
 
   async function issueSession(attempt, token) {
@@ -929,7 +998,8 @@
     if (!challengeCurrent(attempt)) return;
     if (!ready) { failChallenge(attempt); return; }
     stopChallenge();
-    setOnlineBusy(false, 'Online mode is ready. Only general questions you submit will be sent.');
+    setOnlineBusy(false, agentMode() ? 'OmniAgent is ready and can use your bar.' : 'Online mode is ready. Only general questions you submit will be sent.');
+    settleSession(true);
   }
 
   function renderChallenge(attempt, api) {
@@ -963,7 +1033,7 @@
     const attempt = { epoch: assistantEpoch, sitekey: challengeSitekey, submitted: false };
     challenge = attempt;
     challengeWidget.hidden = false;
-    setOnlineBusy(false, 'Verify your browser to use online mode. You can still ask locally.');
+    setOnlineBusy(false, agentMode() ? 'Checking your browser, then OmniAgent can start.' : 'Verify your browser to use online mode. You can still ask locally.');
     // Keep local functionality usable even if the script/widget never loads.
     attempt.timer = window.setTimeout(() => failChallenge(attempt), 120000);
     if (turnstileApi) { renderChallenge(attempt, turnstileApi); return; }
@@ -1015,7 +1085,94 @@
       }
       item.append(prompts);
     }
+    if (turn.drinks?.length) {
+      const prompts = node('div', 'assistant-prompts');
+      for (const drink of turn.drinks) prompts.append(actionButton('Open ' + drink, () => agent?.openDrink(drink), 'assistant-prompt'));
+      item.append(prompts);
+    }
     return item;
+  }
+
+  function actionButton(text, action, className = 'text-button') {
+    const button = node('button', className, text);
+    button.type = 'button';
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function appendToLog(element) {
+    assistantLog.append(element);
+    assistantLog.scrollTop += element.getBoundingClientRect().top - assistantLog.getBoundingClientRect().top;
+  }
+
+  // One line for something OmniAgent did, with the way to reverse it.
+  function agentLine(item) {
+    const line = node('div', 'assistant-action');
+    const text = node('span', '', item.text);
+    line.append(checkIcon(), text);
+    if (item.undo) {
+      const undo = actionButton('Undo', () => {
+        item.undo();
+        assistantInput.focus({ preventScroll: true });
+      });
+      undo.setAttribute('aria-label', 'Undo: ' + item.text);
+      item.onUndo = () => {
+        undo.remove();
+        text.textContent = 'Undone: ' + item.text;
+        line.classList.toggle('is-undone', true);
+      };
+      line.append(undo);
+    }
+    if (item.stop) {
+      const countdown = node('span', 'assistant-countdown');
+      countdown.setAttribute('aria-hidden', 'true');
+      const stop = actionButton('Stop timer', () => {
+        item.stop();
+        assistantInput.focus({ preventScroll: true });
+      });
+      line.append(countdown, stop);
+      agentTimer = { countdown, stop };
+      updateTimer();
+    }
+    return line;
+  }
+
+  function agentRecipe(item) {
+    const card = node('div', 'assistant-recipe');
+    const servings = item.servings + (item.servings === 1 ? ' serving' : ' servings');
+    const measures = node('ul');
+    for (const measure of item.measures) measures.append(node('li', '', measure));
+    card.append(node('h3', '', item.title), node('p', 'assistant-note', [servings, item.details].filter(Boolean).join(' · ')), measures,
+      node('p', item.steps ? '' : 'assistant-note', item.steps || 'This recipe has measures only. Mixing steps aren’t included.'));
+    if (item.garnish) card.append(node('p', 'assistant-note', 'Garnish: ' + item.garnish));
+    if (item.missing.length) card.append(node('p', 'assistant-missing', 'Missing: ' + item.missing.join(', ')));
+    card.append(actionButton('View recipe', () => closeAssistant($('recipe-title')), 'secondary'));
+    return card;
+  }
+
+  // Resolves true only when the visitor presses the button that says so.
+  function askVisitor({ text, yes }, signal) {
+    return new Promise(resolve => {
+      const box = node('div', 'assistant-confirm');
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', text);
+      const buttons = node('div', 'assistant-confirm-actions');
+      const finish = agreed => {
+        signal.removeEventListener('abort', cancelled);
+        buttons.remove();
+        box.append(node('p', 'assistant-note', agreed ? 'You chose ' + yes + '.' : 'Cancelled.'));
+        if (!signal.aborted) assistantInput.focus({ preventScroll: true });
+        resolve(agreed);
+      };
+      const cancelled = () => finish(false);
+      signal.addEventListener('abort', cancelled, { once: true });
+      const cancel = actionButton('Cancel', cancelled, 'secondary');
+      buttons.append(cancel, actionButton(yes, () => finish(true), 'primary'));
+      box.append(node('p', '', text), buttons);
+      appendToLog(box);
+      assistantOnlineStatus.textContent = 'OmniAgent is waiting for you to choose.';
+      cancel.focus({ preventScroll: true });
+    });
   }
 
   function renderAssistant() {
@@ -1023,12 +1180,15 @@
     assistantLog.replaceChildren();
     if (!assistantTurns.length) {
       const empty = node('div', 'assistant-empty');
-      empty.append(
+      empty.append(...(agentMode() ? [
+        node('h3', '', 'Ask OmniAgent to do it'),
+        node('p', '', 'Tell it what you have, what you’re in the mood for, or what to change. It works on your bar while you watch.'),
+      ] : [
         node('h3', '', 'Ask your bar'),
-        node('p', '', 'An offline recipe helper for what you can make, ingredient stand-ins, and scaled measures. It uses recipes and My Bar in this browser.')
-      );
+        node('p', '', 'An offline recipe helper for what you can make, ingredient stand-ins, and scaled measures. It uses recipes and My Bar in this browser.'),
+      ]));
       const prompts = node('div', 'assistant-prompts');
-      for (const question of Assistant.STARTER_QUESTIONS) {
+      for (const question of agentMode() ? agentStarters : Assistant.STARTER_QUESTIONS) {
         const button = node('button', 'assistant-prompt', question);
         button.type = 'button';
         button.addEventListener('click', () => askAssistant(question));
@@ -1056,14 +1216,10 @@
 
   function appendAssistantReply(reply) {
     const assistantTurn = {
-      kind: 'assistant', text: reply.text, sourceNote: reply.sourceNote, followUps: reply.followUps,
+      kind: 'assistant', text: reply.text, sourceNote: reply.sourceNote, followUps: reply.followUps, drinks: reply.drinks,
     };
     assistantTurns.push(assistantTurn);
-    if (assistantLog) {
-      const assistantTurnNode = buildAssistantTurnNode(assistantTurn);
-      assistantLog.append(assistantTurnNode);
-      assistantLog.scrollTop += assistantTurnNode.getBoundingClientRect().top - assistantLog.getBoundingClientRect().top;
-    }
+    if (assistantLog) appendToLog(buildAssistantTurnNode(assistantTurn));
     assistantInput?.focus({ preventScroll: true });
   }
 
@@ -1119,12 +1275,122 @@
     localReply(question, true);
   }
 
+  // A verified session, checking the browser again when the last one ended.
+  function verifiedSession(signal) {
+    if (onlineReady) return Promise.resolve(true);
+    return new Promise(resolve => {
+      sessionWaiter = resolve;
+      signal.addEventListener('abort', () => { if (sessionWaiter === resolve) settleSession(false); }, { once: true });
+      if (!challenge) void beginVerification();
+    });
+  }
+
+  async function beginVerification() {
+    if (!challengeSitekey && await probeOnlineCapability(false, true)) {
+      settleSession(true);
+      return;
+    }
+    startChallenge();
+    if (!challenge) settleSession(false);
+  }
+
+  async function sendAgentTurn(turn, signal) {
+    const post = async () => {
+      if (!await verifiedSession(signal)) return null;
+      const controller = new window.AbortController();
+      const stop = () => controller.abort();
+      signal.addEventListener('abort', stop, { once: true });
+      try {
+        return await onlineJSON(controller, { method: 'POST', headers: {
+          Accept: 'application/json', 'Content-Type': 'application/json'
+        }, body: JSON.stringify({
+          consent: 'bar-agent-v1', requestId: newRandomId(), requestDay: new Date().toISOString().slice(0, 10), turn,
+        }) }, 20000, 65536, '/api/bartender-agent');
+      } finally {
+        signal.removeEventListener('abort', stop);
+      }
+    };
+    const reply = await post();
+    if (reply || signal.aborted) return reply;
+    // A session can end sooner than this page expects. Only then verify and
+    // send once more, as a new request; any other failure is not retried.
+    const stillVerified = await probeOnlineCapability(false, true);
+    if (stillVerified || !challengeSitekey || signal.aborted) return null;
+    return post();
+  }
+
+  const agentHost = {
+    getState: () => state,
+    setState: next => {
+      state = next;
+      render();
+      save();
+    },
+    timer: { secondsLeft, start: startTimer, stop: stopTimer },
+    confirm: askVisitor,
+    show: item => appendToLog(item.type === 'recipe' ? agentRecipe(item) : agentLine(item)),
+    status: text => { assistantOnlineStatus.textContent = text; },
+    send: sendAgentTurn,
+  };
+
+  function setAgentBusy(busy) {
+    if (assistantSend) assistantSend.hidden = busy;
+    if (assistantStop) assistantStop.hidden = !busy;
+  }
+
+  async function askAgent(question) {
+    const run = { controller: new window.AbortController() };
+    agentRun = run;
+    setAgentBusy(true);
+    agent ||= window.PourBarAgent.createAgent(agentHost);
+    let outcome;
+    try {
+      outcome = await agent.ask(question, run.controller.signal);
+    } catch (_) {
+      outcome = { failed: true };
+    }
+    if (agentRun !== run) return; // The dialog was closed.
+    agentRun = null;
+    setAgentBusy(false);
+    setOnlineBusy(false);
+    if (outcome.stopped) {
+      appendAssistantReply({ text: outcome.changed ? 'Stopped. The change above is saved.' : 'Stopped. Nothing was changed.', followUps: [] });
+      return;
+    }
+    if (!outcome.failed) {
+      agentFailures = 0;
+      trackFeature('assistant_turn_success');
+      appendAssistantReply({
+        text: outcome.text, drinks: outcome.drinks, followUps: [],
+        sourceNote: onlineSource + (outcome.unconfirmed ? ' · Nothing in your bar was changed.' : ''),
+      });
+      return;
+    }
+    agentFailures += 1;
+    if (outcome.changed) {
+      trackFeature('assistant_turn_failure');
+      appendAssistantReply({ text: 'The change above is saved, but OmniAgent stopped before it could finish its answer.', sourceNote: onlineSource, followUps: [] });
+    } else {
+      localReply(question, true);
+    }
+    if (agentFailures > 1) {
+      clearSessionTimer();
+      setOnlineOption(false);
+      setOnlineBusy(false, 'OmniAgent is unavailable right now. Local assistant remains available.');
+    }
+  }
+
   function askAssistant(rawQuestion) {
-    if (!Assistant || onlineTurn) return;
+    if (!Assistant || onlineTurn || agentRun) return;
     const question = String(rawQuestion || '').trim();
     if (!question) return;
     if (assistantInput) assistantInput.value = '';
     appendUserTurn(question);
+    if (agentMode()) {
+      if (alwaysLocal.has(Assistant.parseIntent(question).type)) localReply(question);
+      else void askAgent(question);
+      return;
+    }
     if (canAskOnline(question)) {
       void askOnline(question);
       return;
@@ -1142,6 +1408,15 @@
     onlineTurn?.controller.abort();
     onlineTurn = null;
     onlineConversationId = null;
+    agentProbe?.abort();
+    agentOffered = false;
+    agentFailures = 0;
+    const run = agentRun;
+    agentRun = null;
+    agent = null;
+    run?.controller.abort();
+    settleSession(false);
+    setAgentBusy(false);
     setOnlineOption(false);
     setOnlineBusy(false);
     assistantTurns = [];
@@ -1149,10 +1424,14 @@
     renderAssistant();
   }
 
-  assistantOnlineConsent?.addEventListener('change', () => {
+  function onlineConsentChanged() {
     if (assistantOnlineConsent.checked) {
       if (!onlineReady && challengeSitekey) startChallenge();
       return;
+    }
+    if (assistantAgentConsent?.checked) {
+      assistantAgentConsent.checked = false;
+      agentConsentChanged();
     }
     if (challenge) {
       capabilityController?.abort();
@@ -1169,7 +1448,32 @@
     turn.controller.abort();
     setOnlineBusy(false);
     localReply(turn.question, true);
-  });
+  }
+
+  function agentConsentChanged() {
+    if (!assistantAgentConsent.checked) agentRun?.controller.abort();
+    else if (!assistantOnlineConsent.checked) {
+      assistantOnlineConsent.checked = true;
+      onlineConsentChanged();
+    }
+    showAgentMode();
+    if (!assistantTurns.length) renderAssistant();
+  }
+
+  function closeAssistant(focusTarget = null) {
+    focusAfterClose = focusTarget;
+    clearAssistant();
+    if (typeof assistantDialog.close === 'function') assistantDialog.close();
+    else {
+      assistantDialog.removeAttribute?.('open');
+      $('open-assistant')?.focus();
+    }
+    focusTarget?.focus();
+  }
+
+  assistantOnlineConsent?.addEventListener('change', onlineConsentChanged);
+  assistantAgentConsent?.addEventListener('change', agentConsentChanged);
+  assistantStop?.addEventListener('click', () => agentRun?.controller.abort());
 
   if (assistantDialog && Assistant) {
     $('open-assistant')?.addEventListener('click', () => {
@@ -1181,20 +1485,15 @@
       else assistantDialog.setAttribute('open', '');
       assistantInput?.focus();
       void probeOnlineCapability();
+      void probeAgent();
     });
-    $('close-assistant')?.addEventListener('click', () => {
-      clearAssistant();
-      if (typeof assistantDialog.close === 'function') assistantDialog.close();
-      else {
-        assistantDialog.removeAttribute?.('open');
-        $('open-assistant')?.focus();
-      }
-    });
+    $('close-assistant')?.addEventListener('click', () => closeAssistant());
     assistantDialog.addEventListener('cancel', clearAssistant);
     assistantDialog.addEventListener('close', () => {
       if (assistantDialog.open === true) return;
       clearAssistant();
-      $('open-assistant')?.focus();
+      (focusAfterClose || $('open-assistant'))?.focus();
+      focusAfterClose = null;
     });
     $('assistant-form')?.addEventListener('submit', event => {
       event.preventDefault();

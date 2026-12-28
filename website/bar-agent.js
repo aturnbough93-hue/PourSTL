@@ -504,7 +504,7 @@
 
     function remember(result) {
       for (const drink of result.drinks || []) namedDrinks.add(drink.name);
-      for (const name of [...(result.new_drinks || []), ...(result.choices || []), ...(result.drink ? [result.drink] : [])]) namedDrinks.add(name);
+      for (const name of [...(result.new_drinks || []), ...(result.choices || []), result.drink, result.saved].filter(Boolean)) namedDrinks.add(name);
     }
 
     // Real drinks the answer names, in order, longest name first so that
@@ -561,7 +561,10 @@
       }
     }
 
-    return { ask, toolNames: Object.keys(run) };
+    // Open a drink the answer named, without another request.
+    const openDrink = drink => void run.open_recipe({ drink });
+
+    return { ask, openDrink, toolNames: Object.keys(run) };
   }
 
   return { createAgent, describeBar, plainText };

@@ -450,7 +450,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   const byId = new Map();
   for (const id of ids) {
     const el = new FakeElement('div', id);
-    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option' || id === 'assistant-challenge-notice' || id === 'assistant-challenge-widget') el.hidden = true;
+    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option' || id === 'assistant-challenge-notice' || id === 'assistant-challenge-widget' || id === 'assistant-agent-option' || id === 'assistant-stop') el.hidden = true;
     byId.set(id, el);
   }
   const barPanel = new FakeElement('section', '', 'panel bar-panel');
@@ -502,6 +502,8 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     isSecureContext: secureContext,
     AbortController: globalThis.AbortController,
     TextDecoder: globalThis.TextDecoder,
+    TextEncoder: globalThis.TextEncoder,
+    structuredClone: globalThis.structuredClone,
     localStorage: {
       getItem: key => (storage.has(key) ? storage.get(key) : null),
       setItem: (key, value) => storage.set(key, String(value)),
@@ -528,7 +530,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   win.window = win;
 
   const context = vm.createContext(win);
-  for (const file of ['recipe-catalog.js', 'ingredient-names.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
+  for (const file of ['recipe-catalog.js', 'ingredient-names.js', 'demo-core.js', 'bar-assistant.js', 'bar-agent-tools.js', 'bar-agent.js', 'feature-analytics.js', 'try.js']) {
     vm.runInContext(fs.readFileSync(path.join(siteDir, file), 'utf8'), context, { filename: file });
   }
   return { byId, doc, win, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
@@ -1230,11 +1232,15 @@ test('recipe views count selections and single-column jumps to the detail', () =
 });
 
 const onlineTick = () => new Promise(resolve => setImmediate(resolve));
-function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post, issuer } = {}) {
-  const sent = [], telemetry = [];
-  const page = bootTryPage({ secureContext, initialState: { ...Demo.defaults(), inventory: ['gin'], shopping: ['campari'], customRecipes: [] },
+function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post, issuer, agent = false, agentPost, saved = {} } = {}) {
+  const sent = [], telemetry = [], agentSent = [];
+  const page = bootTryPage({ secureContext, initialState: { ...Demo.defaults(), inventory: ['gin'], shopping: ['campari'], customRecipes: [], ...saved },
     fetchMock(url, options) {
       if (url === '/api/analytics') { telemetry.push(options.body); return Promise.resolve({ ok: true }); }
+      if (url === '/api/bartender-agent') {
+        agentSent.push({ url, ...options });
+        return options.method === 'GET' ? Promise.resolve(Response.json({ agent })) : agentPost(options);
+      }
       sent.push({ url, ...options });
       if (url === '/api/bartender-session') {
         if (!issuer) throw new Error('Unexpected session issuance');
@@ -1246,7 +1252,7 @@ function fixtureOnline({ secureContext = true, capability = { enabled: true, ses
     }
   });
   return {
-    page, sent, telemetry,
+    page, sent, telemetry, agentSent,
     el: id => page.byId.get(id),
     open() { this.el('open-assistant').listeners.get('click')[0](); },
     consent(on) { this.el('assistant-online-consent').checked = on; this.el('assistant-online-consent').listeners.get('change')[0](); },
@@ -1338,17 +1344,18 @@ test('withdrawing consent mid-request aborts local waiting and renders a local a
 
 
 const issuerCapability = { enabled:false, sessionReady:false, challengeReady:true, sitekey:'fixture-public-sitekey' };
-function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, post, capability = issuerCapability, secureContext = true } = {}) {
+function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, post, capability = issuerCapability, secureContext = true, ...rest } = {}) {
   let getCount = 0;
-  const f=fixtureOnline({secureContext, post, capability:()=> (++getCount === 1 ? capability : recheck),
-    issuer: issuer || (()=>Promise.resolve(Response.json({sessionReady:true}))) });
+  let expired = false;
+  const f=fixtureOnline({...rest, secureContext, post, capability:()=> (++getCount === 1 || expired ? capability : recheck),
+    issuer: issuer || (()=>{ expired=false; return Promise.resolve(Response.json({sessionReady:true})); }) });
   const widgets=[], removed=[];
   f.page.win.turnstile={
     ready(fn){fn();},
     render(el,opts){const id='fixture-widget-'+widgets.length;widgets.push({el,opts,id});return id;},
     remove(id){removed.push(id);}
   };
-  return Object.assign(f,{widgets,removed, load(){const script=f.page.doc.head.children[0];assert.ok(script);script.listeners.get('load')[0]();return script;}});
+  return Object.assign(f,{widgets,removed, expired(){expired=true;}, load(){const script=f.page.doc.head.children[0];assert.ok(script);script.listeners.get('load')[0]();return script;}});
 }
 
 test('challenge is explicit opt-in only; local mode remains available while verification is pending', async () => {
@@ -1469,6 +1476,271 @@ test('Turnstile CSP limits new permission to official script and frame origin',(
   assert.match(headers,/frame-src https:\/\/challenges\.cloudflare\.com; frame-ancestors 'none';/);
   assert.match(headers,/connect-src 'self' https:\/\/cloudflareinsights\.com;/);
   assert.match(headers,/default-src 'none';/);assert.match(headers,/form-action 'none';/);
+});
+
+// OmniAgent acting on the visitor's bar through the page.
+const settle = async () => { for (let i = 0; i < 25; i += 1) await onlineTick(); };
+const calls = (...list) => ({ calls: list.map(([name, input = {}]) => ({ name, input })) });
+const allText = element => [element.textContent, ...(element.children || []).map(allText)].join(' ').replace(/\s+/g, ' ').trim();
+const findAll = (element, test) => [...(test(element) ? [element] : []), ...(element.children || []).flatMap(child => findAll(child, test))];
+const press = (element, label) => {
+  const button = findAll(element, node => node.tagName === 'BUTTON').find(node => node.textContent === label);
+  assert.ok(button, 'No button called ' + label);
+  button.listeners.get('click')[0]();
+};
+function withAgent(make, { replies = [], ...options } = {}) {
+  const f = make({ agent: true, ...options, agentPost: request => {
+    const next = replies.shift();
+    return typeof next === 'function' ? next(request) : Promise.resolve(next instanceof Response ? next : Response.json(next));
+  } });
+  return Object.assign(f, {
+    replies,
+    allow(on = true) { this.el('assistant-agent-consent').checked = on; this.el('assistant-agent-consent').listeners.get('change')[0](); },
+    turns: () => f.agentSent.filter(request => request.method === 'POST').map(request => JSON.parse(request.body)),
+    log: () => f.el('assistant-log'),
+    saved: () => JSON.parse(f.page.storage.get('pour.browser-demo.v1')),
+    async start() { this.open(); await settle(); this.allow(); return this; },
+  });
+}
+const fixtureAgent = options => withAgent(fixtureOnline, options);
+
+test('the bar option appears only when the server offers it, and starts unticked', async () => {
+  for (const agent of [false, 'true', undefined]) {
+    const f = fixtureAgent({ agent });
+    f.open(); await settle();
+    assert.equal(f.el('assistant-online-option').hidden, false);
+    assert.equal(f.el('assistant-agent-option').hidden, true);
+  }
+  const off = fixtureAgent({ capability: { enabled: false, sessionReady: false } });
+  off.open(); await settle();
+  assert.equal(off.el('assistant-agent-option').hidden, true);
+  const f = fixtureAgent();
+  f.open(); await settle();
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  assert.equal(f.agentSent.length, 1);
+  assert.equal(f.agentSent[0].credentials, 'same-origin');
+  assert.equal(f.agentSent[0].redirect, 'error');
+});
+
+test('the two choices follow each other, and online mode alone never sends the bar', async () => {
+  const f = fixtureAgent();
+  f.open(); await settle();
+  f.consent(true);
+  f.ask('Explain shaking technique'); await settle();
+  f.ask('What can I make?'); await settle();
+  assert.equal(f.turns().length, 0);
+  f.allow();
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.consent(false);
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  f.allow();
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.allow(false);
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.close(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+});
+
+test('OmniAgent changes the bar, shows what it did, and undo puts it back', async () => {
+  const f = await fixtureAgent({ replies: [
+    calls(['add_to_bar', { items: ['Campari', 'Sweet Vermouth'] }]),
+    { answer: 'You can now make a **Negroni**.' },
+  ] }).start();
+  f.ask('I also have Campari and sweet vermouth');
+  assert.equal(f.el('assistant-send').hidden, true);
+  assert.equal(f.el('assistant-stop').hidden, false);
+  await settle();
+  const [first, second] = f.turns();
+  assert.deepEqual(Object.keys(first).sort(), ['consent', 'requestDay', 'requestId', 'turn']);
+  assert.equal(first.consent, 'bar-agent-v1');
+  assert.equal(first.requestDay, new Date().toISOString().slice(0, 10));
+  assert.notEqual(first.requestId, second.requestId);
+  assert.deepEqual(first.turn.bar.stocked, ['Gin']);
+  assert.deepEqual(second.turn.rounds[0][0].result.added, ['Campari', 'Sweet Vermouth']);
+  assert.deepEqual(f.saved().inventory, ['gin', 'campari', 'sweet-vermouth']);
+
+  const [asked, change, reply] = f.log().children;
+  assert.match(allText(asked), /I also have Campari/);
+  assert.match(allText(change), /Added Campari and Sweet Vermouth to My Bar Undo/);
+  assert.match(allText(reply), /You can now make a Negroni\. OmniAgent · online AI/);
+  assert.equal(f.el('assistant-send').hidden, false);
+  assert.equal(f.el('assistant-stop').hidden, true);
+  assert.equal(f.page.doc.activeElement, f.el('assistant-input'));
+
+  press(change, 'Undo');
+  assert.deepEqual(f.saved().inventory, ['gin']);
+  assert.match(allText(change), /Undone/);
+  assert.equal(findAll(change, node => node.tagName === 'BUTTON').length, 0);
+  assert.doesNotMatch(JSON.stringify(f.telemetry), /Campari|Negroni|requestId/);
+});
+
+test('an opened recipe is shown as a card, and View recipe goes to it on the page', async () => {
+  const f = await fixtureAgent({ replies: [calls(['open_recipe', { drink: 'Negroni', servings: 2, unit: 'oz' }]), { answer: 'Here it is.' }] }).start();
+  f.ask('Show me a Negroni for 2'); await settle();
+  const card = f.log().children[1];
+  assert.match(allText(card), /Negroni 2 servings/);
+  assert.match(allText(card), /2 oz Gin/);
+  assert.match(allText(card), /Missing: Campari, Sweet Vermouth/);
+  assert.equal(f.saved().servings, 2);
+  let closed = 0;
+  f.el('assistant-dialog').close = () => { closed += 1; };
+  press(card, 'View recipe');
+  assert.equal(closed, 1);
+  assert.equal(f.page.doc.activeElement, f.el('recipe-title'));
+});
+
+test('a drink named in the answer can be opened with one tap and no request', async () => {
+  const f = await fixtureAgent({ replies: [calls(['find_drinks', { search: 'daiquiri' }]), { answer: 'Try a Daiquiri.' }] }).start();
+  f.ask('Something with rum'); await settle();
+  press(f.last(), 'Open Daiquiri');
+  assert.equal(f.saved().selected, 'daiquiri');
+  assert.match(allText(f.last()), /Daiquiri 1 serving/);
+  assert.equal(f.turns().length, 2);
+});
+
+test('deleting waits for the visitor and starts on the safe button', async () => {
+  const own = { id: 'custom-7d8cc6b0-4650-4b35-a9b7-a465a1e3352d', name: 'House Fizz', instructions: 'Shake.', ingredients: [{ name: 'Gin', amount: 1, unit: 'oz' }] };
+  const run = async choice => {
+    const f = await fixtureAgent({ saved: { customRecipes: [own] }, replies: [calls(['delete_recipe', { drink: 'House Fizz' }]), { answer: 'OK.' }] }).start();
+    f.ask('Delete my House Fizz'); await settle();
+    const question = f.last();
+    assert.match(allText(question), /Delete House Fizz\?/);
+    assert.equal(f.page.doc.activeElement.textContent, 'Cancel');
+    assert.equal(f.turns().length, 1);
+    press(question, choice); await settle();
+    assert.equal(findAll(question, node => node.tagName === 'BUTTON').length, 0);
+    return f;
+  };
+  const kept = await run('Cancel');
+  assert.equal(kept.saved().customRecipes.length, 1);
+  assert.match(kept.turns()[1].turn.rounds[0][0].result.error, /said no/i);
+  const deleted = await run('Delete');
+  assert.equal(deleted.saved().customRecipes.length, 0);
+});
+
+test('allergy and privacy questions are always answered here', async () => {
+  const f = await fixtureAgent().start();
+  f.ask('Is a Negroni safe for a nut allergy?');
+  assert.match(allText(f.last()), /can't verify allergies/);
+  f.ask('Do you upload my bar?');
+  assert.match(allText(f.last()), /names in My Bar/);
+  await settle();
+  assert.equal(f.turns().length, 0);
+});
+
+test('earlier questions are not sent when the bar option is turned on later', async () => {
+  const f = fixtureAgent({ replies: [{ answer: 'Hello.' }, { answer: 'Again.' }] });
+  f.open(); await settle();
+  f.ask('What can I make?');
+  f.allow();
+  f.ask('Hi'); await settle();
+  f.ask('And now?'); await settle();
+  assert.deepEqual(f.turns()[0].turn.history, []);
+  assert.deepEqual(f.turns()[1].turn.history, [{ from: 'visitor', text: 'Hi' }, { from: 'omniagent', text: 'Hello.' }]);
+});
+
+test('a failed request falls back to the local answer, and a second failure turns OmniAgent off', async () => {
+  const down = () => Response.json({ error: 'down' }, { status: 502 });
+  const f = await fixtureAgent({ replies: [down(), calls(['add_to_bar', { items: ['Campari'] }]), down(), { answer: 'Back.' }, down(), down()] }).start();
+  f.ask('Scale the Negroni for 4'); await settle();
+  assert.match(allText(f.last()), /Negroni for 4 servings.*OmniAgent unavailable; local answer instead/);
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+
+  const g = await fixtureAgent({ replies: [calls(['add_to_bar', { items: ['Campari'] }]), down()] }).start();
+  g.ask('Add Campari'); await settle();
+  assert.match(allText(g.last()), /change above is saved/i);
+  assert.deepEqual(g.saved().inventory, ['gin', 'campari']);
+
+  const h = await fixtureAgent({ replies: [down(), down()] }).start();
+  h.ask('Hi'); await settle();
+  h.ask('Hi again'); await settle();
+  assert.equal(h.el('assistant-online-option').hidden, true);
+  h.ask('Hello?'); await settle();
+  assert.equal(h.turns().length, 2);
+  assert.equal(h.el('assistant-send').hidden, false);
+});
+
+test('Stop and closing the dialog both end a request, and late replies change nothing', async () => {
+  let release;
+  const wait = () => new Promise(resolve => { release = () => resolve(Response.json(calls(['add_to_bar', { items: ['Campari'] }]))); });
+  const f = await fixtureAgent({ replies: [wait, wait] }).start();
+  f.ask('Add Campari'); await settle();
+  f.el('assistant-stop').listeners.get('click')[0](); await settle();
+  assert.match(allText(f.last()), /Stopped\. Nothing was changed\./);
+  release(); await settle();
+  assert.deepEqual(f.saved()?.inventory ?? ['gin'], ['gin']);
+  f.ask('Add Campari'); await settle();
+  f.close(); release(); await settle();
+  f.open(); await settle();
+  assert.equal(f.last().className, 'assistant-empty');
+  assert.match(allText(f.el('inventory')), /Gin/);
+  assert.equal(findAll(f.el('inventory'), node => node.value === 'campari')[0].checked, false);
+});
+
+test('when the five-minute session ends, the next request verifies again and carries on', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'First.' }, { answer: 'Second.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.ask('Hi'); await settle();
+  const expire = [...f.page.timeouts.values()].at(-1);
+  expire();
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  await settle();
+  assert.equal(f.widgets.length, 1, 'nothing happens until the visitor asks');
+
+  f.expired();
+  f.ask('Still there?'); await settle();
+  assert.equal(f.turns().length, 1);
+  assert.equal(f.widgets.length, 2);
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.equal(f.turns().length, 2);
+  assert.deepEqual(f.turns()[1].turn.history.map(entry => entry.text), ['Hi', 'First.']);
+  assert.match(allText(f.last()), /Second\./);
+});
+
+test('a request refused because the session lapsed early is verified and sent once more', async () => {
+  const lapsed = () => { f.expired(); return Promise.resolve(Response.json({ error: 'no' }, { status: 401 })); };
+  const f = withAgent(fixtureChallenge, { replies: [lapsed, { answer: 'Hello.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.ask('Hi'); await settle();
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.match(allText(f.last()), /Hello\./);
+  const [first, second] = f.turns();
+  assert.notEqual(first.requestId, second.requestId);
+  assert.deepEqual(first.turn, second.turn);
+});
+
+test('asking while the browser check is still running waits for it', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'Hello.' }] });
+  f.open(); await settle();
+  f.allow();
+  f.ask('Hi'); await settle();
+  assert.equal(f.turns().length, 0);
+  f.load(); f.widgets[0].opts.callback('fixture-token'); await settle();
+  assert.match(allText(f.last()), /Hello\./);
+
+  const g = withAgent(fixtureChallenge, {});
+  g.open(); await settle();
+  g.allow();
+  g.ask('Scale the Negroni for 4'); await settle();
+  g.page.doc.head.children[0].listeners.get('error')[0](); await settle();
+  assert.match(allText(g.last()), /Negroni for 4 servings.*local answer instead/);
+  assert.equal(g.el('assistant-send').hidden, false);
+});
+
+test('a timer started by asking runs on the page and says when it is done', async () => {
+  const f = await fixtureAgent({ replies: [calls(['start_timer', { seconds: 30 }]), { answer: 'Stir away.' }] }).start();
+  f.ask('Time 30 seconds'); await settle();
+  assert.equal(f.el('timer-running').hidden, false);
+  const line = f.log().children[1];
+  assert.match(allText(line), /Started a 30-second timer/);
+  press(line, 'Stop timer');
+  assert.equal(f.el('timer-running').hidden, true);
 });
 
 // The agent's own tests run with the page's.
