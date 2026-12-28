@@ -253,9 +253,13 @@ struct PourPrimaryButtonStyle: ButtonStyle {
 enum RecipePhotography {
     // BEGIN GENERATED APPROVED RECIPE PHOTOS
     static let approvedNames: [String: String] = [
+        "Amaretto Sour": "RecipePhotography/recipe-amaretto-sour",
+        "Americano": "RecipePhotography/recipe-americano",
         "Aperol Spritz": "RecipePhotography/recipe-aperol-spritz",
         "Aviation": "RecipePhotography/recipe-aviation",
         "Bee's Knees": "RecipePhotography/recipe-bees-knees",
+        "Bellini": "RecipePhotography/recipe-bellini",
+        "Black Russian": "RecipePhotography/recipe-black-russian",
         "Boulevardier": "RecipePhotography/recipe-boulevardier",
         "Clover Club": "RecipePhotography/recipe-clover-club",
         "Corpse Reviver #2": "RecipePhotography/recipe-corpse-reviver-2",
@@ -265,11 +269,14 @@ enum RecipePhotography {
         "Espresso Martini": "RecipePhotography/recipe-espresso-martini",
         "French 75": "RecipePhotography/recipe-french-75",
         "Gimlet": "RecipePhotography/recipe-gimlet",
+        "Hemingway Daiquiri": "RecipePhotography/recipe-hemingway-daiquiri",
+        "Irish Coffee": "RecipePhotography/recipe-irish-coffee",
         "Last Word": "RecipePhotography/recipe-last-word",
         "Mai Tai": "RecipePhotography/recipe-mai-tai",
         "Manhattan": "RecipePhotography/recipe-manhattan",
         "Margarita": "RecipePhotography/recipe-margarita",
         "Martini": "RecipePhotography/recipe-martini",
+        "Mint Julep": "RecipePhotography/recipe-mint-julep",
         "Mojito": "RecipePhotography/recipe-mojito",
         "Moscow Mule": "RecipePhotography/recipe-moscow-mule",
         "Negroni": "RecipePhotography/recipe-negroni",
@@ -280,6 +287,7 @@ enum RecipePhotography {
         "Sidecar": "RecipePhotography/recipe-sidecar",
         "Tom Collins": "RecipePhotography/recipe-tom-collins",
         "Whiskey Sour": "RecipePhotography/recipe-whiskey-sour",
+        "White Russian": "RecipePhotography/recipe-white-russian",
     ]
     // END GENERATED APPROVED RECIPE PHOTOS
 

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 27,
+  "approved_count": 35,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 681,
+  "pending_count": 673,
   "records": [
     {
       "recipe_id": "martini",
@@ -1938,8 +1938,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mint-julep.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-mint-julep"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "mint-julep",
+        "recipe_name": "Mint Julep",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-0ce8b99d-300a-4613-8d7a-ee9b60b4209d.png",
+        "source": {
+          "sha256": "badb1fc1877a2c013345e54ca6f5ca250218d90f4ba667d9c7bf421d6feab43e",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2264692,
+          "visual_dhash": "e7cf9f95159c9c9d"
+        },
+        "original_archive": "mint-julep.png",
+        "reviewer": "Dot",
+        "visual_review": "Frosted opaque silver julep cup, crushed ice mound and abundant mint bouquet, full vessel visible.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-mint-julep",
+        "web": {
+          "path": "website/assets/recipes/mint-julep.webp",
+          "sha256": "f6dad4d38c3ed75e8e5ebc042ca086f7663bcf0dead93c6c99ded818bb8f66dc",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 75168,
+          "visual_dhash": "e7cf9f95959c9c9c"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mint-julep.imageset/photo.jpg",
+          "sha256": "56572713a4fb5dedfb90d0af9d5c90af5595565c47f96a306117e56ec345312f",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 117559,
+          "visual_dhash": "e7cf9f95959c9c9c"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -1971,8 +2007,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaretto-sour.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-amaretto-sour"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "amaretto-sour",
+        "recipe_name": "Amaretto Sour",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-b0c851de-2db0-4ee3-93c8-5005de032f25.png",
+        "source": {
+          "sha256": "40d6b0c23e34967cf37f56f1c9eb16a3e53cabd69512810c87e753ca48f3552a",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2146505,
+          "visual_dhash": "ed96969e9ed6b636"
+        },
+        "original_archive": "amaretto-sour.png",
+        "reviewer": "Dot",
+        "visual_review": "Honey amber sour on ice in rocks glass with thin cream foam, cocktail cherry and lemon twist.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-amaretto-sour",
+        "web": {
+          "path": "website/assets/recipes/amaretto-sour.webp",
+          "sha256": "399642de61536ce75aa147f9ae7c6826ac8017a03cbab0204391ed24426fcfff",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 58878,
+          "visual_dhash": "ed96969e9ed6b636"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaretto-sour.imageset/photo.jpg",
+          "sha256": "e5a2cf471f2130429a261bb22f86799c1a11c0bb387499a7fe084354a27fae6a",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 107489,
+          "visual_dhash": "ed96969e9ed6b636"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -2004,8 +2076,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hemingway-daiquiri.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-hemingway-daiquiri"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "hemingway-daiquiri",
+        "recipe_name": "Hemingway Daiquiri",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-97eb16fd-ec12-4d84-8a28-c2d5fb977f64.png",
+        "source": {
+          "sha256": "3856e98b8072df16c473071e04720c91f4efe4678c263c3e46f299fc20617aa4",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1912134,
+          "visual_dhash": "ff9696cdebefefed"
+        },
+        "original_archive": "hemingway-daiquiri.png",
+        "reviewer": "Dot",
+        "visual_review": "Pale cloudy grapefruit-ivory with light blush, clean stemmed coupe, no garnish or ice.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-hemingway-daiquiri",
+        "web": {
+          "path": "website/assets/recipes/hemingway-daiquiri.webp",
+          "sha256": "5b85fccf73d00d67384893c725902f2348fef5e43684c446902b7f953b2bfb05",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 38720,
+          "visual_dhash": "ff9696cdebefefed"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hemingway-daiquiri.imageset/photo.jpg",
+          "sha256": "227b18dac192a5502bfaed28d38f9a91dcb188326f09306720cc892bd301b88d",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 82958,
+          "visual_dhash": "ff9696cdebefefed"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -2038,8 +2146,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-irish-coffee.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-irish-coffee"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "irish-coffee",
+        "recipe_name": "Irish Coffee",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-de7089d7-a9fb-4c7d-b7cc-8fda4f210905.png",
+        "source": {
+          "sha256": "e19b1f1d18aec32826e1b26bc3ed6df554acfe5798de1c89507a3f629d33dd05",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1977223,
+          "visual_dhash": "cd9dd3f3b6cddd95"
+        },
+        "original_archive": "irish-coffee.png",
+        "reviewer": "Dot",
+        "visual_review": "Clear handled stemmed glass, dark coffee body and ivory whipped cream float, no other garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-irish-coffee",
+        "web": {
+          "path": "website/assets/recipes/irish-coffee.webp",
+          "sha256": "63e8d1ed787c2585fc41fcd73335a724125f64aacd540dec17804504eda3c530",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 41824,
+          "visual_dhash": "cd9dd3f3b6cddd95"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-irish-coffee.imageset/photo.jpg",
+          "sha256": "cdf6ce7f1d0dc90add2b1d7dc863a9a25114f707f58018146a79dba9f4e1a507",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 85513,
+          "visual_dhash": "cd9dd3f3b6cfdd95"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": {
         "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
@@ -2072,8 +2216,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-americano.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-americano"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "americano",
+        "recipe_name": "Americano",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-11a13ebc-4be0-4c00-9193-f21a202bbe32.png",
+        "source": {
+          "sha256": "3e94a386c9a10790841f0f3c79f1e762b6a3958a89e952304948b325841bdf3d",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2189857,
+          "visual_dhash": "f9e696960fa6b616"
+        },
+        "original_archive": "americano.png",
+        "reviewer": "Dot",
+        "visual_review": "Ruby orange soda-lightened liquid, fine carbonation, ice and orange slice in rocks vessel.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-americano",
+        "web": {
+          "path": "website/assets/recipes/americano.webp",
+          "sha256": "dcd5c1f26975b57ff8bca1d33a3c5c4d7fe77c44f0d7beaca9dc77eceda5e585",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 70478,
+          "visual_dhash": "f9e696960fa6b616"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-americano.imageset/photo.jpg",
+          "sha256": "e2151d1cf2d08b0974fd3a8cb39f74909d655dd2f88793aa8d2d1e18147d598a",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 118580,
+          "visual_dhash": "f9e696960fa6b616"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2097,8 +2277,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-black-russian.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-black-russian"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "black-russian",
+        "recipe_name": "Black Russian",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-bd0f4d93-e268-4f77-bed1-edfd6cf4c81c.png",
+        "source": {
+          "sha256": "548396b0c600569425757888ebdc362d9f4c4f86f9524d6f668d33859e159d96",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2147289,
+          "visual_dhash": "f7a786d6e9f2b6f6"
+        },
+        "original_archive": "black-russian.png",
+        "reviewer": "Dot",
+        "visual_review": "Dark coffee-brown clear liquid around three ice cubes in rocks glass, no foam or garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-black-russian",
+        "web": {
+          "path": "website/assets/recipes/black-russian.webp",
+          "sha256": "edf442157e724a8eb5af1f6a470641979a2982b10f357a3973dca1cce9f040eb",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 67752,
+          "visual_dhash": "f7a786d2e9f2b6f6"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-black-russian.imageset/photo.jpg",
+          "sha256": "9076f3e065c161d2d3ba87c489e6c7dd0497750e57fed808be5304a16177ae3e",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 117027,
+          "visual_dhash": "f7a786d2e9f2b6f6"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2124,8 +2340,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-white-russian.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-white-russian"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "white-russian",
+        "recipe_name": "White Russian",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-02a70a69-2208-4a45-9ae4-eca468a2032f.png",
+        "source": {
+          "sha256": "469f1ce6bcfded2b8a1b2ec9fb587a958452b5438acde3deb0c0290ff2c9c5c1",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1960262,
+          "visual_dhash": "1f1f0686cfe59233"
+        },
+        "original_archive": "white-russian.png",
+        "reviewer": "Dot",
+        "visual_review": "Rich coffee-brown and cream swirls with ice in rocks glass, no extra decoration.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-white-russian",
+        "web": {
+          "path": "website/assets/recipes/white-russian.webp",
+          "sha256": "876f863db46cfce5a78b7c3bb26e7df531855fe9fe8473f30bf222236f3dffa8",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 51122,
+          "visual_dhash": "1f1f0686cfe59233"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-white-russian.imageset/photo.jpg",
+          "sha256": "eea4b4f6dd1587627fc872377776d5c33de9bf5adbc09fae78019f2d71bd9294",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 99885,
+          "visual_dhash": "1f1f0686cfe59233"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2148,8 +2400,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bellini.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-bellini"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "bellini",
+        "recipe_name": "Bellini",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-80a72bcd-99d2-475e-ad88-9fff810c4800.png",
+        "source": {
+          "sha256": "20c415a7b70e0d983854a007a604c1f8b1327da95f438f358925ffa6c17be86e",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1804356,
+          "visual_dhash": "cdcdcccfee6befcd"
+        },
+        "original_archive": "bellini.png",
+        "reviewer": "Dot",
+        "visual_review": "Peach-colored cloudy sparkling liquid in slender flute; natural bubbles, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-bellini",
+        "web": {
+          "path": "website/assets/recipes/bellini.webp",
+          "sha256": "3a4872d5707ca1966f6ec6576f0e857649b8af2667dd85bf44e839d29f917baf",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 27668,
+          "visual_dhash": "cdcdcdcfee6befcd"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bellini.imageset/photo.jpg",
+          "sha256": "ef88c924cbbb9f8a636708a34f3fd9ac3f9237f90bf9c0287f608fdf86c8989a",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 63427,
+          "visual_dhash": "cdcdcdcfef6befcd"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },

@@ -1271,7 +1271,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mint-julep.webp"
   },
   {
     "id": "amaretto-sour",
@@ -1316,7 +1316,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amaretto-sour.webp"
   },
   {
     "id": "hemingway-daiquiri",
@@ -1362,7 +1362,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/hemingway-daiquiri.webp"
   },
   {
     "id": "irish-coffee",
@@ -1407,7 +1407,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/irish-coffee.webp"
   },
   {
     "id": "americano",
@@ -1445,7 +1445,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/americano.webp"
   },
   {
     "id": "black-russian",
@@ -1476,7 +1476,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/black-russian.webp"
   },
   {
     "id": "white-russian",
@@ -1514,7 +1514,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/white-russian.webp"
   },
   {
     "id": "bellini",
@@ -1545,7 +1545,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/bellini.webp"
   },
   {
     "id": "mimosa",
