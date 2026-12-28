@@ -36,13 +36,15 @@ struct BarSyncRecord: Decodable {
     let key: BarSyncKey
     let ownerID: UUID
     let revision: Int64
+    /// The server numbers an account’s changes in order. A record moves to a new number each time it changes.
+    let change: Int64
     let payload: BarSyncPayload?
 
     private enum CodingKeys: String, CodingKey {
         case ownerID = "user_id"
         case collection
         case recordID = "record_id"
-        case revision, payload
+        case revision, change, payload
     }
 
     init(from decoder: Decoder) throws {
@@ -51,6 +53,7 @@ struct BarSyncRecord: Decodable {
         key = BarSyncKey(collection: collection, id: try fields.decode(String.self, forKey: .recordID))
         ownerID = try fields.decode(UUID.self, forKey: .ownerID)
         revision = try fields.decode(Int64.self, forKey: .revision)
+        change = try fields.decode(Int64.self, forKey: .change)
         payload = try fields.decodeNil(forKey: .payload) ? nil : BarSyncPayload(
             from: fields.superDecoder(forKey: .payload), collection: collection
         )
@@ -92,20 +95,119 @@ enum BarSyncPayload: Encodable, Equatable {
     static func uploadData(for checkpointData: Data?) -> Data {
         checkpointData ?? Data("null".utf8)
     }
+
+    /// Reads a version saved by `checkpointData` or `uploadData`. A deleted record is `nil`.
+    static func saved(_ data: Data?, in collection: BarSyncCollection) throws -> BarSyncPayload? {
+        guard let data, data != uploadData(for: nil) else { return nil }
+        let decoder = JSONDecoder()
+        switch collection {
+        case .recipes: return .recipe(try decoder.decode(BarSyncRecipe.self, from: data))
+        case .favorites: return .favorite(try decoder.decode(BarSyncFavorite.self, from: data))
+        case .inventory: return .inventory(try decoder.decode(BarSyncInventory.self, from: data))
+        case .shopping: return .shopping(try decoder.decode(BarSyncShopping.self, from: data))
+        }
+    }
+}
+
+/// One detail of a record that a merge can compare and copy.
+struct BarSyncDetail<Record> {
+    let matches: (Record, Record) -> Bool
+    let copy: (Record, inout Record) -> Void
+
+    init<Value: Equatable>(_ path: WritableKeyPath<Record, Value>) {
+        matches = { $0[keyPath: path] == $1[keyPath: path] }
+        copy = { $1[keyPath: path] = $0[keyPath: path] }
+    }
+}
+
+protocol BarSyncMergeable {
+    /// Every synced detail. Details in one group only make sense together, so they are never mixed.
+    static var details: [[BarSyncDetail<Self>]] { get }
+}
+
+/// Combines a newer server version of a record with edits that this iPhone hasn’t synced.
+///
+/// If the server still has a version of a detail that this iPhone knows, nobody else changed that
+/// detail, so the local edit is kept. Any other server value came from another device and wins.
+struct BarSyncMerge {
+    /// The last version that the server confirmed.
+    private var confirmed: BarSyncPayload?
+    /// The confirmed version, and one sent since whose reply never arrived.
+    private var known: [BarSyncPayload?] = []
+
+    init(checkpoint: BarSyncCheckpoint?, collection: BarSyncCollection) throws {
+        guard let checkpoint else { return }
+        confirmed = try .saved(checkpoint.payload, in: collection)
+        if checkpoint.revision > 0 { known.append(confirmed) }
+        if let pending = checkpoint.pendingUpload { known.append(try .saved(pending, in: collection)) }
+    }
+
+    /// `replacedEdit` is true if an unsynced edit gave way to another device’s change.
+    func combine(
+        local: BarSyncPayload?, server: BarSyncPayload?
+    ) -> (value: BarSyncPayload?, replacedEdit: Bool) {
+        switch (local, server) {
+        case let (.recipe(local)?, .recipe(server)?):
+            let result = merge(local, server)
+            return (.recipe(result.record), result.replacedEdit)
+        case let (.inventory(local)?, .inventory(server)?):
+            let result = merge(local, server)
+            return (.inventory(result.record), result.replacedEdit)
+        case let (.shopping(local)?, .shopping(server)?):
+            let result = merge(local, server)
+            return (.shopping(result.record), result.replacedEdit)
+        default:
+            // A favorite has no separate details, and a deletion can’t be combined with an edit.
+            if local == server || !known.contains(server) {
+                return (server, local != server && local != confirmed)
+            }
+            return (local, false)
+        }
+    }
+
+    private func merge<Record: BarSyncMergeable>(
+        _ local: Record, _ server: Record
+    ) -> (record: Record, replacedEdit: Bool) {
+        let confirmed = confirmed?.record as? Record
+        let known = known.compactMap { $0?.record as? Record }
+        var merged = server
+        var replacedEdit = false
+        for group in Record.details {
+            func matches(_ first: Record, _ second: Record) -> Bool { group.allSatisfy { $0.matches(first, second) } }
+            if matches(local, server) { continue }
+            if known.contains(where: { matches($0, server) }) {
+                group.forEach { $0.copy(local, &merged) }
+            } else if confirmed.map({ !matches($0, local) }) ?? true {
+                replacedEdit = true
+            }
+        }
+        return (merged, replacedEdit)
+    }
+}
+
+private extension BarSyncPayload {
+    var record: Any {
+        switch self {
+        case .recipe(let recipe): return recipe
+        case .favorite(let favorite): return favorite
+        case .inventory(let inventory): return inventory
+        case .shopping(let shopping): return shopping
+        }
+    }
 }
 
 struct BarSyncRecipe: Codable, Equatable {
-    let name: String
-    let glassType: String
-    let method: String
-    let instructions: String
-    let garnish: String?
-    let tags: [String]
-    let isFavorite: Bool
-    let notes: String?
-    let menuPrice: Double?
-    let createdAt: Date
-    let ingredients: [Ingredient]
+    var name: String
+    var glassType: String
+    var method: String
+    var instructions: String
+    var garnish: String?
+    var tags: [String]
+    var isFavorite: Bool
+    var notes: String?
+    var menuPrice: Double?
+    var createdAt: Date
+    var ingredients: [Ingredient]
 
     struct Ingredient: Codable, Equatable {
         let name: String
@@ -163,22 +265,32 @@ struct BarSyncRecipe: Codable, Equatable {
     }
 }
 
+extension BarSyncRecipe: BarSyncMergeable {
+    static var details: [[BarSyncDetail<Self>]] {
+        [
+            [.init(\.name)], [.init(\.glassType)], [.init(\.method)], [.init(\.instructions)], [.init(\.garnish)],
+            [.init(\.tags)], [.init(\.isFavorite)], [.init(\.notes)], [.init(\.menuPrice)], [.init(\.createdAt)],
+            [.init(\.ingredients)],
+        ]
+    }
+}
+
 struct BarSyncFavorite: Codable, Equatable {
     let name: String
 }
 
 struct BarSyncInventory: Codable, Equatable {
-    let name: String
-    let category: String
-    let isInStock: Bool
-    let isLowStock: Bool
-    let barcode: String?
-    let quantity: Double?
-    let bottleCost: Double?
-    let lowStockThreshold: Double?
-    let reorderPackageUnit: String?
-    let canonicalOverride: String?
-    let createdAt: Date
+    var name: String
+    var category: String
+    var isInStock: Bool
+    var isLowStock: Bool
+    var barcode: String?
+    var quantity: Double?
+    var bottleCost: Double?
+    var lowStockThreshold: Double?
+    var reorderPackageUnit: String?
+    var canonicalOverride: String?
+    var createdAt: Date
 
     init(_ item: InventoryItem) {
         name = item.name
@@ -209,13 +321,25 @@ struct BarSyncInventory: Codable, Equatable {
     }
 }
 
+extension BarSyncInventory: BarSyncMergeable {
+    static var details: [[BarSyncDetail<Self>]] {
+        [
+            // What the product is.
+            [.init(\.name), .init(\.category), .init(\.barcode), .init(\.canonicalOverride)],
+            // How much of it is left.
+            [.init(\.isInStock), .init(\.isLowStock), .init(\.quantity)],
+            [.init(\.lowStockThreshold)], [.init(\.reorderPackageUnit)], [.init(\.bottleCost)], [.init(\.createdAt)],
+        ]
+    }
+}
+
 struct BarSyncShopping: Codable, Equatable {
-    let name: String
-    let canonicalName: String
-    let isPurchased: Bool
-    let sourceRecipeName: String?
-    let additionalSourceRecipeNames: [String]?
-    let createdAt: Date
+    var name: String
+    var canonicalName: String
+    var isPurchased: Bool
+    var sourceRecipeName: String?
+    var additionalSourceRecipeNames: [String]?
+    var createdAt: Date
 
     init(_ item: ShoppingListItem) {
         name = item.name
@@ -233,5 +357,14 @@ struct BarSyncShopping: Codable, Equatable {
         item.sourceRecipeName = sourceRecipeName
         item.additionalSourceRecipeNames = additionalSourceRecipeNames
         item.createdAt = createdAt
+    }
+}
+
+extension BarSyncShopping: BarSyncMergeable {
+    static var details: [[BarSyncDetail<Self>]] {
+        [
+            [.init(\.name), .init(\.canonicalName)], [.init(\.isPurchased)],
+            [.init(\.sourceRecipeName), .init(\.additionalSourceRecipeNames)], [.init(\.createdAt)],
+        ]
     }
 }

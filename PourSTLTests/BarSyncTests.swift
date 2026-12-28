@@ -37,7 +37,7 @@ final class BarSyncTests: XCTestCase {
         try container.mainContext.save()
         let remote = try decodeShoppingRecord(id: key.id, revision: 2, payload: nil)
 
-        try store.acknowledge(remote, replacingLocalValue: true, checkpoint: nil)
+        XCTAssertTrue(try store.planUploads(against: [key: remote]).uploads.isEmpty)
         let snapshot = try store.snapshot()
 
         XCTAssertNil(snapshot.values[key])
@@ -57,7 +57,7 @@ final class BarSyncTests: XCTestCase {
         let response = try decodeShoppingRecord(id: key.id, revision: 1, payload: sent)
         item.isPurchased = true
 
-        try store.acknowledge(response, replacingLocalValue: false, checkpoint: nil)
+        try store.acknowledge(response, checkpoint: nil)
         let snapshot = try store.snapshot()
         guard let value = snapshot.values[key], case .shopping(let current) = value else {
             return XCTFail("Expected the local shopping item")
@@ -76,7 +76,7 @@ final class BarSyncTests: XCTestCase {
         item.syncID = key.id
         container.mainContext.insert(item)
         let original = try decodeShoppingRecord(id: key.id, revision: 1, payload: BarSyncShopping(item))
-        try store.acknowledge(original, replacingLocalValue: false, checkpoint: nil)
+        try store.acknowledge(original, checkpoint: nil)
         item.isPurchased = true
 
         let deletion = try decodeShoppingRecord(id: key.id, revision: 2, payload: nil)
@@ -116,6 +116,12 @@ final class BarSyncTests: XCTestCase {
         XCTAssertEqual(deletion.expectedRevision, 1)
         XCTAssertEqual(deletion.data, Data("null".utf8))
         XCTAssertNil(try reopened.snapshot().values[key])
+    }
+
+    func testAMergeCoversEveryDetailOfARecord() {
+        XCTAssertEqual(BarSyncRecipe.details.joined().count, Mirror(reflecting: BarSyncRecipe(Recipe())).children.count)
+        XCTAssertEqual(BarSyncInventory.details.joined().count, Mirror(reflecting: BarSyncInventory(InventoryItem())).children.count)
+        XCTAssertEqual(BarSyncShopping.details.joined().count, Mirror(reflecting: BarSyncShopping(ShoppingListItem())).children.count)
     }
 
     func testLegacyCostingPreservesAccountOverridesAndImportsSavedTarget() throws {
@@ -279,6 +285,7 @@ final class BarSyncTests: XCTestCase {
             "collection": "shopping",
             "record_id": id,
             "revision": revision,
+            "change": revision,
             "user_id": UUID().uuidString,
             "payload": payloadObject,
         ])

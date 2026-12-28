@@ -64,9 +64,10 @@ struct BarSyncLocalStore {
         try readValues(inLegacyStore: true).values
     }
 
-    func planUploads(against remote: [BarSyncKey: BarSyncRecord]) throws -> (
-        uploads: [Upload], resolvedConflict: Bool
-    ) {
+    /// Saves the downloaded changes and lists what to upload. A download is complete when it has every record.
+    func planUploads(
+        against remote: [BarSyncKey: BarSyncRecord], isComplete: Bool = true
+    ) throws -> (uploads: [Upload], resolvedConflict: Bool) {
         let local = try snapshot()
         let keys = Set(local.values.keys).union(local.checkpoints.keys).union(remote.keys)
         var uploads: [Upload] = []
@@ -75,31 +76,31 @@ struct BarSyncLocalStore {
         for key in keys.sorted() {
             // Older catalogs may not know a favorite created by a newer app.
             if key.collection == .favorites, !local.favoriteKeys.contains(key) { continue }
-            let checkpoint = local.checkpoints[key]
+            var checkpoint = local.checkpoints[key]
+            var value = local.values[key]
             let revision = checkpoint?.revision ?? 0
-            let localData = try local.values[key]?.checkpointData()
-            let server = remote[key]
-            guard (server?.revision ?? 0) >= revision else { throw BarSyncError.invalidResponse }
+            // A record that a partial download leaves out hasn’t changed.
+            let serverRevision = remote[key]?.revision ?? (isComplete ? 0 : revision)
+            guard serverRevision >= revision else { throw BarSyncError.invalidResponse }
 
-            if let server, server.revision > revision {
-                let serverData = try server.payload?.checkpointData()
-                let recoveredUpload = server.revision - revision == 1
-                    && checkpoint?.pendingUpload == BarSyncPayload.uploadData(for: serverData)
-                // Accept a newer server record, including a tombstone. Only a
-                // confirmed receipt for our own write can carry forward later local edits.
-                let replace = !recoveredUpload && serverData != localData
-                if replace && localData != checkpoint?.payload { resolvedConflict = true }
-                try acknowledge(server, replacingLocalValue: replace, checkpoint: checkpoint)
-                if !recoveredUpload { continue }
+            if let server = remote[key], serverRevision > revision {
+                let merged = try BarSyncMerge(checkpoint: checkpoint, collection: key.collection)
+                    .combine(local: value, server: server.payload)
+                if merged.replacedEdit { resolvedConflict = true }
+                checkpoint = try save(server, checkpoint: checkpoint) {
+                    if merged.value != value { try apply(merged.value, to: key) }
+                }
+                value = merged.value
             }
 
             // Replay the same write after a lost response. The server revision
             // check makes a replay safe even if the first request is still in flight.
+            let data = try value?.checkpointData()
             if let pending = checkpoint?.pendingUpload {
                 uploads.append(Upload(key: key, data: pending, expectedRevision: revision, checkpoint: checkpoint))
-            } else if localData != checkpoint?.payload {
+            } else if data != checkpoint?.payload {
                 uploads.append(Upload(
-                    key: key, data: BarSyncPayload.uploadData(for: localData),
+                    key: key, data: BarSyncPayload.uploadData(for: data),
                     expectedRevision: checkpoint?.revision ?? 0, checkpoint: checkpoint
                 ))
             }
@@ -135,30 +136,32 @@ struct BarSyncLocalStore {
         }
     }
 
-    /// Saves the incoming record and its server revision together. Upload
-    /// acknowledgements only advance the checkpoint, preserving edits made
-    /// while the request was in flight for the next synchronization pass.
-    func acknowledge(
-        _ record: BarSyncRecord,
-        replacingLocalValue: Bool,
-        checkpoint: BarSyncCheckpoint?
-    ) throws {
+    /// Records an accepted upload. The local value stays as it is, so an edit made
+    /// while the request was in flight is uploaded in the next synchronization pass.
+    func acknowledge(_ record: BarSyncRecord, checkpoint: BarSyncCheckpoint?) throws {
+        try save(record, checkpoint: checkpoint) {}
+    }
+
+    /// Saves a server revision together with the change that it makes to this iPhone’s records.
+    @discardableResult
+    private func save(
+        _ record: BarSyncRecord, checkpoint: BarSyncCheckpoint?, change: () throws -> Void
+    ) throws -> BarSyncCheckpoint {
         let data = try record.payload?.checkpointData()
+        let saved = checkpoint ?? BarSyncCheckpoint(key: record.key, revision: 0, payload: nil)
         if context.hasChanges { try context.save() }
         do {
-            if replacingLocalValue { try apply(record) }
-            if let checkpoint {
-                checkpoint.revision = record.revision
-                checkpoint.payload = data
-                checkpoint.pendingUpload = nil
-            } else {
-                context.insert(BarSyncCheckpoint(key: record.key, revision: record.revision, payload: data))
-            }
+            try change()
+            if checkpoint == nil { context.insert(saved) }
+            saved.revision = record.revision
+            saved.payload = data
+            saved.pendingUpload = nil
             try context.save()
         } catch {
             context.rollback()
             throw error
         }
+        return saved
     }
 
     private func readValues(inLegacyStore: Bool) throws -> (
@@ -217,9 +220,9 @@ struct BarSyncLocalStore {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    private func apply(_ record: BarSyncRecord) throws {
-        let id: String? = record.key.id
-        switch (record.key.collection, record.payload) {
+    private func apply(_ payload: BarSyncPayload?, to key: BarSyncKey) throws {
+        let id: String? = key.id
+        switch (key.collection, payload) {
         case (.recipes, .recipe(let value)):
             let items = try context.fetch(FetchDescriptor<Recipe>(
                 predicate: #Predicate { $0.remoteID == id && $0.isCustom }
@@ -237,7 +240,7 @@ struct BarSyncLocalStore {
             items.forEach { context.delete($0) }
         case (.favorites, let value):
             let classics = try context.fetch(FetchDescriptor<Recipe>(predicate: #Predicate { !$0.isCustom }))
-            for recipe in classics where Self.favoriteKey(recipe.name) == record.key {
+            for recipe in classics where Self.favoriteKey(recipe.name) == key {
                 recipe.isFavorite = value != nil
             }
         case (.inventory, .inventory(let value)):

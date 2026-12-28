@@ -57,6 +57,7 @@ source review or a historical simulator run.
 - [ ] Verify session restoration after relaunch. Check that an expired session or unavailable backend presents a clear path to recover.
 - [ ] Update an existing TestFlight installation with sample local data. Import to an account once, interrupt and retry the import, and verify the original records remain safe until confirmation. Confirm a second successful import attempt creates no duplicates.
 - [ ] On two physical iPhones, check that inventory, custom recipes, favorites, and shopping-list additions, edits, and removals sync through the same account. Interrupt connectivity during a change, reconnect, and check the end state on both devices.
+- [ ] With one of the two iPhones offline, change the cost of a bottle on one and its low-stock flag on the other. Reconnect and confirm that both iPhones show both changes. Then change the cost on both while one is offline. Confirm that the change synced first wins and that Settings says “Updated from another device” on the other iPhone.
 - [ ] Sign out, then sign in with a second account on the same phone. Confirm each account sees only its own data, including after relaunch or a pending sync. Use two test identities to verify backend account isolation.
 - [ ] Use a separate test identity to delete an account from Settings. Verify the user is signed out, its synced records are removed, and its prior session is unusable. Verify Sign in with Apple token revocation and the active subscription management message with applicable test accounts.
 

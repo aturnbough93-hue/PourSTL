@@ -6,6 +6,7 @@ enum BarSyncError: Error, Equatable {
     case invalidResponse
     case conflict
     case recordRejected
+    case accountFull
     case serviceUnavailable
 }
 
@@ -30,12 +31,18 @@ final class BarCloudSync {
     private var epoch = UUID()
     private var lastPoll: Date?
     private var retryAfter: Date?
+    /// The newest change this iPhone has read. Later downloads start there.
+    private var newestChange: BarSyncRecord?
     private static let importOwner = "pourstl.legacyImport.owner"
     private static let importCompleted = "pourstl.legacyImport.completed"
 
-    init() {
-        transport = PourAccountConfiguration(bundle: .main).map { BarSyncTransport(configuration: $0) }
-        defaults = .standard
+    convenience init() {
+        self.init(configuration: PourAccountConfiguration(bundle: .main), defaults: .standard, urlSession: .shared)
+    }
+
+    init(configuration: PourAccountConfiguration?, defaults: UserDefaults, urlSession: URLSession) {
+        transport = configuration.map { BarSyncTransport(configuration: $0, session: urlSession) }
+        self.defaults = defaults
     }
 
     func activate(accountID: UUID?) {
@@ -44,6 +51,7 @@ final class BarCloudSync {
         epoch = UUID()
         lastPoll = nil
         retryAfter = nil
+        newestChange = nil
         status = .idle
     }
 
@@ -75,10 +83,10 @@ final class BarCloudSync {
                 }
             }
             status = .syncing
-            let records = try await transport.fetchRecords(account: account)
+            let changes = try await downloadChanges(account: account, transport: transport)
             try checkCurrent(account, run: run)
             let resolvedConflict = try await reconcile(
-                records, account: account, run: run, store: store, transport: transport
+                changes, account: account, run: run, store: store, transport: transport
             )
             try checkCurrent(account, run: run)
             status = resolvedConflict ? .syncedWithConflict : .synced
@@ -109,16 +117,16 @@ final class BarCloudSync {
 
             var resolvedConflict = false
             if !values.isEmpty {
-                var remote = try await transport.fetchRecords(account: account)
+                var remote = try await transport.fetchRecords(from: 0, account: account)
                 try checkCurrent(account, run: run)
 
-                for (key, value) in values.sorted(by: { $0.key < $1.key }) where remote[key] == nil {
+                for (key, value) in values.sorted(by: { $0.key < $1.key }) where remote.records[key] == nil {
                     let data = try value.checkpointData()
                     // Hold this account's reservation across an ambiguous upload response.
                     defaults.set(account.accountID.uuidString, forKey: Self.importOwner)
                     let uploaded = try await transport.writeRecord(key, data: data, expectedRevision: 0, account: account)
                     try checkCurrent(account, run: run)
-                    remote[key] = uploaded
+                    remote.records[key] = uploaded
                 }
 
                 resolvedConflict = try await reconcile(
@@ -155,22 +163,43 @@ final class BarCloudSync {
         if Task.isCancelled || error is CancellationError {
             status = .idle
         } else {
-            status = (error as? BarSyncError) == .recordRejected ? .recordsRejected : .failed
+            let error = error as? BarSyncError
+            status = error == .recordRejected || error == .accountFull ? .recordsRejected : .failed
             retryAfter = Date().addingTimeInterval(15)
         }
     }
 
+    /// Reads everything after a launch or an account switch, then only what changed.
+    private func downloadChanges(
+        account: AccountAuthorization, transport: BarSyncTransport
+    ) async throws -> BarSyncDownload {
+        if let newestChange {
+            let download = try await transport.fetchRecords(from: newestChange.change, account: account)
+            // The server never drops a record, even a deleted one. If this one is missing, the
+            // server was reset or restored from a backup, so its other records can differ too.
+            if let current = download.records[newestChange.key], current.revision >= newestChange.revision {
+                return download
+            }
+        }
+        return try await transport.fetchRecords(from: 0, account: account)
+    }
+
     private func reconcile(
-        _ remote: [BarSyncKey: BarSyncRecord],
+        _ remote: BarSyncDownload,
         account: AccountAuthorization,
         run: UUID,
         store: BarSyncLocalStore,
         transport: BarSyncTransport
     ) async throws -> Bool {
-        let plan = try store.planUploads(against: remote)
+        let plan = try store.planUploads(against: remote.records, isComplete: remote.isComplete)
+        // Every downloaded change is saved now, whatever happens to the uploads.
+        newestChange = remote.newest ?? newestChange
         var hasConflict = false
         var hasRejection = false
+        var isFull = false
         for write in plan.uploads {
+            // Offering more new records to a full account is no use, but edits and deletions can still fit.
+            if isFull, write.expectedRevision == 0 { continue }
             try checkCurrent(account, run: run)
             let checkpoint = try store.stage(write)
             do {
@@ -178,11 +207,12 @@ final class BarCloudSync {
                     write.key, data: write.data, expectedRevision: write.expectedRevision, account: account
                 )
                 try checkCurrent(account, run: run)
-                try store.acknowledge(uploaded, replacingLocalValue: false, checkpoint: checkpoint)
-            } catch BarSyncError.recordRejected {
+                try store.acknowledge(uploaded, checkpoint: checkpoint)
+            } catch let error as BarSyncError where error == .recordRejected || error == .accountFull {
                 try checkCurrent(account, run: run)
                 try store.discardRejectedUpload(checkpoint)
                 hasRejection = true
+                if error == .accountFull { isFull = true }
             } catch BarSyncError.conflict {
                 hasConflict = true
             }
@@ -193,41 +223,46 @@ final class BarCloudSync {
     }
 }
 
+private struct BarSyncDownload {
+    var records: [BarSyncKey: BarSyncRecord] = [:]
+    /// The last record read. It doesn’t include this iPhone’s own uploads since, because another
+    /// device may have saved a change between the two.
+    var newest: BarSyncRecord?
+    let isComplete: Bool
+}
+
 private struct BarSyncTransport {
     let configuration: PourAccountConfiguration
+    let session: URLSession
     private let pageSize = 200
 
-    func fetchRecords(account: AccountAuthorization) async throws -> [BarSyncKey: BarSyncRecord] {
-        var records: [BarSyncKey: BarSyncRecord] = [:]
-        var cursor: BarSyncKey?
+    /// Reads an account’s records from one change number on, in the order that they last changed.
+    /// A record that changes while the pages are read moves to a later page, so none are missed.
+    func fetchRecords(from change: Int64, account: AccountAuthorization) async throws -> BarSyncDownload {
+        var download = BarSyncDownload(isComplete: change == 0)
+        let url = configuration.baseURL.appendingPathComponent("rest/v1/pourstl_sync_records")
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw BarSyncError.invalidResponse
+        }
         while true {
-            var query = [
-                URLQueryItem(name: "select", value: "user_id,collection,record_id,payload,revision"),
+            let start = download.newest.map { "gt.\($0.change)" } ?? "gte.\(change)"
+            components.queryItems = [
+                URLQueryItem(name: "select", value: "user_id,collection,record_id,payload,revision,change"),
                 URLQueryItem(name: "user_id", value: "eq." + account.accountID.uuidString.lowercased()),
-                URLQueryItem(name: "order", value: "collection.asc,record_id.asc"),
+                URLQueryItem(name: "change", value: start),
+                URLQueryItem(name: "order", value: "change.asc"),
                 URLQueryItem(name: "limit", value: String(pageSize)),
             ]
-            if let cursor {
-                let collection = cursor.collection.rawValue
-                query.append(URLQueryItem(
-                    name: "or", value: "(collection.gt.\(collection),and(collection.eq.\(collection),record_id.gt.\(cursor.id)))"
-                ))
-            }
-            let url = configuration.baseURL.appendingPathComponent("rest/v1/pourstl_sync_records")
-            guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-                throw BarSyncError.invalidResponse
-            }
-            components.queryItems = query
             guard let pageURL = components.url else { throw BarSyncError.invalidResponse }
             let data = try await send(request(url: pageURL, account: account))
             let page = try JSONDecoder().decode([BarSyncRecord].self, from: data)
             for record in page {
-                guard Self.isValid(record, for: account) else { throw BarSyncError.invalidResponse }
-                records[record.key] = record
+                guard Self.isValid(record, for: account),
+                      record.change > download.newest?.change ?? (change - 1) else { throw BarSyncError.invalidResponse }
+                download.records[record.key] = record
+                download.newest = record
             }
-            if page.count < pageSize { return records }
-            guard let last = page.last?.key, last != cursor else { throw BarSyncError.invalidResponse }
-            cursor = last
+            if page.count < pageSize { return download }
         }
     }
 
@@ -265,10 +300,11 @@ private struct BarSyncTransport {
     }
 
     private func send(_ request: URLRequest) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw BarSyncError.invalidResponse }
         if status == 409 { throw BarSyncError.conflict }
-        if request.httpMethod == "POST", status == 400 || status == 413 { throw BarSyncError.recordRejected }
+        if status == 413 { throw BarSyncError.accountFull }
+        if request.httpMethod == "POST", status == 400 { throw BarSyncError.recordRejected }
         guard (200...299).contains(status) else { throw BarSyncError.serviceUnavailable }
         return data
     }
