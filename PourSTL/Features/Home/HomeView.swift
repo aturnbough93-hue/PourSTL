@@ -21,7 +21,6 @@ struct HomeView: View {
     }
     @State private var path = NavigationPath()
     @State private var showAssistant = false
-    @State private var showVoiceStub = false
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
@@ -98,11 +97,6 @@ struct HomeView: View {
                         Button { showAssistant = true } label: {
                             Label("Bar Assistant", systemImage: "sparkles")
                         }
-                        Section("Coming soon") {
-                            Button { showVoiceStub = true } label: {
-                                Label("Voice search", systemImage: "mic")
-                            }
-                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundStyle(PourColor.textSecondary)
@@ -126,7 +120,6 @@ struct HomeView: View {
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }
             .sheet(isPresented: $showEventUpsell) { ProUpsellView() }
-            .sheet(isPresented: $showVoiceStub) { VoiceSearchPlaceholderView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showVenueSheet) { VenueSheet() }
             .sheet(isPresented: $showNewRecipe) { RecipeEditorView() }
