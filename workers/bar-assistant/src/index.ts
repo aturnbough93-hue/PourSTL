@@ -1,6 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { generateText } from "ai";
 import { createAI, type AISettings } from "agents/models/ai-sdk";
+import Tools from "../../../website/bar-agent-tools.js";
+import { answerAgentTurn } from "./agent.ts";
+import { parseAgentTurn } from "./agent-turn.ts";
 import { createBartenderInference } from "./bartender-inference.mjs";
 import {
   configuredLimits,
@@ -21,6 +24,7 @@ interface Env extends QuotaEnv {
 }
 
 const modelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const agentPath = "/v1/assistant/agent";
 const maxBodyBytes = 8_192;
 
 function json(data: object, status = 200, headers?: Record<string, string>) {
@@ -39,17 +43,17 @@ function authorized(header: string | null, token: string) {
   return timingSafeEqual(expected, provided);
 }
 
-async function readTurn(request: Request) {
+async function readTurn(request: Request, maxBytes: number) {
   const reader = request.body?.getReader();
   if (!reader) return null;
 
-  const body = new Uint8Array(maxBodyBytes);
+  const body = new Uint8Array(maxBytes);
   let length = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (length + value.byteLength > maxBodyBytes) {
+      if (length + value.byteLength > maxBytes) {
         void reader.cancel().catch(() => {});
         return "too-large";
       }
@@ -73,7 +77,9 @@ async function readTurn(request: Request) {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (new URL(request.url).pathname !== "/v1/assistant/turn") {
+    const { pathname } = new URL(request.url);
+    const agent = pathname === agentPath;
+    if (pathname !== "/v1/assistant/turn" && !agent) {
       return json({ error: "Not found" }, 404);
     }
     if (request.method !== "POST") {
@@ -114,11 +120,29 @@ export default {
       return json({ error: "Expected application/json" }, 415);
     }
 
-    const turn = await readTurn(request);
+    const turn = await readTurn(
+      request,
+      agent ? Tools.limits.turnBytes : maxBodyBytes,
+    );
     if (turn === "too-large") return json({ error: "Request too large" }, 413);
     if (!turn) return json({ error: "Invalid request" }, 400);
 
     try {
+      if (agent) {
+        const agentTurn = parseAgentTurn(turn.input);
+        if (!agentTurn) return json({ error: "Invalid request" }, 400);
+        const outcome = await answerAgentTurn(
+          env.AI,
+          agentTurn,
+          (reservation) => reserveQuota(quota, actor, reservation),
+        );
+        if ("reply" in outcome) return json(outcome.reply);
+        if (outcome.failed === "quota")
+          return json({ error: "Assistant unavailable" }, 503);
+        if (outcome.failed === "timeout")
+          return json({ error: "Assistant unavailable" }, 504);
+        return json({ error: "Assistant could not answer" }, 502);
+      }
       const workersAI = createAI({ binding: env.AI });
       const infer = createBartenderInference<TrustedActor>({
         authorize: (context, { signal }) =>

@@ -168,6 +168,10 @@
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  function ingredientName(id, state) {
+    return catalogNames.get(id) || state.ingredientNames.find(name => ingredientID(name) === id) || titled(id);
+  }
+
   function otherIngredientName(item, query) {
     const words = slug(query).replace(/-/g, ' ');
     if (!words || slug(item.name).replace(/-/g, ' ').includes(words)) return null;
@@ -307,7 +311,7 @@
 
   return {
     inventory, recipes, units, starterInventory, maxCustomRecipes, defaults, validateState,
-    validateRecipe, resolveRecipe, listIngredients, ingredientID, alwaysAvailable, matchesIngredient, otherIngredientName, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
+    validateRecipe, resolveRecipe, listIngredients, ingredientID, ingredientName, alwaysAvailable, matchesIngredient, otherIngredientName, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
     addIngredient, addMissing, removeShoppingItem, purchase, recipeText, shoppingText, stockedSwap, canMakeWithSwaps,
   };
 });

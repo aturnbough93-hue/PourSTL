@@ -1457,3 +1457,6 @@ test('Turnstile CSP limits new permission to official script and frame origin',(
   assert.match(headers,/connect-src 'self' https:\/\/cloudflareinsights\.com;/);
   assert.match(headers,/default-src 'none';/);assert.match(headers,/form-action 'none';/);
 });
+
+// The agent's own tests run with the page's.
+require('./test_bar_agent.cjs');

@@ -3,6 +3,20 @@ import { LIMITS } from "./bartender-inference.mjs";
 export const uuidV4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const providerId = "workers-ai";
+export const agentProviderId = "workers-ai-agent";
+// The most one call on each route may reserve. An agent call also carries the
+// tool list, the bar's names and earlier tool results.
+export const agentCharge = { inputBytes: 65_536, outputTokens: 800 };
+const routes = new Map([
+  [
+    providerId,
+    {
+      inputBytes: LIMITS.questionBytes + 2048,
+      outputTokens: LIMITS.outputTokens,
+    },
+  ],
+  [agentProviderId, agentCharge],
+]);
 export const utcDay = () => new Date().toISOString().slice(0, 10);
 
 type Usage = { requests: number; inputBytes: number; outputTokens: number };
@@ -150,16 +164,17 @@ export class BartenderQuota {
         inputBytes,
         maxOutputTokens,
       } = data;
+      const charges = routes.get(route as string);
       if (
+        !charges ||
         Object.keys(data).length !== 6 ||
         typeof actorId !== "string" ||
         !uuidV4.test(actorId) ||
         typeof requestId !== "string" ||
         !uuidV4.test(requestId) ||
         day !== utcDay() ||
-        route !== providerId ||
-        !validInteger(inputBytes, LIMITS.questionBytes + 2048) ||
-        maxOutputTokens !== LIMITS.outputTokens
+        !validInteger(inputBytes, charges.inputBytes) ||
+        maxOutputTokens !== charges.outputTokens
       )
         return denied();
       const charge: Usage = {

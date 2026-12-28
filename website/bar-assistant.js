@@ -827,6 +827,7 @@
     ON_DEVICE_NOTE,
     STARTER_QUESTIONS,
     STAND_INS,
+    findRecipe,
     parseIntent,
     answer,
   };

@@ -13,19 +13,20 @@ const REQUEST_CAP = 8192;
 const RESPONSE_CAP = 32768;
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
-function json(data, status = 200, extra = {}) {
+// Everything exported here is shared with bartender-agent.js.
+export function json(data, status = 200, extra = {}) {
   return Response.json(data, { status, headers: {
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     ...extra,
   } });
 }
-const unavailable = () => json({ error: 'Assistant unavailable' }, 503);
-const badRequest = () => json({ error: 'Invalid request' }, 400);
-const unauthorized = () => json({ error: 'Unauthorized' }, 401);
-const upstreamError = () => json({ error: 'Assistant could not answer' }, 502);
+export const unavailable = () => json({ error: 'Assistant unavailable' }, 503);
+export const badRequest = () => json({ error: 'Invalid request' }, 400);
+export const unauthorized = () => json({ error: 'Unauthorized' }, 401);
+export const upstreamError = () => json({ error: 'Assistant could not answer' }, 502);
 
-function exact(value, keys) {
+export function exact(value, keys) {
   return value !== null && typeof value === 'object' && !Array.isArray(value) &&
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
@@ -55,16 +56,16 @@ export async function gatewayRuntime(env) {
   }
 }
 
-function sameOrigin(request, get) {
+export function sameOrigin(request, get, path) {
   const url = new URL(request.url);
-  if (url.origin !== ORIGIN || url.pathname !== '/api/bartender' || url.search) return false;
+  if (url.origin !== ORIGIN || url.pathname !== path || url.search) return false;
   const origin = request.headers.get('Origin');
   const site = request.headers.get('Sec-Fetch-Site');
   return get ? site === 'same-origin' && (origin === null || origin === ORIGIN) :
     origin === ORIGIN && (site === null || site === 'same-origin');
 }
 
-async function session(request, key) {
+export async function session(request, key) {
   // Single host-only cookie; reject duplicates instead of selecting attacker input.
   const cookies = request.headers.get('Cookie') || '';
   if (cookies.length > 8192) return null;
@@ -131,11 +132,57 @@ function mediaType(message) {
   return message.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
 }
 
+// Read a JSON request of at most cap bytes: { value } or the refusal to return.
+export async function readInput(request, cap) {
+  if (mediaType(request) !== 'application/json') return { refusal: json({ error: 'Expected application/json' }, 415) };
+  const tooLarge = () => ({ refusal: json({ error: 'Request too large' }, 413) });
+  if (Number(request.headers.get('Content-Length')) > cap) return tooLarge();
+  try {
+    const parsed = await readJson(request, cap);
+    return parsed.oversized ? tooLarge() : { value: parsed.value };
+  } catch {
+    return { refusal: badRequest() };
+  }
+}
+
+export const validIdentifiers = input => typeof input.requestId === 'string' && UUID.test(input.requestId) &&
+  input.requestDay === utcDay();
+
+export const validAnswer = answer => typeof answer === 'string' && Boolean(answer.trim()) &&
+  answer.length <= 4000 && encoder.encode(answer).length <= 16000 &&
+  !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(answer);
+
+// Ask the private Worker: { value } or the error to return.
+export async function callWorker(config, verified, input, { url, body, timeoutMs, cap }) {
+  if (verified.exp <= Math.floor(Date.now() / 1000)) return { refusal: unauthorized() };
+  const id = await downstreamId(verified.actor, input.requestDay, input.requestId);
+  // Construct all headers afresh; never copy customer headers, cookies, or auth.
+  const response = await config.service.fetch(url, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + config.token,
+      'X-Pour-Actor-ID': verified.actor,
+      'X-Pour-Request-ID': id,
+      'X-Pour-Request-Day': input.requestDay,
+    },
+    body,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (response.status === 400) return { refusal: badRequest() };
+  if (response.status === 503) return { refusal: unavailable() };
+  if (response.status === 504) return { refusal: json({ error: 'Assistant unavailable' }, 504) };
+  if (response.status !== 200 || mediaType(response) !== 'application/json') return { refusal: upstreamError() };
+  const parsed = await readJson(response, cap);
+  return parsed.oversized ? { refusal: upstreamError() } : { value: parsed.value };
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const get = request.method === 'GET';
   if (!get && request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'GET, POST' });
-  if (!sameOrigin(request, get)) return json({ error: 'Forbidden' }, 403);
+  if (!sameOrigin(request, get, '/api/bartender')) return json({ error: 'Forbidden' }, 403);
 
   const config = await gatewayRuntime(env);
   const verified = config && await session(request, config.key);
@@ -149,52 +196,22 @@ export async function onRequest(context) {
   }
   if (!config) return unavailable();
   if (!verified) return unauthorized();
-  if (mediaType(request) !== 'application/json') return json({ error: 'Expected application/json' }, 415);
-  if (Number(request.headers.get('Content-Length')) > REQUEST_CAP) return json({ error: 'Request too large' }, 413);
 
-  let input;
-  try {
-    const parsed = await readJson(request, REQUEST_CAP);
-    if (parsed.oversized) return json({ error: 'Request too large' }, 413);
-    input = parsed.value;
-  } catch {
-    return badRequest();
-  }
+  const { value: input, refusal } = await readInput(request, REQUEST_CAP);
+  if (refusal) return refusal;
   if (!exact(input, ['question', 'conversationId', 'requestId', 'requestDay']) ||
       typeof input.question !== 'string' || !input.question.trim() || input.question.length > 2000 ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(input.question) ||
       typeof input.conversationId !== 'string' || !UUID.test(input.conversationId) ||
-      typeof input.requestId !== 'string' || !UUID.test(input.requestId) ||
-      input.requestDay !== utcDay()) return badRequest();
+      !validIdentifiers(input)) return badRequest();
   const body = JSON.stringify({ question: input.question.trim(), conversationId: input.conversationId.toLowerCase() });
   if (encoder.encode(body).byteLength > REQUEST_CAP) return json({ error: 'Request too large' }, 413);
 
   try {
-    if (verified.exp <= Math.floor(Date.now() / 1000)) return unauthorized();
-    const id = await downstreamId(verified.actor, input.requestDay, input.requestId);
-    // Construct all headers afresh; never copy customer headers, cookies, or auth.
-    const response = await config.service.fetch(WORKER_URL, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + config.token,
-        'X-Pour-Actor-ID': verified.actor,
-        'X-Pour-Request-ID': id,
-        'X-Pour-Request-Day': input.requestDay,
-      },
-      body,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (response.status === 503) return unavailable();
-    if (response.status === 504) return json({ error: 'Assistant unavailable' }, 504);
-    if (response.status !== 200 || mediaType(response) !== 'application/json') return upstreamError();
-    const parsed = await readJson(response, RESPONSE_CAP);
-    if (parsed.oversized || !exact(parsed.value, ['answer']) ||
-        typeof parsed.value.answer !== 'string' || !parsed.value.answer.trim() ||
-        parsed.value.answer.length > 4000 || encoder.encode(parsed.value.answer).length > 16000 ||
-        /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(parsed.value.answer)) return upstreamError();
-    return json({ answer: parsed.value.answer });
+    const reply = await callWorker(config, verified, input, { url: WORKER_URL, body, timeoutMs: 10000, cap: RESPONSE_CAP });
+    if (reply.refusal) return reply.refusal;
+    if (!exact(reply.value, ['answer']) || !validAnswer(reply.value.answer)) return upstreamError();
+    return json({ answer: reply.value.answer });
   } catch {
     // Never emit raw provider, session, or credential details.
     return upstreamError();
