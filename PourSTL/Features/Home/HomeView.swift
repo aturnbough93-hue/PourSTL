@@ -1,6 +1,169 @@
 import SwiftUI
 import SwiftData
 
+/// Fields that change Home matching, search, or card labels. Compared to skip
+/// rematching when SwiftUI re-evaluates `body` for sheets or navigation.
+struct HomeLibraryFingerprint: Equatable {
+    struct RecipeStamp: Equatable {
+        var id: PersistentIdentifier
+        var name: String
+        var glassType: String
+        var isCustom: Bool
+        var tags: [String]
+        var ingredients: [IngredientStamp]
+    }
+
+    struct IngredientStamp: Equatable {
+        var name: String
+        var isOptional: Bool
+        var position: Int
+    }
+
+    struct InventoryStamp: Equatable {
+        var id: PersistentIdentifier
+        var name: String
+        var canonicalOverride: String?
+        var isAvailable: Bool
+    }
+
+    var recipes: [RecipeStamp]
+    var inventory: [InventoryStamp]
+    var searchText: String
+    var selectedTag: String?
+    var availability: HomeView.AvailabilityFilter
+
+    init(
+        recipes: [Recipe],
+        inventory: [InventoryItem],
+        searchText: String,
+        selectedTag: String?,
+        availability: HomeView.AvailabilityFilter
+    ) {
+        self.recipes = recipes.map { recipe in
+            RecipeStamp(
+                id: recipe.persistentModelID,
+                name: recipe.name,
+                glassType: recipe.glassType,
+                isCustom: recipe.isCustom,
+                tags: recipe.tags,
+                ingredients: recipe.sortedIngredients.map {
+                    IngredientStamp(name: $0.name, isOptional: $0.isOptional, position: $0.position)
+                }
+            )
+        }
+        self.inventory = inventory.map { item in
+            InventoryStamp(
+                id: item.persistentModelID,
+                name: item.name,
+                canonicalOverride: item.canonicalOverride,
+                isAvailable: item.isAvailable
+            )
+        }
+        self.searchText = searchText
+        self.selectedTag = selectedTag
+        self.availability = availability
+    }
+}
+
+/// Ranked matches, availability filters, and tag chips computed once per input change.
+struct HomeLibrarySnapshot {
+    var fingerprint: HomeLibraryFingerprint
+    var ranked: [RecipeMatch]
+    var matchesByID: [PersistentIdentifier: RecipeMatch]
+    var filteredRecipes: [Recipe]
+    var makeable: [RecipeMatch]
+    var almostCount: Int
+    var filterTags: [String]
+    var inventoryIsEmpty: Bool
+
+    static func make(
+        recipes: [Recipe],
+        inventory: [InventoryItem],
+        searchText: String,
+        selectedTag: String?,
+        availability: HomeView.AvailabilityFilter,
+        fingerprint: HomeLibraryFingerprint? = nil
+    ) -> HomeLibrarySnapshot {
+        let fingerprint = fingerprint ?? HomeLibraryFingerprint(
+            recipes: recipes,
+            inventory: inventory,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability
+        )
+        let stock = InventoryStockIndex(inventory: inventory)
+        let ranked = RecipeEngine.rankedMatches(recipes: recipes, stock: stock)
+        let matchesByID = Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) })
+        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
+        let filteredRecipes: [Recipe]
+        switch availability {
+        case .all:
+            filteredRecipes = searched
+        case .ready:
+            filteredRecipes = searched.filter { matchesByID[$0.persistentModelID]?.canMake == true }
+        case .almost:
+            filteredRecipes = searched.filter { matchesByID[$0.persistentModelID]?.isAlmost == true }
+        }
+        return HomeLibrarySnapshot(
+            fingerprint: fingerprint,
+            ranked: ranked,
+            matchesByID: matchesByID,
+            filteredRecipes: filteredRecipes,
+            makeable: ranked.filter(\.canMake),
+            almostCount: ranked.filter(\.isAlmost).count,
+            filterTags: Self.topFilterTags(in: recipes),
+            inventoryIsEmpty: inventory.isEmpty
+        )
+    }
+
+    /// Most frequent tags across the library become filter chips.
+    static func topFilterTags(in recipes: [Recipe]) -> [String] {
+        var counts: [String: Int] = [:]
+        for recipe in recipes {
+            for tag in recipe.tags { counts[tag, default: 0] += 1 }
+        }
+        return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+    }
+}
+
+/// Display values for a drink card. Closures stay on the wrapper so equality
+/// can skip redrawing unchanged cards while scrolling or re-filtering.
+struct DrinkCardSnapshot: Equatable {
+    var recipeID: PersistentIdentifier
+    var name: String
+    var glassType: String
+    var isCustom: Bool
+    var canMake: Bool
+    var canMakeWithSwaps: Bool
+    var isAlmost: Bool
+    var missingCount: Int
+
+    init(recipe: Recipe, match: RecipeMatch) {
+        recipeID = recipe.persistentModelID
+        name = recipe.name
+        glassType = recipe.glassType
+        isCustom = recipe.isCustom
+        canMake = match.canMake
+        canMakeWithSwaps = match.canMakeWithSwaps
+        isAlmost = match.isAlmost
+        missingCount = match.missing.count
+    }
+
+    var accessibilityLabel: String {
+        let status: String
+        if canMake {
+            status = "can make"
+        } else if canMakeWithSwaps {
+            status = "can make with swaps"
+        } else if isAlmost {
+            status = "missing \(missingCount) ingredient\(missingCount == 1 ? "" : "s")"
+        } else {
+            status = "not stocked"
+        }
+        return "\(name), \(glassType), \(status)"
+    }
+}
+
 struct HomeView: View {
     @Query(sort: \Recipe.name) private var recipes: [Recipe]
     @Query private var inventory: [InventoryItem]
@@ -16,7 +179,7 @@ struct HomeView: View {
     @State private var availability: AvailabilityFilter = .all
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum AvailabilityFilter: String, CaseIterable {
+    enum AvailabilityFilter: String, CaseIterable, Equatable {
         case all = "All drinks", ready = "Can make", almost = "Almost there"
     }
     @State private var path = NavigationPath()
@@ -25,45 +188,49 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
+    @State private var cachedLibrarySnapshot: HomeLibrarySnapshot?
 
     private var checkedInVenue: Venue? { venues.first { $0.isCheckedIn } }
 
-    private var filteredRecipes: [Recipe] {
-        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
-        guard availability != .all else { return searched }
-        let eligible = Set(ranked.filter {
-            availability == .ready ? $0.canMake : $0.isAlmost
-        }.map { $0.recipe.persistentModelID })
-        return searched.filter { eligible.contains($0.persistentModelID) }
+    private var liveLibraryFingerprint: HomeLibraryFingerprint {
+        HomeLibraryFingerprint(
+            recipes: recipes,
+            inventory: inventory,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability
+        )
     }
 
-    private var ranked: [RecipeMatch] {
-        RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
-    }
-
-    private var makeable: [RecipeMatch] { ranked.filter { $0.canMake } }
-    private var almost: [RecipeMatch] { ranked.filter { $0.isAlmost } }
-
-    /// Most frequent tags across the library become filter chips.
-    private var filterTags: [String] {
-        var counts: [String: Int] = [:]
-        for recipe in recipes {
-            for tag in recipe.tags { counts[tag, default: 0] += 1 }
+    /// Prefer the cached snapshot when bar, library, and filters are unchanged so
+    /// sheet and navigation updates do not rematch every recipe.
+    private var resolvedLibrarySnapshot: HomeLibrarySnapshot {
+        let fingerprint = liveLibraryFingerprint
+        if let cachedLibrarySnapshot, cachedLibrarySnapshot.fingerprint == fingerprint {
+            return cachedLibrarySnapshot
         }
-        return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+        return HomeLibrarySnapshot.make(
+            recipes: recipes,
+            inventory: inventory,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability,
+            fingerprint: fingerprint
+        )
     }
 
     var body: some View {
+        let snapshot = resolvedLibrarySnapshot
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if let venue = checkedInVenue {
                         venueIndicator(venue)
                     }
-                    whatCanIMakeSection
+                    whatCanIMakeSection(snapshot)
                     availabilityPicker
-                    filterChips
-                    drinkGrid
+                    filterChips(snapshot)
+                    drinkGrid(snapshot)
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
@@ -72,6 +239,13 @@ struct HomeView: View {
             .refreshable {
                 // Recipes are local; a refresh still re-runs matching and
                 // gives users the expected pull-to-refresh behavior.
+                cachedLibrarySnapshot = HomeLibrarySnapshot.make(
+                    recipes: recipes,
+                    inventory: inventory,
+                    searchText: searchText,
+                    selectedTag: selectedTag,
+                    availability: availability
+                )
                 Haptics.selection()
             }
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
@@ -137,6 +311,21 @@ struct HomeView: View {
         .onChange(of: recipes.count) { _, _ in
             openPendingRecipe()
         }
+        .onChange(of: liveLibraryFingerprint, initial: true) { _, fingerprint in
+            cacheLibrarySnapshot(for: fingerprint)
+        }
+    }
+
+    private func cacheLibrarySnapshot(for fingerprint: HomeLibraryFingerprint) {
+        guard cachedLibrarySnapshot?.fingerprint != fingerprint else { return }
+        cachedLibrarySnapshot = HomeLibrarySnapshot.make(
+            recipes: recipes,
+            inventory: inventory,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability,
+            fingerprint: fingerprint
+        )
     }
 
     private func openPendingRecipe() {
@@ -187,15 +376,15 @@ struct HomeView: View {
     // MARK: - What can I make
 
     @ViewBuilder
-    private var whatCanIMakeSection: some View {
+    private func whatCanIMakeSection(_ snapshot: HomeLibrarySnapshot) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PourSectionHeader(
                 title: "What can I make",
-                trailing: inventory.isEmpty ? nil : "\(makeable.count) drinks"
+                trailing: snapshot.inventoryIsEmpty ? nil : "\(snapshot.makeable.count) drinks"
             )
-            .accessibilityLabel("What can I make, \(makeable.count) drinks")
+            .accessibilityLabel("What can I make, \(snapshot.makeable.count) drinks")
 
-            if inventory.isEmpty {
+            if snapshot.inventoryIsEmpty {
                 moduleCard {
                     HStack(spacing: 12) {
                         Image(systemName: "tray.full")
@@ -224,7 +413,7 @@ struct HomeView: View {
                         .accessibilityAddTraits(.isButton)
                     }
                 }
-            } else if makeable.isEmpty {
+            } else if snapshot.makeable.isEmpty {
                 moduleCard {
                     HStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
@@ -234,7 +423,7 @@ struct HomeView: View {
                             Text("Nothing fully stocked yet")
                                 .font(.headline)
                                 .foregroundStyle(PourColor.textPrimary)
-                            Text("\(almost.count) drinks need only 1–2 ingredients.")
+                            Text("\(snapshot.almostCount) drinks need only 1–2 ingredients.")
                                 .font(.subheadline)
                                 .foregroundStyle(PourColor.textSecondary)
                         }
@@ -244,7 +433,7 @@ struct HomeView: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(makeable.prefix(10), id: \.recipe.persistentModelID) { match in
+                        ForEach(snapshot.makeable.prefix(10), id: \.recipe.persistentModelID) { match in
                             Button {
                                 path.append(match.recipe)
                             } label: {
@@ -281,10 +470,10 @@ struct HomeView: View {
     // MARK: - Filter chips
 
     @ViewBuilder
-    private var filterChips: some View {
+    private func filterChips(_ snapshot: HomeLibrarySnapshot) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(filterTags, id: \.self) { tag in
+                ForEach(snapshot.filterTags, id: \.self) { tag in
                     let selected = selectedTag == tag
                     Button {
                         withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
@@ -310,8 +499,8 @@ struct HomeView: View {
     // MARK: - Grid
 
     @ViewBuilder
-    private var drinkGrid: some View {
-        if filteredRecipes.isEmpty {
+    private func drinkGrid(_ snapshot: HomeLibrarySnapshot) -> some View {
+        if snapshot.filteredRecipes.isEmpty {
             EmptyStateView(
                 symbol: "wineglass",
                 title: searchText.isEmpty ? "No drinks found" : "No results for “\(searchText)”",
@@ -325,9 +514,9 @@ struct HomeView: View {
             )
         } else {
             DrinkCardGrid(
-                recipes: filteredRecipes,
+                recipes: snapshot.filteredRecipes,
                 inventory: inventory,
-                matches: Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) })
+                matches: snapshot.matchesByID
             ) { recipe in
                 path.append(recipe)
             }
@@ -350,11 +539,12 @@ struct DrinkCardGrid: View {
     }
 
     var body: some View {
+        let resolvedMatches = matches ?? RecipeEngine.matchesByID(recipes: recipes, inventory: inventory)
         LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(recipes) { recipe in
+            ForEach(recipes, id: \.persistentModelID) { recipe in
                 DrinkCard(
                     recipe: recipe,
-                    match: matches?[recipe.persistentModelID]
+                    match: resolvedMatches[recipe.persistentModelID]
                         ?? RecipeEngine.match(recipe, inventory: inventory),
                     onSelect: onSelect
                 )
@@ -370,16 +560,22 @@ struct DrinkCard: View {
     var onSelect: ((Recipe) -> Void)? = nil
 
     var body: some View {
-        card.onSelectHandler(onSelect, recipe: recipe)
+        DrinkCardLabel(snapshot: DrinkCardSnapshot(recipe: recipe, match: match))
+            .equatable()
+            .onSelectHandler(onSelect, recipe: recipe)
     }
+}
 
-    private var card: some View {
+struct DrinkCardLabel: View, Equatable {
+    let snapshot: DrinkCardSnapshot
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(PourColor.surface)
                     .overlay {
-                        Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
+                        Image(systemName: GlassIcon.fillSymbol(for: snapshot.glassType))
                             .font(.system(size: 44, weight: .regular))
                             .foregroundStyle(PourColor.accent.opacity(0.30))
                             .accessibilityHidden(true)
@@ -394,7 +590,7 @@ struct DrinkCard: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
                     .frame(height: 110)
 
-                Text(recipe.name)
+                Text(snapshot.name)
                     .font(.headline)
                     .foregroundStyle(.white)
                     .lineLimit(2)
@@ -403,25 +599,25 @@ struct DrinkCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {
-                    Image(systemName: GlassIcon.symbol(for: recipe.glassType))
+                    Image(systemName: GlassIcon.symbol(for: snapshot.glassType))
                         .font(.caption)
                         .foregroundStyle(PourColor.textTertiary)
                         .accessibilityHidden(true)
-                    Text(recipe.glassType)
+                    Text(snapshot.glassType)
                         .font(.caption)
                         .foregroundStyle(PourColor.textTertiary)
                 }
                 HStack(spacing: 6) {
-                    if match.canMake {
+                    if snapshot.canMake {
                         StatusPill(kind: .canMake)
-                    } else if match.canMakeWithSwaps {
+                    } else if snapshot.canMakeWithSwaps {
                         Text("Can make with swaps")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(PourColor.almost)
-                    } else if match.isAlmost {
+                    } else if snapshot.isAlmost {
                         StatusPill(kind: .almost)
                     }
-                    if recipe.isCustom {
+                    if snapshot.isCustom {
                         StatusPill(kind: .custom)
                     }
                 }
@@ -432,7 +628,7 @@ struct DrinkCard: View {
         .background(PourColor.card, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(recipe.name), \(recipe.glassType), \(match.canMake ? "can make" : match.canMakeWithSwaps ? "can make with swaps" : match.isAlmost ? "missing \(match.missing.count) ingredient\(match.missing.count == 1 ? "" : "s")" : "not stocked")")
+        .accessibilityLabel(snapshot.accessibilityLabel)
     }
 }
 

@@ -1,6 +1,25 @@
 import Foundation
 import SwiftData
 
+/// Precomputed in-stock canonical names so matching a library does not
+/// rescan inventory, or re-normalize every bottle, once per recipe.
+struct InventoryStockIndex: Equatable {
+    let stocked: Set<String>
+    let stockedForSwaps: Set<String>
+
+    init(inventory: [InventoryItem]) {
+        let inStock = inventory.filter(\.isAvailable)
+        stocked = Set(inStock.map(\.canonicalName))
+        let citrusJuices: Set<String> = ["lemon juice", "lime juice"]
+        stockedForSwaps = Set(inStock.compactMap { item -> String? in
+            let canonical = item.canonicalName
+            if citrusJuices.contains(canonical),
+               !IngredientNormalizer.normalize(item.name).hasSuffix(canonical) { return nil }
+            return canonical
+        })
+    }
+}
+
 /// Result of matching one recipe against current inventory.
 struct RecipeMatch {
     let recipe: Recipe
@@ -633,37 +652,51 @@ enum RecipeEngine {
     }
 
     static func match(_ recipe: Recipe, inventory: [InventoryItem]) -> RecipeMatch {
-        let inStock = inventory.filter(\.isAvailable)
-        let stocked = Set(inStock.map(\.canonicalName))
+        match(recipe, stock: InventoryStockIndex(inventory: inventory))
+    }
+
+    static func match(_ recipe: Recipe, stock: InventoryStockIndex) -> RecipeMatch {
         var missing: [IngredientLine] = []
         var missingOptional: [IngredientLine] = []
         for line in recipe.sortedIngredients {
-            if isStocked(line, in: stocked) { continue }
+            if isStocked(line, in: stock.stocked) { continue }
             if line.isOptional {
                 missingOptional.append(line)
             } else {
                 missing.append(line)
             }
         }
-        let citrusJuices: Set<String> = ["lemon juice", "lime juice"]
-        let stockedForSwaps = Set(inStock.compactMap { item -> String? in
-            let canonical = item.canonicalName
-            if citrusJuices.contains(canonical),
-               !IngredientNormalizer.normalize(item.name).hasSuffix(canonical) { return nil }
-            return canonical
-        })
-        return RecipeMatch(recipe: recipe, missing: missing, missingOptional: missingOptional, stockedForSwaps: stockedForSwaps)
+        return RecipeMatch(
+            recipe: recipe,
+            missing: missing,
+            missingOptional: missingOptional,
+            stockedForSwaps: stock.stockedForSwaps
+        )
     }
 
     /// All recipes matched against inventory, sorted can-make first then fewest missing.
     static func rankedMatches(recipes: [Recipe], inventory: [InventoryItem]) -> [RecipeMatch] {
+        rankedMatches(recipes: recipes, stock: InventoryStockIndex(inventory: inventory))
+    }
+
+    static func rankedMatches(recipes: [Recipe], stock: InventoryStockIndex) -> [RecipeMatch] {
         recipes
-            .map { match($0, inventory: inventory) }
+            .map { match($0, stock: stock) }
             .sorted { lhs, rhs in
                 if lhs.canMake != rhs.canMake { return lhs.canMake }
                 if lhs.missing.count != rhs.missing.count { return lhs.missing.count < rhs.missing.count }
                 return lhs.recipe.name < rhs.recipe.name
             }
+    }
+
+    static func matchesByID(recipes: [Recipe], inventory: [InventoryItem]) -> [PersistentIdentifier: RecipeMatch] {
+        matchesByID(recipes: recipes, stock: InventoryStockIndex(inventory: inventory))
+    }
+
+    static func matchesByID(recipes: [Recipe], stock: InventoryStockIndex) -> [PersistentIdentifier: RecipeMatch] {
+        Dictionary(uniqueKeysWithValues: recipes.map { recipe in
+            (recipe.persistentModelID, match(recipe, stock: stock))
+        })
     }
 
     /// Real-time search across drink name, ingredient raw/canonical names, and tags.
@@ -672,8 +705,9 @@ enum RecipeEngine {
     static func search(recipes: [Recipe], query: String, tag: String? = nil) -> [Recipe] {
         let q = IngredientNormalizer.normalize(query)
         let canonicalQuery = IngredientNormalizer.canonicalName(for: query)
+        let normalizedTag = tag.map(IngredientNormalizer.normalize)
         return recipes.filter { recipe in
-            if let tag, !recipe.tags.contains(where: { IngredientNormalizer.normalize($0) == IngredientNormalizer.normalize(tag) }) {
+            if let normalizedTag, !recipe.tags.contains(where: { IngredientNormalizer.normalize($0) == normalizedTag }) {
                 return false
             }
             if q.isEmpty { return true }

@@ -2,6 +2,65 @@ import SwiftUI
 import SwiftData
 import UIKit
 
+/// Filtered, grouped inventory plus Pro operations counts, computed once per
+/// `body` so search normalization and stock scans are not repeated per section.
+struct MyBarListSnapshot {
+    struct Group: Equatable {
+        var category: InventoryCategory
+        var items: [InventoryItem]
+
+        static func == (lhs: Group, rhs: Group) -> Bool {
+            lhs.category == rhs.category
+                && lhs.items.map(\.persistentModelID) == rhs.items.map(\.persistentModelID)
+        }
+    }
+
+    var filtered: [InventoryItem]
+    var groups: [Group]
+    var lowCount: Int
+    var outCount: Int
+    var valuation: Decimal?
+
+    static func make(
+        items: [InventoryItem],
+        searchText: String,
+        filter: MyBarView.StockFilter,
+        isPro: Bool
+    ) -> MyBarListSnapshot {
+        let query = IngredientNormalizer.normalize(searchText)
+        let filtered = items.filter { item in
+            let matchesQuery = query.isEmpty
+                || IngredientNormalizer.normalize(item.name).contains(query)
+                || item.canonicalName.contains(query)
+            let matchesFilter: Bool
+            switch filter {
+            case .all: matchesFilter = true
+            case .inStock: matchesFilter = item.isAvailable
+            case .out: matchesFilter = !item.isAvailable
+            case .low: matchesFilter = showsLowStock(for: item, isPro: isPro)
+            }
+            return matchesQuery && matchesFilter
+        }
+        var groupedItems: [InventoryCategory: [InventoryItem]] = [:]
+        for item in filtered { groupedItems[item.inventoryCategory, default: []].append(item) }
+        let groups = InventoryCategory.allCases.compactMap { category -> Group? in
+            guard let categoryItems = groupedItems[category], !categoryItems.isEmpty else { return nil }
+            return Group(category: category, items: categoryItems.sorted { $0.name < $1.name })
+        }
+        return MyBarListSnapshot(
+            filtered: filtered,
+            groups: groups,
+            lowCount: items.filter { $0.isAvailable && showsLowStock(for: $0, isPro: isPro) }.count,
+            outCount: items.filter { !$0.isAvailable }.count,
+            valuation: isPro ? InventoryOperations.valuation(items: items) : nil
+        )
+    }
+
+    static func showsLowStock(for item: InventoryItem, isPro: Bool) -> Bool {
+        item.isLowStock || (isPro && item.isAvailable && InventoryOperations.isEffectivelyLow(item))
+    }
+}
+
 struct MyBarView: View {
     @Query(sort: \InventoryItem.name) private var items: [InventoryItem]
     @Environment(\.modelContext) private var modelContext
@@ -22,33 +81,13 @@ struct MyBarView: View {
         case all = "All", inStock = "In stock", out = "Out", low = "Low"
     }
 
-    private var filtered: [InventoryItem] {
-        let q = IngredientNormalizer.normalize(searchText)
-        return items.filter { item in
-            let matchesQuery = q.isEmpty
-                || IngredientNormalizer.normalize(item.name).contains(q)
-                || item.canonicalName.contains(q)
-            let matchesFilter: Bool = {
-                switch filter {
-                case .all: return true
-                case .inStock: return item.isAvailable
-                case .out: return !item.isAvailable
-                case .low: return showsLowStock(for: item)
-                }
-            }()
-            return matchesQuery && matchesFilter
-        }
-    }
-
-    private var grouped: [(InventoryCategory, [InventoryItem])] {
-        var groups: [InventoryCategory: [InventoryItem]] = [:]
-        for item in filtered { groups[item.inventoryCategory, default: []].append(item) }
-        return InventoryCategory.allCases
-            .filter { !(groups[$0] ?? []).isEmpty }
-            .map { ($0, groups[$0]!.sorted { $0.name < $1.name }) }
-    }
-
     var body: some View {
+        let snapshot = MyBarListSnapshot.make(
+            items: items,
+            searchText: searchText,
+            filter: filter,
+            isPro: pro.isPro
+        )
         NavigationStack {
             Group {
                 if items.isEmpty {
@@ -60,17 +99,17 @@ struct MyBarView: View {
                     ) {
                         showAdd = true
                     }
-                } else if filtered.isEmpty {
+                } else if snapshot.filtered.isEmpty {
                     EmptyStateView(symbol: "magnifyingglass", title: "No ingredients found", message: "Try another name or stock filter.", actionTitle: "Clear filters") {
                         searchText = ""
                         filter = .all
                     }
                 } else {
                     List {
-                        inventoryOperationsSection
-                        ForEach(grouped, id: \.0) { category, categoryItems in
+                        inventoryOperationsSection(snapshot)
+                        ForEach(snapshot.groups, id: \.category) { group in
                             Section {
-                                ForEach(categoryItems) { item in
+                                ForEach(group.items, id: \.persistentModelID) { item in
                                     inventoryRow(item)
                                         .swipeActions(edge: .trailing) {
                                             Button(role: .destructive) {
@@ -82,9 +121,9 @@ struct MyBarView: View {
                                         }
                                 }
                             } header: {
-                                Label("\(category.displayName) (\(categoryItems.count))", systemImage: category.symbol)
+                                Label("\(group.category.displayName) (\(group.items.count))", systemImage: group.category.symbol)
                                     .foregroundStyle(PourColor.textSecondary)
-                                    .accessibilityLabel("\(category.displayName), \(categoryItems.count) ingredients")
+                                    .accessibilityLabel("\(group.category.displayName), \(group.items.count) ingredients")
                                     .accessibilityAddTraits(.isHeader)
                             }
                         }
@@ -178,30 +217,27 @@ struct MyBarView: View {
         }
     }
 
-    private var inventoryOperationsSection: some View {
-        let lowCount = items.filter { $0.isAvailable && showsLowStock(for: $0) }.count
-        let outCount = items.filter { !$0.isAvailable }.count
-        let valuation = InventoryOperations.valuation(items: items)
-        return Group {
-            if pro.isPro && (valuation != nil || lowCount > 0 || outCount > 0) {
+    private func inventoryOperationsSection(_ snapshot: MyBarListSnapshot) -> some View {
+        Group {
+            if pro.isPro && (snapshot.valuation != nil || snapshot.lowCount > 0 || snapshot.outCount > 0) {
                 Section {
-                    if let valuation {
+                    if let valuation = snapshot.valuation {
                         LabeledContent("Bar value at cost", value: moneyText(valuation))
                             .accessibilityIdentifier("inventory-valuation")
                             .listRowBackground(PourColor.card)
                     }
-                    if lowCount > 0 {
-                        LabeledContent("Low stock", value: String(lowCount))
+                    if snapshot.lowCount > 0 {
+                        LabeledContent("Low stock", value: String(snapshot.lowCount))
                             .listRowBackground(PourColor.card)
                     }
-                    if outCount > 0 {
-                        LabeledContent("Out of stock", value: String(outCount))
+                    if snapshot.outCount > 0 {
+                        LabeledContent("Out of stock", value: String(snapshot.outCount))
                             .listRowBackground(PourColor.card)
                     }
                 } header: {
                     Text("Inventory operations")
                 } footer: {
-                    if valuation != nil {
+                    if snapshot.valuation != nil {
                         Text("Value counts in-stock items with a saved bottle cost. Bottles on hand count as one when no quantity is recorded.")
                     }
                 }
@@ -275,7 +311,7 @@ struct MyBarView: View {
     }
 
     private func showsLowStock(for item: InventoryItem) -> Bool {
-        item.isLowStock || (pro.isPro && item.isAvailable && InventoryOperations.isEffectivelyLow(item))
+        MyBarListSnapshot.showsLowStock(for: item, isPro: pro.isPro)
     }
 
     @ViewBuilder

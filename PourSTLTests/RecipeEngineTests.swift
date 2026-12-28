@@ -87,6 +87,28 @@ final class RecipeEngineTests: XCTestCase {
         XCTAssertFalse(ranked[1].canMake)
     }
 
+    func testSharedStockIndexMatchesPerRecipeInventoryScan() {
+        let negroni = recipe(name: "Negroni", lines: [
+            ("Gin", 1, "oz", false), ("Campari", 1, "oz", false), ("Sweet Vermouth", 1, "oz", false),
+        ])
+        let sour = recipe(name: "Sour", lines: [
+            ("Lime juice", 1, "oz", false), ("Simple syrup", 1, "oz", false),
+        ])
+        let inventory = stock(["Beefeater", "Lemon juice", "Demerara syrup"])
+        let index = InventoryStockIndex(inventory: inventory)
+        for drink in [negroni, sour] {
+            let scanned = RecipeEngine.match(drink, inventory: inventory)
+            let indexed = RecipeEngine.match(drink, stock: index)
+            XCTAssertEqual(scanned.missing.map(\.canonicalName), indexed.missing.map(\.canonicalName))
+            XCTAssertEqual(scanned.canMake, indexed.canMake)
+            XCTAssertEqual(scanned.canMakeWithSwaps, indexed.canMakeWithSwaps)
+        }
+        XCTAssertEqual(
+            RecipeEngine.rankedMatches(recipes: [negroni, sour], inventory: inventory).map(\.recipe.name),
+            RecipeEngine.rankedMatches(recipes: [negroni, sour], stock: index).map(\.recipe.name)
+        )
+    }
+
     func testSearchMatchesNameIngredientAndTag() {
         let negroni = recipe(name: "Negroni", lines: [("Campari", 1, "oz", false)])
         negroni.tags = ["bitter", "stirred"]
@@ -832,5 +854,134 @@ final class PersistentStoreControllerTests: XCTestCase {
         store.retry()
         XCTAssertEqual(attempts, 2, "Retry must not replace an already open store")
         XCTAssertTrue(store.container === container)
+    }
+}
+
+final class HomeLibrarySnapshotTests: XCTestCase {
+
+    private func recipe(name: String, tags: [String] = [], lines: [(String, Bool)]) -> Recipe {
+        let recipe = Recipe(name: name, glassType: "Coupe", method: "Shaken", tags: tags)
+        for (index, line) in lines.enumerated() {
+            recipe.ingredients.append(IngredientLine(name: line.0, amount: 1, unit: "oz", isOptional: line.1, position: index))
+        }
+        return recipe
+    }
+
+    func testSnapshotFiltersReadyAndAlmostWithoutRematchingCallers() {
+        let martini = recipe(name: "Martini", tags: ["classic"], lines: [("Gin", false), ("Dry Vermouth", false)])
+        let negroni = recipe(name: "Negroni", tags: ["classic", "bitter"], lines: [("Gin", false), ("Campari", false), ("Sweet Vermouth", false)])
+        let aviation = recipe(name: "Aviation", tags: ["classic"], lines: [("Gin", false), ("Maraschino Liqueur", false), ("Lemon Juice", false)])
+        let recipes = [martini, negroni, aviation]
+        let inventory = [
+            InventoryItem(name: "Gin", category: .spirits, isInStock: true),
+            InventoryItem(name: "Dry Vermouth", category: .vermouthWine, isInStock: true),
+            InventoryItem(name: "Campari", category: .liqueurs, isInStock: true),
+        ]
+
+        let all = HomeLibrarySnapshot.make(
+            recipes: recipes, inventory: inventory, searchText: "", selectedTag: nil, availability: .all
+        )
+        XCTAssertEqual(Set(all.makeable.map(\.recipe.name)), ["Martini"])
+        XCTAssertEqual(all.almostCount, 2)
+        XCTAssertEqual(all.filteredRecipes.map(\.name), ["Martini", "Negroni", "Aviation"])
+        XCTAssertEqual(all.filterTags, ["classic", "bitter"])
+        XCTAssertEqual(all.matchesByID.count, 3)
+
+        let ready = HomeLibrarySnapshot.make(
+            recipes: recipes, inventory: inventory, searchText: "", selectedTag: nil, availability: .ready
+        )
+        XCTAssertEqual(ready.filteredRecipes.map(\.name), ["Martini"])
+
+        let almost = HomeLibrarySnapshot.make(
+            recipes: recipes, inventory: inventory, searchText: "", selectedTag: "bitter", availability: .almost
+        )
+        XCTAssertEqual(almost.filteredRecipes.map(\.name), ["Negroni"])
+    }
+
+    func testFingerprintInvalidatesWhenBarSearchOrRecipeInputsChange() {
+        let martini = recipe(name: "Martini", tags: ["classic"], lines: [("Gin", false)])
+        let gin = InventoryItem(name: "Gin", category: .spirits, isInStock: true)
+        let baseline = HomeLibraryFingerprint(
+            recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all
+        )
+        XCTAssertEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all)
+        )
+
+        gin.isInStock = false
+        XCTAssertNotEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all)
+        )
+
+        gin.isInStock = true
+        martini.name = "Gin Martini"
+        XCTAssertNotEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: nil, availability: .all)
+        )
+
+        martini.name = "Martini"
+        XCTAssertNotEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "gin", selectedTag: nil, availability: .all)
+        )
+        XCTAssertNotEqual(
+            baseline,
+            HomeLibraryFingerprint(recipes: [martini], inventory: [gin], searchText: "", selectedTag: "classic", availability: .ready)
+        )
+    }
+
+    func testDrinkCardSnapshotEqualityTracksVisibleMatchState() {
+        let martini = recipe(name: "Martini", lines: [("Gin", false)])
+        let stocked = RecipeEngine.match(martini, inventory: [InventoryItem(name: "Gin", category: .spirits)])
+        let missing = RecipeEngine.match(martini, inventory: [])
+        let first = DrinkCardSnapshot(recipe: martini, match: stocked)
+        let same = DrinkCardSnapshot(recipe: martini, match: stocked)
+        let changed = DrinkCardSnapshot(recipe: martini, match: missing)
+        XCTAssertEqual(first, same)
+        XCTAssertNotEqual(first, changed)
+        XCTAssertEqual(first.accessibilityLabel, "Martini, Coupe, can make")
+        XCTAssertEqual(changed.accessibilityLabel, "Martini, Coupe, missing 1 ingredient")
+    }
+}
+
+final class MyBarListSnapshotTests: XCTestCase {
+
+    func testSearchGroupingAndStockFilters() {
+        let gin = InventoryItem(name: "London Dry Gin", category: .spirits, isInStock: true)
+        let campari = InventoryItem(name: "Campari", category: .liqueurs, isInStock: false)
+        let lime = InventoryItem(name: "Lime Juice", category: .juices, isInStock: true)
+        lime.isLowStock = true
+        let items = [gin, campari, lime]
+
+        let all = MyBarListSnapshot.make(items: items, searchText: "", filter: .all, isPro: false)
+        XCTAssertEqual(all.filtered.map(\.name), ["London Dry Gin", "Campari", "Lime Juice"])
+        XCTAssertEqual(all.groups.map(\.category), [.spirits, .liqueurs, .juices])
+        XCTAssertEqual(all.outCount, 1)
+        XCTAssertEqual(all.lowCount, 1)
+        XCTAssertNil(all.valuation)
+
+        let search = MyBarListSnapshot.make(items: items, searchText: "gin", filter: .all, isPro: false)
+        XCTAssertEqual(search.filtered.map(\.name), ["London Dry Gin"])
+
+        let out = MyBarListSnapshot.make(items: items, searchText: "", filter: .out, isPro: false)
+        XCTAssertEqual(out.filtered.map(\.name), ["Campari"])
+
+        let low = MyBarListSnapshot.make(items: items, searchText: "", filter: .low, isPro: false)
+        XCTAssertEqual(low.filtered.map(\.name), ["Lime Juice"])
+    }
+
+    func testProLowStockUsesQuantityThreshold() {
+        let gin = InventoryItem(name: "Gin", category: .spirits, isInStock: true)
+        gin.quantity = 1
+        gin.lowStockThreshold = 1
+        gin.bottleCost = 20
+        let snapshot = MyBarListSnapshot.make(items: [gin], searchText: "", filter: .low, isPro: true)
+        XCTAssertEqual(snapshot.filtered.map(\.name), ["Gin"])
+        XCTAssertEqual(snapshot.lowCount, 1)
+        XCTAssertEqual(snapshot.valuation, Decimal(string: "20"))
+        XCTAssertTrue(MyBarListSnapshot.make(items: [gin], searchText: "", filter: .low, isPro: false).filtered.isEmpty)
     }
 }
