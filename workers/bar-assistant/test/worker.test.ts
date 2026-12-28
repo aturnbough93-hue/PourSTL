@@ -41,7 +41,7 @@ const mf = new Miniflare(
             }
             const question = input.messages.find(({ role }) => role === "user")?.content;
             if (question === "Provider failure") {
-              throw new Error("Private provider error");
+              throw new Error("Private provider error: " + question);
             }
             if (question !== ${JSON.stringify(question)}) {
               throw new Error("Unexpected prompt");

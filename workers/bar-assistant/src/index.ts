@@ -1,14 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import * as ai from "ai";
+import { generateText } from "ai";
 import { createAI, type AISettings } from "agents/models/ai-sdk";
-import { wrapAISDK } from "agents/observability/ai";
 
 interface Env {
   AI: NonNullable<AISettings["binding"]>;
   BAR_ASSISTANT_TOKEN?: string;
 }
 
-const tracedAI = wrapAISDK(ai, { storeMessages: true, storeTools: true });
 const modelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const system =
   "You are the PourSTL Bar Assistant. Help with cocktails, recipe scaling, ingredient substitutions, and bartending technique. Answer concisely and state assumptions about ingredients or serving size. You cannot access the user's inventory or saved recipes. Do not guess quantities or claim that an ingredient is safe for a dietary restriction.";
@@ -66,7 +64,7 @@ async function readTurn(request: Request) {
     const prompt = question.trim();
     if (!prompt || prompt.length > maxQuestionLength) return null;
 
-    return { prompt, conversationId: conversationId.toLowerCase() };
+    return { prompt };
   } catch {
     return null;
   } finally {
@@ -108,19 +106,19 @@ export default {
 
     try {
       const workersAI = createAI({ binding: env.AI });
-      const { text } = await tracedAI.generateText({
+      const { text } = await generateText({
         model: workersAI(modelId),
         system,
         prompt: turn.prompt,
         maxOutputTokens: 550,
         maxRetries: 0,
-        runtimeContext: {
-          agentId: "pourstl-bar-assistant-worker",
-          conversationId: turn.conversationId,
-        },
+        // Provider warnings may contain request details. Do not log them.
+        onWarning: () => {},
+        // No prompt, reply, tool payload, or customer identifier in app telemetry.
         telemetry: {
-          functionId: "pourstl-bar-assistant",
-          includeRuntimeContext: { agentId: true, conversationId: true },
+          isEnabled: false,
+          recordInputs: false,
+          recordOutputs: false,
         },
       });
       const answer = text.trim();

@@ -10,5 +10,11 @@ routes = [{ pattern = "assistant.pourstl.com", custom_domain = true }]
 [ai]
 binding = "AI"
 
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+
 [observability.traces]
-enabled = true
+enabled = false
