@@ -582,7 +582,7 @@ struct RecipeDetailView: View {
             RoundedRectangle(cornerRadius: 20)
                 .fill(PourColor.surface)
                 .overlay {
-                    DrinkArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25)
+                    DrinkArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25, prefersThumbnail: false)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(alignment: .bottom) {

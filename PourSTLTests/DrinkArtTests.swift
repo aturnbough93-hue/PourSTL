@@ -30,4 +30,25 @@ final class DrinkArtTests: XCTestCase {
             XCTAssertTrue(DrinkArt.hasBundledImage(named: asset), "Missing drink art for \(name) (\(asset))")
         }
     }
+
+    func testCardThumbnailsStayNearSixHundredPixels() {
+        XCTAssertEqual(DrinkArt.thumbnailMaxPixelSize, 600)
+        for (name, asset) in DrinkArt.catalog {
+            guard let thumbnail = DrinkArt.makeThumbnail(named: asset) else {
+                XCTFail("Missing thumbnail for \(name) (\(asset))")
+                continue
+            }
+            let longest = max(thumbnail.size.width * thumbnail.scale, thumbnail.size.height * thumbnail.scale)
+            XCTAssertLessThanOrEqual(longest, DrinkArt.thumbnailMaxPixelSize + 1, name)
+            XCTAssertGreaterThan(longest, 0, name)
+        }
+    }
+
+    func testThumbnailCacheReturnsTheSameImage() async {
+        let asset = DrinkArt.catalog["Negroni"]!
+        let first = await DrinkArt.thumbnail(named: asset)
+        let second = await DrinkArt.thumbnail(named: asset)
+        XCTAssertNotNil(first)
+        XCTAssertTrue(first === second)
+    }
 }

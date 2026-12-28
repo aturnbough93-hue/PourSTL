@@ -15,13 +15,14 @@ struct RecipeMatch {
     var isAlmost: Bool { !canMake && missing.count <= 2 }
     var canMakeWithSwaps: Bool { isAlmost && missing.allSatisfy { substitute(for: $0) != nil } }
 
+    private static let swaps = [
+        "lemon juice": "Lime juice", "lime juice": "Lemon juice",
+        "simple syrup": "Demerara syrup", "demerara syrup": "Simple syrup",
+    ]
+
     func substitute(for line: IngredientLine) -> String? {
         guard BarUnit.primaryVolumeUnits.contains(line.measure.unit) || line.measure.unit == .teaspoon else { return nil }
-        let swaps = [
-            "lemon juice": "Lime juice", "lime juice": "Lemon juice",
-            "simple syrup": "Demerara syrup", "demerara syrup": "Simple syrup",
-        ]
-        guard let swap = swaps[line.canonicalName],
+        guard let swap = Self.swaps[line.canonicalName],
               stockedForSwaps.contains(IngredientNormalizer.canonicalName(for: swap)) else { return nil }
         return swap
     }

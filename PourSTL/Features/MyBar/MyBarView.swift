@@ -500,6 +500,7 @@ struct InventoryEditSheet: View {
 
     /// Canonical ingredients required by recipes but not in inventory — one-tap add.
     private var suggestedMissing: [String] {
+        guard item == nil else { return [] }
         if suggestedKey == suggestedMissingKey { return suggestedCache }
         return Self.missingSuggestions(recipes: recipes, inventory: inventory)
     }
@@ -658,7 +659,7 @@ struct InventoryEditSheet: View {
             }
             .onAppear(perform: loadInitialAmounts)
             .onChange(of: suggestedMissingKey, initial: true) { _, key in
-                guard suggestedKey != key else { return }
+                guard item == nil, suggestedKey != key else { return }
                 suggestedKey = key
                 suggestedCache = Self.missingSuggestions(recipes: recipes, inventory: inventory)
             }
