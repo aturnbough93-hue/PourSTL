@@ -2143,7 +2143,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/grapefruit-rosemary-fizz.webp"
   },
   {
     "id": "cranberry-orange-sparkler",
@@ -2181,7 +2181,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cranberry-orange-sparkler.webp"
   },
   {
     "id": "mint-apple-fizz",
@@ -2226,7 +2226,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mint-apple-fizz.webp"
   },
   {
     "id": "peach-iced-tea",
@@ -2271,7 +2271,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/peach-iced-tea.webp"
   },
   {
     "id": "honey-lemon-iced-tea",
@@ -2309,7 +2309,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/honey-lemon-iced-tea.webp"
   },
   {
     "id": "orange-cold-brew-tonic",
@@ -2347,7 +2347,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/orange-cold-brew-tonic.webp"
   },
   {
     "id": "maple-iced-latte",
@@ -2385,7 +2385,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/maple-iced-latte.webp"
   },
   {
     "id": "cinnamon-hot-cocoa",
@@ -2430,7 +2430,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cinnamon-hot-cocoa.webp"
   },
   {
     "id": "mango-yogurt-smoothie",
