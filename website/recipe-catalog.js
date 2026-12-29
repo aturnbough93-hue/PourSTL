@@ -1576,7 +1576,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mimosa.webp"
   },
   {
     "id": "cuba-libre",
@@ -1614,7 +1614,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cuba-libre.webp"
   },
   {
     "id": "gin-and-tonic",
@@ -1645,7 +1645,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/gin-and-tonic.webp"
   },
   {
     "id": "french-connection",
@@ -1676,7 +1676,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/french-connection.webp"
   },
   {
     "id": "godfather",
@@ -1707,7 +1707,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/godfather.webp"
   },
   {
     "id": "rusty-nail",
@@ -1738,7 +1738,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/rusty-nail.webp"
   },
   {
     "id": "kir-royale",
@@ -1769,7 +1769,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/kir-royale.webp"
   },
   {
     "id": "sea-breeze",
@@ -1807,7 +1807,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/sea-breeze.webp"
   },
   {
     "id": "cape-codder",
@@ -1845,7 +1845,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cape-codder.webp"
   },
   {
     "id": "greyhound",
@@ -1876,7 +1876,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/greyhound.webp"
   },
   {
     "id": "screwdriver",
@@ -1907,7 +1907,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/screwdriver.webp"
   },
   {
     "id": "tequila-sunrise",
@@ -1945,7 +1945,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/tequila-sunrise.webp"
   },
   {
     "id": "shirley-temple",
@@ -1984,7 +1984,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/shirley-temple.webp"
   },
   {
     "id": "roy-rogers",
@@ -2015,7 +2015,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/roy-rogers.webp"
   },
   {
     "id": "cucumber-lime-cooler",
@@ -2060,7 +2060,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cucumber-lime-cooler.webp"
   },
   {
     "id": "pineapple-coconut-cooler",
@@ -2098,7 +2098,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/pineapple-coconut-cooler.webp"
   },
   {
     "id": "grapefruit-rosemary-fizz",
