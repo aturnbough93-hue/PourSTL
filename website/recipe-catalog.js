@@ -3217,7 +3217,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-frappe.webp"
   },
   {
     "id": "absinthe-old-fashioned",
@@ -3260,7 +3260,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-old-fashioned.webp"
   },
   {
     "id": "adonis",
@@ -3296,7 +3296,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/adonis.webp"
   },
   {
     "id": "affinity",
@@ -3339,7 +3339,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/affinity.webp"
   },
   {
     "id": "after-all-imperial",
@@ -3389,7 +3389,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/after-all-imperial.webp"
   },
   {
     "id": "airbag-cocktail",
@@ -3453,7 +3453,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/airbag-cocktail.webp"
   },
   {
     "id": "airmail",
@@ -3496,7 +3496,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/airmail.webp"
   },
   {
     "id": "alabama-slammer",

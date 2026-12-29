@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 74,
+  "approved_count": 81,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 634,
+  "pending_count": 627,
   "records": [
     {
       "recipe_id": "martini",
@@ -4908,8 +4908,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-frappe.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-absinthe-frappe"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "absinthe-frappe",
+        "recipe_name": "Absinthe Frappé",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fb65b225-1dc0-4dc4-9108-e33b2ff44893.png",
+        "source": {
+          "sha256": "9edceb41c1fd50392dcd1e79736f66d018d521632d8c65fe0d2814c076e0f144",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2069623,
+          "visual_dhash": "0dcdcfcdcdcd4d55"
+        },
+        "original_archive": "absinthe-frappe.png",
+        "reviewer": "Dot",
+        "visual_review": "Pale cloudy absinthe soda with plausible louche, ice and bubbles in highball; no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-absinthe-frappe",
+        "web": {
+          "path": "website/assets/recipes/absinthe-frappe.webp",
+          "sha256": "dc734a4a54af705f0e86ffc108de023d8fa4c6672b82cc9fe247f96eb67d9b07",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 54818,
+          "visual_dhash": "0dcdcfcdcdcd4d55"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-frappe.imageset/photo.jpg",
+          "sha256": "a06eadd395ca7443f7c7b1a62fd1e20594529f24fc224af6d93c6c49131c4ce9",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 100863,
+          "visual_dhash": "0dcdcdcdcdcd4d55"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -4932,8 +4968,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-old-fashioned.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-absinthe-old-fashioned"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "absinthe-old-fashioned",
+        "recipe_name": "Absinthe Old Fashioned",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-5fab62c8-d80e-40fd-806f-5a395b35d1dc.png",
+        "source": {
+          "sha256": "fafb666133e7a8eb8b02cce6e04f539523714286d264225bfaa53976e147f5c3",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1874747,
+          "visual_dhash": "dfb69696969696f2"
+        },
+        "original_archive": "absinthe-old-fashioned.png",
+        "reviewer": "Dot",
+        "visual_review": "Clear green-gold absinthe and cordial blend, short rocks glass, no garnish; color plausible rather than asserted exact.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-absinthe-old-fashioned",
+        "web": {
+          "path": "website/assets/recipes/absinthe-old-fashioned.webp",
+          "sha256": "c2e2354cde94df4029eb61a689aa56a41219a905c2501059714182d1f92ff439",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 41504,
+          "visual_dhash": "dfb69696969696b2"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-old-fashioned.imageset/photo.jpg",
+          "sha256": "15dd2aaca0f5f50fb7594398c3678cc168a6191f4cf4e000e45b7af378358cf5",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 87750,
+          "visual_dhash": "dfb69696969696f2"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -4957,8 +5029,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-adonis.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-adonis"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "adonis",
+        "recipe_name": "Adonis",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ab4b9fd2-57e0-4a37-a89a-536ecfb27db0.png",
+        "source": {
+          "sha256": "5bf167f27d295bac8cc63241a1bd346054658c4b5ef4073ed9af696d3266cf38",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1870107,
+          "visual_dhash": "ffb6b6edeeee0ecc"
+        },
+        "original_archive": "adonis.png",
+        "reviewer": "Dot",
+        "visual_review": "Clear amber-red fortified wine blend in shallow coupe, no garnish or visible ice.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-adonis",
+        "web": {
+          "path": "website/assets/recipes/adonis.webp",
+          "sha256": "e2c2decabe7016488fbceaffd77b10f5bdb56448b67d39bd1911ed1c92276448",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 30538,
+          "visual_dhash": "ffb6b6edeeee0ecc"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-adonis.imageset/photo.jpg",
+          "sha256": "ab3b6123c180203ef5d341fb5aee540bfbb4b1f7889a7c7cb0c329934d7b4ad8",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 73597,
+          "visual_dhash": "ffb6b7edeeee0ecc"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -4984,8 +5092,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-affinity.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-affinity"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "affinity",
+        "recipe_name": "Affinity",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-76cba62d-fdc5-4001-b2a3-0304359b1dd3.png",
+        "source": {
+          "sha256": "0914868ac8bbfc1b039a281e1d05f61fb4f394a883f6b884d899f5d623439c55",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1796927,
+          "visual_dhash": "d6f7f5cd0cebedc4"
+        },
+        "original_archive": "affinity.png",
+        "reviewer": "Dot",
+        "visual_review": "Amber red-brown stirred whisky/vermouth blend in explicit straight-sided V cocktail glass, no garnish or ice.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-affinity",
+        "web": {
+          "path": "website/assets/recipes/affinity.webp",
+          "sha256": "f16a5fccb053018d79c23174abb75277f6a52c74eb623d71e425195ab0b5bfed",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 31694,
+          "visual_dhash": "d6f7f5cd0cebedc4"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-affinity.imageset/photo.jpg",
+          "sha256": "5bba1db45bd222d24d099ddaf15a1daa4a9f12f3382df70d1e02735b5a37986e",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 69865,
+          "visual_dhash": "d6f7f5cd0cebecc4"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -5013,8 +5157,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-after-all-imperial.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-after-all-imperial"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "after-all-imperial",
+        "recipe_name": "After All Imperial",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-9580b219-daa3-4c70-b21b-470c3ae5b046.png",
+        "source": {
+          "sha256": "535360e97427242bd0684eed4e9b7cda6c74114dbef855a1f7e97ac1c418ccad",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1937107,
+          "visual_dhash": "cfcdcdcdcdcfecf4"
+        },
+        "original_archive": "after-all-imperial.png",
+        "reviewer": "Dot",
+        "visual_review": "Warm gold champagne and apple-brandy citrus with natural carbonation in highball, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-after-all-imperial",
+        "web": {
+          "path": "website/assets/recipes/after-all-imperial.webp",
+          "sha256": "9e752922e9d7de086343495508df4f18f977e4ea6932d194638da64a316b3d4d",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 37946,
+          "visual_dhash": "cfcdcdcdcdcfecf4"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-after-all-imperial.imageset/photo.jpg",
+          "sha256": "65fb164dc1370be6981fe1a3ea3d4dbac319294b5cfba4efb8cfc112747f386f",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 83400,
+          "visual_dhash": "cfcdcdcdcdcfecf4"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -5043,8 +5223,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airbag-cocktail.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-airbag-cocktail"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "airbag-cocktail",
+        "recipe_name": "Airbag Cocktail",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ee097bd0-2dee-48c0-842b-93f7571acbb0.png",
+        "source": {
+          "sha256": "96b0ff3b8aec2fb4f254293d5d760a6d173dbf09f39f540b2465a5e80111f694",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1895695,
+          "visual_dhash": "e7b7b3efefebc5ed"
+        },
+        "original_archive": "airbag-cocktail.png",
+        "reviewer": "Dot",
+        "visual_review": "Deep brown-red stirred vermouth and spirit mixture in coupe, no garnish or visible ice.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-airbag-cocktail",
+        "web": {
+          "path": "website/assets/recipes/airbag-cocktail.webp",
+          "sha256": "d32f15f5a7f864afcc307f8d8720da381c7b2137e659201c082e8b3a83cbb405",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 41402,
+          "visual_dhash": "e7b7b3efefebc5ed"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airbag-cocktail.imageset/photo.jpg",
+          "sha256": "276736f8386035d4383ec5a8d98b1cf838e81c1a91a078f567fdbf49f7b414de",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 82797,
+          "visual_dhash": "e7b7b3efefebc7ed"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -5070,8 +5286,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airmail.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-airmail"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "airmail",
+        "recipe_name": "Airmail",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-f8435d5f-fa28-4734-a86a-4b4e362db87c.png",
+        "source": {
+          "sha256": "568957859c8eb5f3ca7b03205a4944c4ad691018ac70d97a42b1d20ae01868a7",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1788016,
+          "visual_dhash": "9696cdcd0febed25"
+        },
+        "original_archive": "airmail.png",
+        "reviewer": "Dot",
+        "visual_review": "Pale golden rum honey lime and sparkling wine in explicit V-shaped stemmed cocktail vessel, natural bubbles, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-airmail",
+        "web": {
+          "path": "website/assets/recipes/airmail.webp",
+          "sha256": "b9447cb3cb75c5ceafc0caf0b16f96e834438e59ff1dbe6358d9deed481cee7f",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 32676,
+          "visual_dhash": "9696cdcd0febed25"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airmail.imageset/photo.jpg",
+          "sha256": "fcc6554a3a457e7b0dda60392a6ddf2fd056169ee90f045060b4ccc0508ab14c",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 69982,
+          "visual_dhash": "9696cdcd0febed25"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
