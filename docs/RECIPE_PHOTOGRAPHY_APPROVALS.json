@@ -2183,6 +2183,265 @@
         "bytes": 104265,
         "visual_dhash": "cdc6979db1b4b4ba"
       }
+    },
+    "mango-yogurt-smoothie": {
+      "recipe_id": "mango-yogurt-smoothie",
+      "recipe_name": "Mango Yogurt Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-fe64f20b-bbdd-4413-a8cb-a4e011656f28.png",
+      "source": {
+        "sha256": "9c6624da5796cd4cc68e9f3a0e3f24d4c3625cc61f63283948e2795bb4c167f8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2001954,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "original_archive": "mango-yogurt-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque golden mango yogurt blend with realistic thick surface and highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mango-yogurt-smoothie",
+      "web": {
+        "path": "website/assets/recipes/mango-yogurt-smoothie.webp",
+        "sha256": "106c18fac5d8a1c9f0aab3de3417dc657433b3bfab241c1881f60c7386d94836",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41396,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mango-yogurt-smoothie.imageset/photo.jpg",
+        "sha256": "a7a141591bd0b15c8cd3c0dbaf2381ba6b9473013106916c998b175d5531db02",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 86408,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      }
+    },
+    "banana-cocoa-shake": {
+      "recipe_id": "banana-cocoa-shake",
+      "recipe_name": "Banana Cocoa Shake",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e038ac20-280b-48e8-9994-3659ad551b8f.png",
+      "source": {
+        "sha256": "1460e4d71e664b4d2dcbffc54f352f95198918815e66272f10cf49c3b11ef462",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990596,
+        "visual_dhash": "cdcddfdddedfcde4"
+      },
+      "original_archive": "banana-cocoa-shake.png",
+      "reviewer": "Dot",
+      "visual_review": "Cocoa-brown opaque banana milk blend with fine blended foam, highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-banana-cocoa-shake",
+      "web": {
+        "path": "website/assets/recipes/banana-cocoa-shake.webp",
+        "sha256": "95eaa8aacf157217ce6ac0ce72e7b823f2e0de91cc51e3d2c599524c33134607",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42648,
+        "visual_dhash": "cdcddfdddddfcde4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-banana-cocoa-shake.imageset/photo.jpg",
+        "sha256": "41ff9704ee165408afcfa09fba5651cccb8bdb2adbe2b507f6d5cbed0f484957",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90411,
+        "visual_dhash": "cdcddfdddddfcde4"
+      }
+    },
+    "berry-oat-smoothie": {
+      "recipe_id": "berry-oat-smoothie",
+      "recipe_name": "Berry Oat Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-30e75e81-2585-403b-a28a-105365529379.png",
+      "source": {
+        "sha256": "75c354858e334b315fb8c233551fd9c8b370c4049b70cc79cc6863f8c3fe9aad",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964731,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      },
+      "original_archive": "berry-oat-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Creamy pink-purple blended berry/oat texture with berry flecks, highball and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-berry-oat-smoothie",
+      "web": {
+        "path": "website/assets/recipes/berry-oat-smoothie.webp",
+        "sha256": "0e77e2c3a0a7c7d67d0201d8e8df1811be401636c98b1125d7c30bbe4b92d969",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42240,
+        "visual_dhash": "cfccdc5cdddbdcf4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-berry-oat-smoothie.imageset/photo.jpg",
+        "sha256": "a12dffad15ea0e38b68a481f5eb4afd71a509c1e1bc395f6d47a4b22c4e13598",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88530,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      }
+    },
+    "hibiscus-berry-punch": {
+      "recipe_id": "hibiscus-berry-punch",
+      "recipe_name": "Hibiscus Berry Punch",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-99de5a44-021c-4fd5-83bf-06a319a0d3d9.png",
+      "source": {
+        "sha256": "971d9378d2df7c60119717059da0be4768a3cf07c34bc1ce42c190cdde8767e9",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2092963,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "original_archive": "hibiscus-berry-punch.png",
+      "reviewer": "Dot",
+      "visual_review": "Ruby hibiscus-cranberry fizz over ice with fresh berry garnish only, full highball.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-hibiscus-berry-punch",
+      "web": {
+        "path": "website/assets/recipes/hibiscus-berry-punch.webp",
+        "sha256": "9eda05e5237729be78ede8ad490f57d2058afbe7457c453befec235367592247",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 62538,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hibiscus-berry-punch.imageset/photo.jpg",
+        "sha256": "49989069773b27bed0e5425941963cd0fe76026bd79665e40a1580d9d9ba147c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 106073,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      }
+    },
+    "100-year-old-cigar": {
+      "recipe_id": "100-year-old-cigar",
+      "recipe_name": "100 Year Old Cigar",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-4be443a2-c6b6-463e-b1bc-e8792fb74cf8.png",
+      "source": {
+        "sha256": "bedd841335ddc4f37f3ded0615b59884e8b424d0402ca537d251373ef69140fc",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949434,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      },
+      "original_archive": "100-year-old-cigar.png",
+      "reviewer": "Dot",
+      "visual_review": "Transparent dark amber stirred spirits in full shallow coupe, no garnish nor visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-100-year-old-cigar",
+      "web": {
+        "path": "website/assets/recipes/100-year-old-cigar.webp",
+        "sha256": "7852a108e0d64187ab1d215cf825bc8043c6f3897897ebf93ced179bbe45bd89",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36758,
+        "visual_dhash": "d7b6b6ededefcfc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-100-year-old-cigar.imageset/photo.jpg",
+        "sha256": "61a0e8afdf13dcb2901263e8831494a4437df1ccc444bd8a6329c5af08d07caf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77828,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      }
+    },
+    "1934-cosmo": {
+      "recipe_id": "1934-cosmo",
+      "recipe_name": "1934 Cosmo",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca714817-f199-4bb6-a6d8-b9eaab272b49.png",
+      "source": {
+        "sha256": "32a39371a3a9e9cd1a952812556df2e1ba1111f8b8f0552c8718e47be5052016",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2028222,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "original_archive": "1934-cosmo.png",
+      "reviewer": "Dot",
+      "visual_review": "Pink raspberry citrus shaken drink in coupe, no garnish or extra decoration.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-1934-cosmo",
+      "web": {
+        "path": "website/assets/recipes/1934-cosmo.webp",
+        "sha256": "ba50b32802b2ad20c69095c039c34dd8ff7ae2a8861bfebf0212a8f5e425a085",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 45020,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-1934-cosmo.imageset/photo.jpg",
+        "sha256": "e9827e7c3eb2e362973d5271e5c2bd3cc86528e628237b0019e3f34ee721465e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90543,
+        "visual_dhash": "dd96874debefcded"
+      }
+    },
+    "20th-century": {
+      "recipe_id": "20th-century",
+      "recipe_name": "20th Century",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-d769246d-8df2-4a4c-984c-8a76cfcf89e8.png",
+      "source": {
+        "sha256": "cad447e72486f523fa291d68e7c9be353dc910d3db26d9a66b172ab9a342d268",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949516,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "original_archive": "20th-century.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale straw citrus haze in full tulip-shaped Nick and Nora glass, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-20th-century",
+      "web": {
+        "path": "website/assets/recipes/20th-century.webp",
+        "sha256": "e16cb4422d41e3141202347f7f242790b8263718c21babe241816ebcd1c00b4f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36280,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-20th-century.imageset/photo.jpg",
+        "sha256": "f09508544dbbfee15defbe72653a9d962886f8928f52eb1ca1b24b9260c926bc",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 78866,
+        "visual_dhash": "cf86cdcdebefcecd"
+      }
     }
   }
 }

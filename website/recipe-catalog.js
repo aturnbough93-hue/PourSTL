@@ -2468,7 +2468,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mango-yogurt-smoothie.webp"
   },
   {
     "id": "banana-cocoa-shake",
@@ -2513,7 +2513,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/banana-cocoa-shake.webp"
   },
   {
     "id": "berry-oat-smoothie",
@@ -2558,7 +2558,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/berry-oat-smoothie.webp"
   },
   {
     "id": "hibiscus-berry-punch",
@@ -2603,7 +2603,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/hibiscus-berry-punch.webp"
   },
   {
     "id": "100-year-old-cigar",
@@ -2660,7 +2660,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/100-year-old-cigar.webp"
   },
   {
     "id": "1934-cosmo",
@@ -2696,7 +2696,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/1934-cosmo.webp"
   },
   {
     "id": "2-to-2",
@@ -2789,7 +2789,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/20th-century.webp"
   },
   {
     "id": "212",
