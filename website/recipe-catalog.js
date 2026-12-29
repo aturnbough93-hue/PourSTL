@@ -1576,7 +1576,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/mimosa.webp"
   },
   {
     "id": "cuba-libre",
@@ -1614,7 +1614,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/cuba-libre.webp"
   },
   {
     "id": "gin-and-tonic",
@@ -1645,7 +1645,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/gin-and-tonic.webp"
   },
   {
     "id": "french-connection",
@@ -1676,7 +1676,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/french-connection.webp"
   },
   {
     "id": "godfather",
@@ -1707,7 +1707,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/godfather.webp"
   },
   {
     "id": "rusty-nail",
@@ -1738,7 +1738,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/rusty-nail.webp"
   },
   {
     "id": "kir-royale",
@@ -1769,7 +1769,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/kir-royale.webp"
   },
   {
     "id": "sea-breeze",
@@ -1807,7 +1807,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/sea-breeze.webp"
   },
   {
     "id": "cape-codder",

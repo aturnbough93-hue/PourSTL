@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 35,
+  "approved_count": 43,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 673,
+  "pending_count": 665,
   "records": [
     {
       "recipe_id": "martini",
@@ -2461,8 +2461,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mimosa.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-mimosa"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "mimosa",
+        "recipe_name": "Mimosa",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-73e66f3e-8adf-48be-bf90-df31918bcc68.png",
+        "source": {
+          "sha256": "1c8d769a63b3c2e16802c22a3500667df283dee94dd049f2ec5f722ad2a8be1f",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1793541,
+          "visual_dhash": "cfcdcd4d0f9fcfed"
+        },
+        "original_archive": "mimosa.png",
+        "reviewer": "Dot",
+        "visual_review": "Whole flute, opaque orange juice with fine champagne bubbles, no garnish or ice.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-mimosa",
+        "web": {
+          "path": "website/assets/recipes/mimosa.webp",
+          "sha256": "9c737945d8bf0b7d5fca18e636c3d9d5b9d6892faac0ec4d0abca7e13ae13bf5",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 26064,
+          "visual_dhash": "cfcdcd4d0f1bcfed"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mimosa.imageset/photo.jpg",
+          "sha256": "f2dd0c3425081137145762cb15cc18479c8aee10d9eecfe8d7d27083a9ef52de",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 59801,
+          "visual_dhash": "cfcdcd4d0f1befed"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2488,8 +2524,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cuba-libre.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-cuba-libre"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "cuba-libre",
+        "recipe_name": "Cuba Libre",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-89535d7e-2542-4704-8ce0-e006ce99259c.png",
+        "source": {
+          "sha256": "a3e93704f28d69999cf67a5aad87a2098000186372d31a7193fff237b65f8c73",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2089593,
+          "visual_dhash": "e5cdcdccf3f3d5d4"
+        },
+        "original_archive": "cuba-libre.png",
+        "reviewer": "Dot",
+        "visual_review": "Tall highball with cola-brown fizz and clear ice, single lime wedge.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-cuba-libre",
+        "web": {
+          "path": "website/assets/recipes/cuba-libre.webp",
+          "sha256": "2ba55354e7f4c4f51588c948ffd0217d9e474f15ead17830fc2f1eb474c00e4f",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 65376,
+          "visual_dhash": "e5cdcdccf3f3d5d4"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cuba-libre.imageset/photo.jpg",
+          "sha256": "5b31f0f0443ae4af9934c13e4a676300d0c8412bef2534c2d6c87f4734a3b6bf",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 111121,
+          "visual_dhash": "e5cdcc8cd3f3d5d4"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2513,8 +2585,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-gin-and-tonic.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-gin-and-tonic"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "gin-and-tonic",
+        "recipe_name": "Gin and Tonic",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1436ea86-cca7-4971-ba90-af15eae310f7.png",
+        "source": {
+          "sha256": "474d38ab62445638cf50fe115426360f6528c813af982e81d8cf680ff2679dbe",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2179884,
+          "visual_dhash": "e5cdcd4d4dcd4717"
+        },
+        "original_archive": "gin-and-tonic.png",
+        "reviewer": "Dot",
+        "visual_review": "Tall highball containing transparent tonic, small bubbles, clear ice and one lime wedge.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-gin-and-tonic",
+        "web": {
+          "path": "website/assets/recipes/gin-and-tonic.webp",
+          "sha256": "f7a02daca0896779fb10f50dfc8c62dac5bdaf1c540b9a5bb07e9bb24d9ebe91",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 66534,
+          "visual_dhash": "e5cdcd4d4dcd4717"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-gin-and-tonic.imageset/photo.jpg",
+          "sha256": "fd6bb37309c4159e10bbd13cc1e2d29bb69fb24a0c198497a1645791a6a3d8a4",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 111176,
+          "visual_dhash": "e5cdcd4d4dcd4717"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2537,8 +2645,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-french-connection.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-french-connection"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "french-connection",
+        "recipe_name": "French Connection",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-cb6481a6-d845-4b7c-8d4a-5c2e898d3484.png",
+        "source": {
+          "sha256": "ec8c3b581ae97a2bfe28c1a5cdf1cc4cc39106c051f5a851f708e3152611f94d",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2179264,
+          "visual_dhash": "96b28e8fefb6b6b2"
+        },
+        "original_archive": "french-connection.png",
+        "reviewer": "Dot",
+        "visual_review": "Amber cognac-amaretto in a low rocks glass with one large clear cube, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-french-connection",
+        "web": {
+          "path": "website/assets/recipes/french-connection.webp",
+          "sha256": "ba43a58c68201a3127bbc6a2f020ae6ebb8254a5024c604e0d4f1e2fab2663dc",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 66630,
+          "visual_dhash": "96b28e8fefb6b6b2"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-french-connection.imageset/photo.jpg",
+          "sha256": "b20452d119fd853765bc21dd0942a47576b89388249a8099ad833297030c9236",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 116912,
+          "visual_dhash": "96b28e8fefb6b6b2"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2561,8 +2705,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-godfather.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-godfather"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "godfather",
+        "recipe_name": "Godfather",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1d4caa4c-c867-430f-bf7d-e18467bfba39.png",
+        "source": {
+          "sha256": "e3a113da33ea8fd55bdd7066cad8914004ce474681b930f37cfd1ff36e3ac5cf",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1975356,
+          "visual_dhash": "deb69e9686aeb636"
+        },
+        "original_archive": "godfather.png",
+        "reviewer": "Dot",
+        "visual_review": "Distinct squared rocks glass, copper whisky-amaretto color, three ice pieces, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-godfather",
+        "web": {
+          "path": "website/assets/recipes/godfather.webp",
+          "sha256": "5ba69b62b80ff3a538a2ae1984a8ccc6c937e67372b03142c9ffe48690d74b38",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 54358,
+          "visual_dhash": "deb69e9686aeb636"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-godfather.imageset/photo.jpg",
+          "sha256": "97859bc3b993e5de2d23cf8885c2e83bf183c5af76bd2ac2068b0a7869f323c3",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 97643,
+          "visual_dhash": "deb69e9686aeb636"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2585,8 +2765,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-rusty-nail.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-rusty-nail"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "rusty-nail",
+        "recipe_name": "Rusty Nail",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-fe2e89b4-20ee-4e23-a6d9-797a644100df.png",
+        "source": {
+          "sha256": "acb4fada2294e995ec4bdca6a4a3373769d28085530b8d592d92804652e57af1",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2059726,
+          "visual_dhash": "3fb79796e796e676"
+        },
+        "original_archive": "rusty-nail.png",
+        "reviewer": "Dot",
+        "visual_review": "Low round rocks vessel, amber whisky-Drambuie, clear ice and lemon peel twist only.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-rusty-nail",
+        "web": {
+          "path": "website/assets/recipes/rusty-nail.webp",
+          "sha256": "336ae9558d05e304eec78676765c544e59a3f3028e262c360d223fb1fbb27d94",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 52470,
+          "visual_dhash": "3fb79696e796e676"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-rusty-nail.imageset/photo.jpg",
+          "sha256": "94bbb77d433d3442f9692a4a0c9dba8816239c5e1ebc552b228a94798a4862cd",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 102651,
+          "visual_dhash": "3fb79797e796e636"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2609,8 +2825,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-kir-royale.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-kir-royale"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "kir-royale",
+        "recipe_name": "Kir Royale",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-6ddbfbab-68c3-4a40-979a-cef963a29ba9.png",
+        "source": {
+          "sha256": "4a367b722100398de16e8af082cb3969c88c45642801271b5783dac168bd607e",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1783663,
+          "visual_dhash": "cdcde7efafebefcd"
+        },
+        "original_archive": "kir-royale.png",
+        "reviewer": "Dot",
+        "visual_review": "Whole flute of transparent red cassis champagne with bubbles, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-kir-royale",
+        "web": {
+          "path": "website/assets/recipes/kir-royale.webp",
+          "sha256": "90430d399cbc09b270ae237f08c681bab89e4ca7b187ef856bafb7a141653fba",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 35366,
+          "visual_dhash": "cdcde7efafebefcd"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-kir-royale.imageset/photo.jpg",
+          "sha256": "a267c33b74a60334ef66e1869f2403b1d076b4bd18ded9a8d87a2710614532e7",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 74497,
+          "visual_dhash": "cdcde7efafebcfcd"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -2636,8 +2888,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sea-breeze.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-sea-breeze"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "sea-breeze",
+        "recipe_name": "Sea Breeze",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-24536e54-7586-43d2-9507-2d80eff0d3cf.png",
+        "source": {
+          "sha256": "7a9cac07c88aa536f079694f27e4589dd336e614eea44561e92fa63dc992f34e",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2090140,
+          "visual_dhash": "c6c6cdcdcfcfd4d5"
+        },
+        "original_archive": "sea-breeze.png",
+        "reviewer": "Dot",
+        "visual_review": "Cranberry-grapefruit pink-red highball over ice, one lime wedge.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-sea-breeze",
+        "web": {
+          "path": "website/assets/recipes/sea-breeze.webp",
+          "sha256": "92964e4c3a0aeed6c45680cbd59369a326c7a8c5991197fdb56188b558d3e307",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 55624,
+          "visual_dhash": "c6c6cdcdcfcfd5d5"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sea-breeze.imageset/photo.jpg",
+          "sha256": "d903d1cb6761ea8fbe5fb0840edc48a4f5ee0558ad28a4d67aae944d627bcf04",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 103005,
+          "visual_dhash": "c6c6cdcdcfcfd4d5"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
