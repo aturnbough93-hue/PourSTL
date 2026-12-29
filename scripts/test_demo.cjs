@@ -1376,7 +1376,8 @@ function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, 
     issuer: issuer || (()=>{ expired=false; return Promise.resolve(Response.json({sessionReady:true})); }) });
   const widgets=[], removed=[];
   f.page.win.turnstile={
-    ready(fn){fn();},
+    // Cloudflare's own script refuses ready() when it was loaded with async or defer.
+    ready(fn){const script=f.page.doc.head.children[0];if(script?.async||script?.defer)throw new Error('Remove async/defer from the Turnstile api.js script tag before using turnstile.ready().');fn();},
     render(el,opts){const id='fixture-widget-'+widgets.length;widgets.push({el,opts,id});return id;},
     remove(id){removed.push(id);}
   };
