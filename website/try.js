@@ -971,15 +971,15 @@
     script.referrerPolicy = 'no-referrer';
     script.addEventListener('load', () => {
       if (!challengeCurrent(attempt)) return;
+      // The async script's load event is sufficient for explicit rendering.
+      // Do not call ready(), which rejects async/defer script tags.
       const api = window.turnstile;
-      if (!api || typeof api.ready !== 'function') { failChallenge(attempt); return; }
-      try {
-        api.ready(() => {
-          if (!challengeCurrent(attempt)) return;
-          turnstileApi = api;
-          renderChallenge(attempt, api);
-        });
-      } catch (_) { failChallenge(attempt); }
+      if (typeof api?.render !== 'function' || typeof api.remove !== 'function') {
+        failChallenge(attempt);
+        return;
+      }
+      turnstileApi = api;
+      renderChallenge(attempt, api);
     });
     script.addEventListener('error', () => failChallenge(attempt));
     document.head.append(script);
