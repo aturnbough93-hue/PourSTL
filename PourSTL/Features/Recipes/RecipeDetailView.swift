@@ -506,6 +506,7 @@ struct RecipeDetailView: View {
         }
     }
 
+    @ViewBuilder
     private var recipeContent: some View {
         let match = resolvedMatch()
         let ingredients = recipe.sortedIngredients
