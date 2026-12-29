@@ -3589,6 +3589,302 @@
         "bytes": 84715,
         "visual_dhash": "4086968c08080808"
       }
+    },
+    "apapacho-cafe": {
+      "recipe_id": "apapacho-cafe",
+      "recipe_name": "Apapacho Café",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2f62b0a4-ae5e-4309-9307-131de7d8192d.png",
+      "source": {
+        "sha256": "c178d08dbbd463ff18330c47e1d9166c615391005f697b2e6f0a2f1b11275fc3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2027332,
+        "visual_dhash": "9c2c8cc890909098"
+      },
+      "original_archive": "apapacho-cafe.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded shallow coupe, opaque coffee and cream, no garnish, full glass.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apapacho-cafe",
+      "web": {
+        "path": "website/assets/recipes/apapacho-cafe.webp",
+        "sha256": "89c6b0da85f15b8bbe5d75f09e74a653882aa6143dc8bbf7c25646502409f0b1",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 43712,
+        "visual_dhash": "9c2c8cc8d0909098"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apapacho-cafe.imageset/photo.jpg",
+        "sha256": "237e7c14d21b96bf30664156a108280b0f3a2857af7db60a5f1a52f0f793f32f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 93527,
+        "visual_dhash": "9c2c8cc890909098"
+      }
+    },
+    "apb-melrose-gin-tonic": {
+      "recipe_id": "apb-melrose-gin-tonic",
+      "recipe_name": "APB Melrose Gin & Tonic",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-739409ff-f550-4afd-a482-e9fb9558d6eb.png",
+      "source": {
+        "sha256": "2f11181bf124dd92656473dd9392256670d411ce1580631f3cd89c85f8a3e70e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1976379,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      },
+      "original_archive": "apb-melrose-gin-tonic.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted highball, pale cloudy citrus, tonic bubbles/ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apb-melrose-gin-tonic",
+      "web": {
+        "path": "website/assets/recipes/apb-melrose-gin-tonic.webp",
+        "sha256": "5cfc1521f7b4edfbaa11d6bf3db56d2d464f17cce50f58ac48d4aff8ae514ef6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42872,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apb-melrose-gin-tonic.imageset/photo.jpg",
+        "sha256": "96429dbd854894432fd1d0596563f51de5d829525167c09b07bfb5fd7cab5074",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85938,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      }
+    },
+    "apero-spritz": {
+      "recipe_id": "apero-spritz",
+      "recipe_name": "Apèro Spritz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-c948c223-963a-4a1f-9644-451842c35dae.png",
+      "source": {
+        "sha256": "8281d31d131d411a016b494bea92db5c349db946e310d05717f11643ced2d21a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1940856,
+        "visual_dhash": "4416060c08604848"
+      },
+      "original_archive": "apero-spritz.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded wine glass, orange-red bubbly mixed Aperol/prosecco, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apero-spritz",
+      "web": {
+        "path": "website/assets/recipes/apero-spritz.webp",
+        "sha256": "f99c4e5e1363bc851c7834812ad0cf2a3186c8dcd3686026929566e4cfc80c6b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 44732,
+        "visual_dhash": "4416060c08604848"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apero-spritz.imageset/photo.jpg",
+        "sha256": "bf51bdaf9ea7166354550a8eef8c984c46775b0119501d0a48ac1814eb74b0ec",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88234,
+        "visual_dhash": "4416060c08c0c848"
+      }
+    },
+    "appetizer-a-litalienne": {
+      "recipe_id": "appetizer-a-litalienne",
+      "recipe_name": "Appetizer à l’Italienne",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-04c9b28a-b5db-47c4-aabb-bd5506b70d9c.png",
+      "source": {
+        "sha256": "286df8bb80439e51b06f31d2e91e1d38fc807a886fe4bd55d24c7e637968ed05",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1904722,
+        "visual_dhash": "e8cbdba5e5762626"
+      },
+      "original_archive": "appetizer-a-litalienne.png",
+      "reviewer": "Dot",
+      "visual_review": "Small Nick & Nora, translucent deep vermouth/Fernet brown, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-appetizer-a-litalienne",
+      "web": {
+        "path": "website/assets/recipes/appetizer-a-litalienne.webp",
+        "sha256": "64c4bf34f2c6fa66a7141d86cf5ab37a4adbf66ee86b5ca4352b7ed1486a11e3",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37922,
+        "visual_dhash": "e8cbdbe7e5762626"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-appetizer-a-litalienne.imageset/photo.jpg",
+        "sha256": "1c4c972e9f8945cfd11240830edfc1a9e7d1326717a115e23550579155736b0e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77551,
+        "visual_dhash": "e8cbdae5e5762626"
+      }
+    },
+    "apple-amaretto-sour": {
+      "recipe_id": "apple-amaretto-sour",
+      "recipe_name": "Apple Amaretto Sour",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-d9e654de-c2c2-41ed-8421-f767b4dd169a.png",
+      "source": {
+        "sha256": "9df892e3a46724e7f0b82398be58b328cff0a5c311ae0eae10d57546b12bf404",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2180604,
+        "visual_dhash": "efce968616960e2d"
+      },
+      "original_archive": "apple-amaretto-sour.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded faceted rocks, pale amber citrus with optional egg-white foam, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-amaretto-sour",
+      "web": {
+        "path": "website/assets/recipes/apple-amaretto-sour.webp",
+        "sha256": "ed451466088873618c9d40ae354b2c24a4939a8ad01ba982feb4691a1859ba01",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59926,
+        "visual_dhash": "efce968616960e2d"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-amaretto-sour.imageset/photo.jpg",
+        "sha256": "47e04805d573acbe2d5e13139e7bdc92ae3d0153734dd20aea1c714e417ff7e9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 113133,
+        "visual_dhash": "efce968616960e2d"
+      }
+    },
+    "apple-kickin": {
+      "recipe_id": "apple-kickin",
+      "recipe_name": "Apple Kickin'",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b30d6792-7681-4f10-b891-abc58c2e2a49.png",
+      "source": {
+        "sha256": "d29eb1a37fbc3a7b86cb3c691ad11cb050265439f5fe879d2ed126e64f26f2f8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2008473,
+        "visual_dhash": "b7b7af8ff7e36633"
+      },
+      "original_archive": "apple-kickin.png",
+      "reviewer": "Dot",
+      "visual_review": "Smooth broad rocks, clear amber-brown whisky/brandy, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-kickin",
+      "web": {
+        "path": "website/assets/recipes/apple-kickin.webp",
+        "sha256": "d9f3af42f44999e15dd9b31539236f5cde75229c0e8ababa37c0947a7a2726c6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54316,
+        "visual_dhash": "b7b7af8ef7e36633"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-kickin.imageset/photo.jpg",
+        "sha256": "ec6ad1781332c216c6d97b9939f4b529471f65c4ec571616b5c1593cdda7e4de",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 102850,
+        "visual_dhash": "b7b7af8ff7e36633"
+      }
+    },
+    "apple-pop": {
+      "recipe_id": "apple-pop",
+      "recipe_name": "Apple Pop",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bee44972-bf57-4d8b-8167-d3f0a09765cb.png",
+      "source": {
+        "sha256": "3d8bbd4e5fe9c0e7fd9fda86a427d16febe8c3e5528c137cd69e59693731b6fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2103149,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      },
+      "original_archive": "apple-pop.png",
+      "reviewer": "Dot",
+      "visual_review": "Straight tall highball, light gold carbonated apple-celery drink, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-pop",
+      "web": {
+        "path": "website/assets/recipes/apple-pop.webp",
+        "sha256": "5369bf1ea982c4099d0509e37d31ba097c49f62426ff200e30877ebe223c7873",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50976,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-pop.imageset/photo.jpg",
+        "sha256": "67fa2161a6b7554aef336d2e4cfd760d549f0b717f21392fa86472fbb46e4d84",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 96247,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      }
+    },
+    "apples-all-the-way-down": {
+      "recipe_id": "apples-all-the-way-down",
+      "recipe_name": "Apples All the Way Down",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-173b2bf5-645e-4857-a8ba-809142ba4484.png",
+      "source": {
+        "sha256": "a6cc09cab5dca6203fac2fcc897dae825bc2f673b66894f2aad014995713a6e5",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2038631,
+        "visual_dhash": "cccd4f4f5f574514"
+      },
+      "original_archive": "apples-all-the-way-down.png",
+      "reviewer": "Dot",
+      "visual_review": "Faceted highball, mixed red-amber cider/grenadine, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apples-all-the-way-down",
+      "web": {
+        "path": "website/assets/recipes/apples-all-the-way-down.webp",
+        "sha256": "6f6afe751ca80491c412ff2ce5804a04a470fbfaeaee12bf03b85e3a94c18cef",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 43536,
+        "visual_dhash": "cecc4f4fdf574554"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apples-all-the-way-down.imageset/photo.jpg",
+        "sha256": "dcd9e30fe85b0317af369c75f91de9954a512bd7b7ed1944f9433c0db810b2d7",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 89900,
+        "visual_dhash": "cccd4d4f5f574514"
+      }
     }
   }
 }
