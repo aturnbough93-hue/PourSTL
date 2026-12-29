@@ -3293,6 +3293,302 @@
         "bytes": 99526,
         "visual_dhash": "cc968686c68696b2"
       }
+    },
+    "amari-palmer": {
+      "recipe_id": "amari-palmer",
+      "recipe_name": "Amari Palmer",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2d5b49da-98cc-4fb7-9bf5-f372d3839b75.png",
+      "source": {
+        "sha256": "94cf60ed5bbf6bc9dac937716ae111b2a79abad097e0a889d72660c73e759b2d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1968460,
+        "visual_dhash": "0f4d4ccc84d45d5d"
+      },
+      "original_archive": "amari-palmer.png",
+      "reviewer": "Dot",
+      "visual_review": "Plain highball, deep tea-like amber amaro and soda bubbles over ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amari-palmer",
+      "web": {
+        "path": "website/assets/recipes/amari-palmer.webp",
+        "sha256": "30c973b128f9ab1d7debbda09c0b48b56c8ec6a42c4a765e5206604c398b72cf",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 46134,
+        "visual_dhash": "0f4d4ccc84d45d5d"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amari-palmer.imageset/photo.jpg",
+        "sha256": "ca1a185e78de165dc026732c658c391bb8b0ca61b0971f4198fdbc3a4446d0ab",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 91923,
+        "visual_dhash": "0f0d4ccc84d45d5d"
+      }
+    },
+    "amaro-highball": {
+      "recipe_id": "amaro-highball",
+      "recipe_name": "Amaro Highball",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b374102e-24f7-40bf-b920-0a6799ff52c1.png",
+      "source": {
+        "sha256": "01eeb581796365b00279f86975f53fa030d251faaa337720abe15131f5f0b4a8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2045843,
+        "visual_dhash": "cfcdcdcdcfdfe4b7"
+      },
+      "original_archive": "amaro-highball.png",
+      "reviewer": "Dot",
+      "visual_review": "Ridged highball, amber citrus amaro and mezcal, carbonation and ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amaro-highball",
+      "web": {
+        "path": "website/assets/recipes/amaro-highball.webp",
+        "sha256": "bb3c61e319eb0e8ba3cef4899a9ff77a3d4d716eb6d2d3740b125ae2534c19e1",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 47738,
+        "visual_dhash": "cfcdcdcdcfdfe4b7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaro-highball.imageset/photo.jpg",
+        "sha256": "4d056c47651307e831d5c7d8a3b46b29038d57639f51afe4eb7be919b3f0160a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 92524,
+        "visual_dhash": "cdcdcdcdcfdfe4b7"
+      }
+    },
+    "amoxicillin": {
+      "recipe_id": "amoxicillin",
+      "recipe_name": "Amoxicillin",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-0e4d3c52-460a-4518-a865-deaf94f9bb8e.png",
+      "source": {
+        "sha256": "d83feae1fa6102506b854198b742affb758a077bae6d148322b3d3d16d43eb02",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2042919,
+        "visual_dhash": "f08e9696969e9606"
+      },
+      "original_archive": "amoxicillin.png",
+      "reviewer": "Dot",
+      "visual_review": "Faceted rocks glass, cloudy golden Scotch Chartreuse ginger lemon, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amoxicillin",
+      "web": {
+        "path": "website/assets/recipes/amoxicillin.webp",
+        "sha256": "d13052abe4698279f4148232d247d068cee38afbf1200b92afd487bf353a5d2d",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 53516,
+        "visual_dhash": "f08e9696969e9602"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amoxicillin.imageset/photo.jpg",
+        "sha256": "57ba57fddd3663cba554f897cc11d19d7aedf3d8790bea860a70171d84b04c67",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 101784,
+        "visual_dhash": "f08e9696969e9606"
+      }
+    },
+    "ancho-problem": {
+      "recipe_id": "ancho-problem",
+      "recipe_name": "Ancho Problem",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fb47166c-e17c-4ab7-940c-e9e2d829267e.png",
+      "source": {
+        "sha256": "b4ecf4da58aaea688bc1af75ce26d4c6d2fa2a0e10576498009fdba86ac9cdce",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2010109,
+        "visual_dhash": "c7969eccefefefc6"
+      },
+      "original_archive": "ancho-problem.png",
+      "reviewer": "Dot",
+      "visual_review": "Shallow coupe, amber-orange ancho liqueur and lime, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-ancho-problem",
+      "web": {
+        "path": "website/assets/recipes/ancho-problem.webp",
+        "sha256": "be69793514fffdd487df72da43b308bb68046cee94084b8a2592e31458eaa973",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 53680,
+        "visual_dhash": "d7969eccefefefc6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-ancho-problem.imageset/photo.jpg",
+        "sha256": "421c013d317b64b6236787700a1a5c703eb0cf8b60942e0fc29cb04923a0baf9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 100125,
+        "visual_dhash": "c7969eccefefefc6"
+      }
+    },
+    "andalusian-buck": {
+      "recipe_id": "andalusian-buck",
+      "recipe_name": "Andalusian Buck",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-7e7655d1-8faf-4296-a6df-e9c71b0121b0.png",
+      "source": {
+        "sha256": "e8c9673e4b1dda1fcf044ef5fe7a6b5f49b7c73e6d5a06cb646d35de82c07c5e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2128129,
+        "visual_dhash": "dfcdcd4dcdcdcdc7"
+      },
+      "original_archive": "andalusian-buck.png",
+      "reviewer": "Dot",
+      "visual_review": "Tapered highball, pale sherry ginger beer tone, bubbles and ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-andalusian-buck",
+      "web": {
+        "path": "website/assets/recipes/andalusian-buck.webp",
+        "sha256": "b6765d3c5f51a74db949de94d7b16a5beaf0020a5d14f6d78b205d964ddece5b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59174,
+        "visual_dhash": "cfcdcd4dcdcdcdd7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-andalusian-buck.imageset/photo.jpg",
+        "sha256": "882bfb8b4bf706348033cacca600ee9ef0fba5f7ad80aefdc2416ff75b4c920e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107513,
+        "visual_dhash": "dfcdcd4dcdcdcdc7"
+      }
+    },
+    "angel-face": {
+      "recipe_id": "angel-face",
+      "recipe_name": "Angel Face",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-0110fcc6-c085-4bfe-9d64-1b82c6a9f3be.png",
+      "source": {
+        "sha256": "b221089aa11799c45f5fb9e7e19a1182fe59f7650e8f76422655353c93da4d03",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1795742,
+        "visual_dhash": "fbd7c5edebebcdef"
+      },
+      "original_archive": "angel-face.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded Nick and Nora, clear amber apple/apricot brandy and gin, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-angel-face",
+      "web": {
+        "path": "website/assets/recipes/angel-face.webp",
+        "sha256": "8056cc1dce9caf9de0a47fa444888f107d95d987528972117478128ed424e861",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 26806,
+        "visual_dhash": "fbd7c5edebebcdef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-angel-face.imageset/photo.jpg",
+        "sha256": "74eca4d11644229fd5a6e50bfef3bccfcd9ee9dbc84f667df43e223f15af9e57",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 64492,
+        "visual_dhash": "fbd7c5edebebcdef"
+      }
+    },
+    "angie": {
+      "recipe_id": "angie",
+      "recipe_name": "Angie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-d6d89655-9c50-44f0-ae78-f1a4d031f39e.png",
+      "source": {
+        "sha256": "f5ed4adb9a601bccb33cdaba0bb18f0999c36a26a117fc9e8ef1217805639586",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1805959,
+        "visual_dhash": "e7cfcdcdef6f6f4f"
+      },
+      "original_archive": "angie.png",
+      "reviewer": "Dot",
+      "visual_review": "Small rounded Nick and Nora, cloudy yellow passionfruit and lemon, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-angie",
+      "web": {
+        "path": "website/assets/recipes/angie.webp",
+        "sha256": "62d8f3542043ffa0fdcfd7b515dca2611e02cd1cb49c444c1cf2b3d600d9bdd2",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30748,
+        "visual_dhash": "e7cfcdcdef6f6f4f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-angie.imageset/photo.jpg",
+        "sha256": "975dc9cdbaadb1ba765d3a4016e9c0ec980f4769bd573b0ae9311e9db638e0fe",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 67582,
+        "visual_dhash": "a7cfcdcdef6f6f4d"
+      }
+    },
+    "annas-revenge": {
+      "recipe_id": "annas-revenge",
+      "recipe_name": "Anna’s Revenge",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ba159526-4494-4077-8325-6ad66b3d872f.png",
+      "source": {
+        "sha256": "47de222c50a76aa9bff9c0f040f85861c9c068a41cf87e0c279b28db25d10f3a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1919413,
+        "visual_dhash": "4086968c08080808"
+      },
+      "original_archive": "annas-revenge.png",
+      "reviewer": "Dot",
+      "visual_review": "Broad rounded coupe, golden citrus amaro and Strega, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-annas-revenge",
+      "web": {
+        "path": "website/assets/recipes/annas-revenge.webp",
+        "sha256": "41b79e986e5a6dd898e8ef89362ef45a34dcf31163736db3c8d8b82f01bd2f24",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40520,
+        "visual_dhash": "4086968c08080808"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-annas-revenge.imageset/photo.jpg",
+        "sha256": "fc2e9da81b40039e8d1baf1c79412cb2519d8d04b0565587c90c791d70f58494",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84715,
+        "visual_dhash": "4086968c08080808"
+      }
     }
   }
 }

@@ -3904,7 +3904,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amari-palmer.webp"
   },
   {
     "id": "amaro-highball",
@@ -3961,7 +3961,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amaro-highball.webp"
   },
   {
     "id": "amoxicillin",
@@ -4004,7 +4004,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amoxicillin.webp"
   },
   {
     "id": "ancho-problem",
@@ -4047,7 +4047,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/ancho-problem.webp"
   },
   {
     "id": "andalusian-buck",
@@ -4097,7 +4097,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/andalusian-buck.webp"
   },
   {
     "id": "angel-face",
@@ -4133,7 +4133,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/angel-face.webp"
   },
   {
     "id": "angie",
@@ -4176,7 +4176,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/angie.webp"
   },
   {
     "id": "annas-revenge",
@@ -4219,7 +4219,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/annas-revenge.webp"
   },
   {
     "id": "apapacho-cafe",
