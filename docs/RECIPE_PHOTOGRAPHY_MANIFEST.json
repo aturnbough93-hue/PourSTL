@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 105,
+  "approved_count": 112,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 603,
+  "pending_count": 596,
   "records": [
     {
       "recipe_id": "martini",
@@ -6877,8 +6877,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apricot-and-coffee-highball.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-apricot-and-coffee-highball"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "apricot-and-coffee-highball",
+        "recipe_name": "Apricot and Coffee Highball",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bf826bd2-6666-4d59-a30f-f897ad582d2d.png",
+        "source": {
+          "sha256": "8e23525c311b39fcd198104be3aefdc9d86dd226433ca7fa32df82139ff0f651",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2210834,
+          "visual_dhash": "131311e5c64e1b1b"
+        },
+        "original_archive": "apricot-and-coffee-highball.png",
+        "reviewer": "Dot",
+        "visual_review": "Fluted highball, dark amber whisky and coffee with bubbles, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-apricot-and-coffee-highball",
+        "web": {
+          "path": "website/assets/recipes/apricot-and-coffee-highball.webp",
+          "sha256": "31ddf36e97032ea59f289459c107134513d7bc32db40dd6ee95665d85cc7e359",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 74994,
+          "visual_dhash": "131311e5c64e1b1b"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apricot-and-coffee-highball.imageset/photo.jpg",
+          "sha256": "96189f984573d8ec8d5bb1f8fbecbf08cad524383e78d96c97c9a7cfd4d0d892",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 126448,
+          "visual_dhash": "131311e5c64f1b1b"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -6931,8 +6967,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-army-navy.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-army-navy"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "army-navy",
+        "recipe_name": "Army & Navy",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-56b53b08-0818-4223-abad-002a2703eebf.png",
+        "source": {
+          "sha256": "69de0aa94f13b1a6340f01f2528377ba7b1728be27b455a8b5731648ae3f7838",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1925391,
+          "visual_dhash": "8806460420444c80"
+        },
+        "original_archive": "army-navy.png",
+        "reviewer": "Dot",
+        "visual_review": "Shallow coupe, cloudy pale citrus and orgeat, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-army-navy",
+        "web": {
+          "path": "website/assets/recipes/army-navy.webp",
+          "sha256": "40be1ac107da42efd8339de155558bf3d5d6b109dc260cec2811702f237e58e8",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 33486,
+          "visual_dhash": "8806460420444c80"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-army-navy.imageset/photo.jpg",
+          "sha256": "829cdbcac1e1471512b30ef6202e3a2b1c3312309174e86cb7e4b981dd972c95",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 77371,
+          "visual_dhash": "8806460420444c80"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -6957,8 +7029,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-arsenic-and-old-lace.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-arsenic-and-old-lace"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "arsenic-and-old-lace",
+        "recipe_name": "Arsenic and Old Lace",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-187fd6c7-8998-4862-9ee2-14749d05d516.png",
+        "source": {
+          "sha256": "42d1de2f2c9db52143b9c54d805be1a274593f972cddaa8f7698678e55d2b48b",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1893703,
+          "visual_dhash": "0810960c08080808"
+        },
+        "original_archive": "arsenic-and-old-lace.png",
+        "reviewer": "Dot",
+        "visual_review": "Rounded coupe with pale violet drink matching crème de violette, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-arsenic-and-old-lace",
+        "web": {
+          "path": "website/assets/recipes/arsenic-and-old-lace.webp",
+          "sha256": "893397af32a4c81e5f2241fd48488670b3506bdcf12a4589b1d40f4bb3d115d6",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 30536,
+          "visual_dhash": "0014960c08080808"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-arsenic-and-old-lace.imageset/photo.jpg",
+          "sha256": "5dfd7ad41c11cf72dc4959175c997b757d97d768d16831f77524eee34d9ad395",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 71128,
+          "visual_dhash": "0014960c08080808"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -6987,8 +7095,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-art-of-choke.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-art-of-choke"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "art-of-choke",
+        "recipe_name": "Art of Choke",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bfe6a24b-d0de-4913-951a-dcd171e0017c.png",
+        "source": {
+          "sha256": "2979248027812b117909c81b84e370c07fc1bee588987a6f2688ccc6a1351a9b",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2006019,
+          "visual_dhash": "0717137971f6f6bf"
+        },
+        "original_archive": "art-of-choke.png",
+        "reviewer": "Dot",
+        "visual_review": "Faceted rocks, dark olive brown liquid and muddled mint fragments consistent with method, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-art-of-choke",
+        "web": {
+          "path": "website/assets/recipes/art-of-choke.webp",
+          "sha256": "3fcd2051221e9f95a48a279e3ad84a7299a18efab7371da1390e4c1e8d92329c",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 49604,
+          "visual_dhash": "0717137971f6f69f"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-art-of-choke.imageset/photo.jpg",
+          "sha256": "f1b387df622908b33fa201f033e6a41da732f12b4dfad12c562909e54d8bb5b0",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 98067,
+          "visual_dhash": "0717127971f6f6bf"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7014,8 +7158,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-artichoke-hold.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-artichoke-hold"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "artichoke-hold",
+        "recipe_name": "Artichoke Hold",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fbf70251-eab3-4f56-897d-e28fad168d79.png",
+        "source": {
+          "sha256": "c548d93bb51206e970499a35b6e9b77b1e7777aeca089b204ed762fdc8b4b82b",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1886922,
+          "visual_dhash": "001296969e92b2b2"
+        },
+        "original_archive": "artichoke-hold.png",
+        "reviewer": "Dot",
+        "visual_review": "Broad smooth rocks, cloudy tawny citrus and Cynar, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-artichoke-hold",
+        "web": {
+          "path": "website/assets/recipes/artichoke-hold.webp",
+          "sha256": "742478d6d16befabee423cf5d5bee38324e8c22faa5de68c8113d1c723745177",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 36412,
+          "visual_dhash": "801296969e92b2b2"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-artichoke-hold.imageset/photo.jpg",
+          "sha256": "d4d86e88e49664b1cf7b58976e2236fee19d76aaa71122e7e63b9c2420e4d35b",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 80212,
+          "visual_dhash": "001296969e92b2b2"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7039,8 +7219,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aspen-crud.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-aspen-crud"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "aspen-crud",
+        "recipe_name": "Aspen Crud",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-eb99f8a3-c856-49cc-a5d3-b78c7fdda8fb.png",
+        "source": {
+          "sha256": "45ad27e466c75d409878f9a73baf515bdc4e7f90d8ea8ab0413807d8c5303a80",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2007391,
+          "visual_dhash": "fccbcfcfcfcbdbdf"
+        },
+        "original_archive": "aspen-crud.png",
+        "reviewer": "Dot",
+        "visual_review": "Fluted rocks, opaque blended ice cream texture and pale cream color, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-aspen-crud",
+        "web": {
+          "path": "website/assets/recipes/aspen-crud.webp",
+          "sha256": "58c96ab5445d983f480dffb54589a142b74f77dff0cb77f06f77e4edb9cf8e93",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 49266,
+          "visual_dhash": "fdcbcfcfcfcbdbdf"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aspen-crud.imageset/photo.jpg",
+          "sha256": "5da5d6e00c9a263022981dea5cc0aec4203e79fb7d7c8d965d06a8223773b678",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 95152,
+          "visual_dhash": "fccbcfcfcfcbdbdf"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7066,8 +7282,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-assunta.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-assunta"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "assunta",
+        "recipe_name": "Assunta",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-59f48e7f-8e16-4679-9561-c2776e949a59.png",
+        "source": {
+          "sha256": "c6ca7696f7cb424155ec53da9fed31d0d4ba3a5bca092813be06c891bb0a3aa4",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2080181,
+          "visual_dhash": "cdcd4d4dcdcd4c16"
+        },
+        "original_archive": "assunta.png",
+        "reviewer": "Dot",
+        "visual_review": "Tall clear highball, hazy amber citrus and ginger beer, no garnish.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-assunta",
+        "web": {
+          "path": "website/assets/recipes/assunta.webp",
+          "sha256": "7312d950f86c6144e342b7ac045f5e595ac5bca13c70fae0b6b9c4978b06e0a0",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 55944,
+          "visual_dhash": "cdcd4d4dcdcd4c16"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-assunta.imageset/photo.jpg",
+          "sha256": "41d9abbc2cbab3354b81f91cfab51ebc713c2e35d26d94fe307eeb3a3367c063",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 102207,
+          "visual_dhash": "cdcd4d4dcdcd4c16"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },

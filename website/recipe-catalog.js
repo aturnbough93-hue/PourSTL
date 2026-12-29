@@ -4655,7 +4655,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/apricot-and-coffee-highball.webp"
   },
   {
     "id": "archangel",
@@ -4734,7 +4734,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/army-navy.webp"
   },
   {
     "id": "arsenic-and-old-lace",
@@ -4777,7 +4777,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/arsenic-and-old-lace.webp"
   },
   {
     "id": "art-of-choke",
@@ -4834,7 +4834,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/art-of-choke.webp"
   },
   {
     "id": "artichoke-hold",
@@ -4884,7 +4884,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/artichoke-hold.webp"
   },
   {
     "id": "aspen-crud",
@@ -4913,7 +4913,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/aspen-crud.webp"
   },
   {
     "id": "assunta",
@@ -4956,7 +4956,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/assunta.webp"
   },
   {
     "id": "augie-march",
