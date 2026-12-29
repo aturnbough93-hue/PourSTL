@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "catalog_count": 708,
-  "approved_count": 112,
+  "approved_count": 116,
   "legacy_web_count": 4,
   "historical_native_count": 31,
-  "pending_count": 596,
+  "pending_count": 592,
   "records": [
     {
       "recipe_id": "martini",
@@ -6940,8 +6940,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-archangel.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-archangel"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "archangel",
+        "recipe_name": "Archangel",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-886cffe7-d651-454c-a509-cd974f5cabb6.png",
+        "source": {
+          "sha256": "55881fbcc1bfa5cd159cf7ffcf53194fc9878e4bfa0efed73e927c6a0de2ab5d",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1818215,
+          "visual_dhash": "0414100000000008"
+        },
+        "original_archive": "archangel.png",
+        "reviewer": "Dot",
+        "visual_review": "Original reviewed: translucent orange in a wine glass with full stem, no visible cucumber or unsupported garnish or ice; unique cool side lighting.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-archangel",
+        "web": {
+          "path": "website/assets/recipes/archangel.webp",
+          "sha256": "0ad2471e4baaaf1c2e7a1d9a2dca765c2adcc9892cf3a3792dad20c326352cd9",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 31478,
+          "visual_dhash": "0414100000000008"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-archangel.imageset/photo.jpg",
+          "sha256": "045ddfbaf18eaf6f678edccb3f5d46e15108b54ac6962f318e8ef1b4ce276232",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 71154,
+          "visual_dhash": "0414100000000008"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7343,8 +7379,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-augie-march.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-augie-march"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "augie-march",
+        "recipe_name": "Augie March",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ce3f12a9-a714-44ce-8b1b-d9009b352f05.png",
+        "source": {
+          "sha256": "53e41cf32e7f49fbb245c916b91ca6438f7353d373fb681b860815f989a6feda",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2021662,
+          "visual_dhash": "96b2b6c808080e0c"
+        },
+        "original_archive": "augie-march.png",
+        "reviewer": "Dot",
+        "visual_review": "Original reviewed: dark red-brown translucent stirred drink, full shallow coupe, served up without garnish; distinct warm wood lighting and low angle.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-augie-march",
+        "web": {
+          "path": "website/assets/recipes/augie-march.webp",
+          "sha256": "de07873f592527a5b99cbe464703b4805e9a7d762ae6df585e32ab20fc9acb0f",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 66152,
+          "visual_dhash": "96b2b6c808080e0c"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-augie-march.imageset/photo.jpg",
+          "sha256": "60ae3d5bfb8bb4e10fb45dab34079c4ba9c6ca0b1a8fde3f9fe5ce231bed01f9",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 120014,
+          "visual_dhash": "96b2b6c808080e0c"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7372,8 +7444,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autoretrato.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-autoretrato"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "autoretrato",
+        "recipe_name": "Autoretrato",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-a283af01-e51a-4fcc-99fb-a33565e28236.png",
+        "source": {
+          "sha256": "c2eeb8c2fa4934b1c3911d6660f789ab2acc79d0294cd97527ba927c4a9cc070",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 2011171,
+          "visual_dhash": "8e969e4c6d4b4fc7"
+        },
+        "original_archive": "autoretrato.png",
+        "reviewer": "Dot",
+        "visual_review": "Original reviewed: golden pale opaque shaken drink with modest white foam, full rounded coupe, no garnish or ice; distinct frontal warm backdrop.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-autoretrato",
+        "web": {
+          "path": "website/assets/recipes/autoretrato.webp",
+          "sha256": "827175393791fd6c1656453d66cdacfe4d33589691818a742184cad101a73545",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 48034,
+          "visual_dhash": "8e969e4c6c4b4fc7"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autoretrato.imageset/photo.jpg",
+          "sha256": "9c10ad8f0bfa73349754e2b47a0cfffaef04ed41b36a7e33d3c7289030134421",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 98974,
+          "visual_dhash": "8e969e4c6d4b4fc7"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },
@@ -7399,8 +7507,44 @@
         "native": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autumn-leaves.imageset/photo.jpg",
         "native_asset": "RecipePhotography/recipe-autumn-leaves"
       },
-      "state": "needs_original_and_visual_review",
-      "approved": null,
+      "state": "approved_original",
+      "approved": {
+        "recipe_id": "autumn-leaves",
+        "recipe_name": "Autumn Leaves",
+        "rights": "openai_imagegen_original",
+        "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-7fcfd46e-1fbd-45c7-90c3-d104a15dd9f7.png",
+        "source": {
+          "sha256": "6bcd877bf4577757486e21bd44fcfabd6d48f1ebd8462b7b50bc61340e60e7ae",
+          "format": "PNG",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 1892809,
+          "visual_dhash": "01103070713838b2"
+        },
+        "original_archive": "autumn-leaves.png",
+        "reviewer": "Dot",
+        "visual_review": "Original reviewed: translucent amber/brown drink in full straight-sided rocks glass, no garnish or invented ice; distinct thick base and three-quarter gray studio lighting.",
+        "unique_visual_verified": true,
+        "native_asset": "RecipePhotography/recipe-autumn-leaves",
+        "web": {
+          "path": "website/assets/recipes/autumn-leaves.webp",
+          "sha256": "1c7f98c885e6a882933656630d82a36d660a83c904dec40565db8cc54fe38a74",
+          "format": "WEBP",
+          "width": 960,
+          "height": 720,
+          "bytes": 40822,
+          "visual_dhash": "01103070713938b2"
+        },
+        "native": {
+          "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autumn-leaves.imageset/photo.jpg",
+          "sha256": "010ba1cba78e00ba2115d873df2a8032f57de44c28572794fda3d10abbd4e99c",
+          "format": "JPEG",
+          "width": 1024,
+          "height": 768,
+          "bytes": 86480,
+          "visual_dhash": "01103070713938b2"
+        }
+      },
       "existing_web": null,
       "historical_gitlab_native": null
     },

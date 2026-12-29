@@ -4691,7 +4691,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/archangel.webp"
   },
   {
     "id": "army-navy",
@@ -4992,7 +4992,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/augie-march.webp"
   },
   {
     "id": "autoretrato",
@@ -5049,7 +5049,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/autoretrato.webp"
   },
   {
     "id": "autumn-leaves",
@@ -5092,7 +5092,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/autumn-leaves.webp"
   },
   {
     "id": "avenue-scotch",
