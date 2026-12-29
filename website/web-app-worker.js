@@ -4,7 +4,7 @@ const cachePrefix = 'pourstl-web-';
 const cacheName = cachePrefix + '__POURSTL_BUILD__';
 const appPage = '/try';
 const appAssets = [
-  appPage, '/try.css', '/recipe-catalog.js', '/demo-core.js', '/bar-assistant.js', '/feature-analytics.js', '/try.js', '/app.webmanifest',
+  appPage, '/try.css', '/catalog-license.txt', '/recipe-catalog.js', '/ingredient-names.js', '/demo-core.js', '/bar-assistant.js', '/bar-agent-tools.js', '/bar-agent.js', '/feature-analytics.js', '/try.js', '/app.webmanifest',
   '/assets/brand-icon.png', '/assets/apple-touch-icon.png', '/assets/app-icon-192.png', '/assets/app-icon-512.png',
   '/assets/boulevardier.webp', '/assets/daiquiri.webp', '/assets/negroni.webp', '/assets/old-fashioned.webp',
 ];
@@ -32,14 +32,25 @@ self.addEventListener('fetch', event => {
     return;
   }
   const navigation = event.request.mode === 'navigate' && ['/try', '/try.html'].includes(url.pathname);
-  const asset = event.request.mode !== 'navigate' && appAssets.includes(url.pathname);
-  if (!navigation && !asset) return;
+  const asset = (event.request.mode !== 'navigate' || url.pathname === '/catalog-license.txt') && appAssets.includes(url.pathname);
+  // Cache reviewed per-recipe photos on demand instead of preloading hundreds.
+  // Only same-origin static WebP asset requests can reach this branch.
+  const recipePhoto = event.request.mode !== 'navigate' && !url.search
+    && /^\/assets\/recipes\/[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/.test(url.pathname);
+  if (!navigation && !asset && !recipePhoto) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     if (navigation) {
       return await cache.match(appPage) || fetch(event.request);
     }
-    return await cache.match(url.pathname) || fetch(event.request);
+    const cached = await cache.match(url.pathname);
+    if (cached) return cached;
+    const response = await fetch(event.request);
+    if (recipePhoto && response.ok && !response.redirected
+        && (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase() === 'image/webp') {
+      try { await cache.put(url.pathname, response.clone()); } catch (_) { /* quota or cache unavailable */ }
+    }
+    return response;
   })());
 });

@@ -144,6 +144,13 @@ struct SettingsView: View {
                         Text(appVersion).foregroundStyle(PourColor.textSecondary)
                     }
                     .accessibilityLabel("Version \(appVersion)")
+                    DisclosureGroup("Catalog credits and license") {
+                        Text("Factual catalog specifications adapted from Bar Assistant Public Data (MIT), revision 5bad994720ebd6815b740d396a40885455ab115e. No external photographs or recipe text are included.")
+                            .font(.caption)
+                        Text(SeedData.importedCatalogLicense)
+                            .font(.caption)
+                            .textSelection(.enabled)
+                    }
                     Text("Your recipes and bar inventory are stored on this device. PourSTL works offline. Sharing a recipe or contacting support sends only what you choose to share.")
                         .font(.caption)
                         .foregroundStyle(PourColor.textTertiary)

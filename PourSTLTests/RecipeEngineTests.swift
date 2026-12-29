@@ -486,6 +486,37 @@ final class SeedDataTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Recipe>()), firstCount + 1)
         XCTAssertEqual(custom.name, "My House Drink")
     }
+
+    @MainActor
+    func testCatalogUpgradeAddsNewDrinksAndPreservesExistingData() throws {
+        let schema = Schema([Recipe.self, IngredientLine.self, InventoryItem.self, ShoppingListItem.self, Venue.self])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        let original = Recipe(name: "Negroni", instructions: "Existing instructions")
+        original.isFavorite = true
+        original.notes = "Keep my notes"
+        context.insert(original)
+        let custom = Recipe(name: "My House Drink", isCustom: true)
+        context.insert(custom)
+        try context.save()
+
+        try SeedData.seedIfNeeded(in: context)
+        let library = try context.fetch(FetchDescriptor<Recipe>())
+        XCTAssertEqual(library.filter { !$0.isCustom }.count, 708)
+        XCTAssertEqual(library.filter { $0.name == "Negroni" }.count, 1)
+        XCTAssertTrue(original.isFavorite)
+        XCTAssertEqual(original.notes, "Keep my notes")
+        XCTAssertEqual(original.instructions, "Existing instructions")
+        XCTAssertTrue(library.contains { $0.name == "Cucumber Lime Cooler" && $0.tags.contains("zero proof") })
+        XCTAssertEqual(library.filter { $0.tags.contains("catalog") }.count, 645)
+        XCTAssertTrue(library.filter { $0.tags.contains("catalog") }.allSatisfy { $0.instructions.contains("Detailed mixing sequence") })
+        XCTAssertTrue(library.contains { $0.name == "My House Drink" && $0.isCustom })
+
+        try SeedData.seedIfNeeded(in: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Recipe>()), 709)
+    }
+
 }
 
 final class RecipeVariationTests: XCTestCase {

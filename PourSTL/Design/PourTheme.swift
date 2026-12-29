@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Palette
 
@@ -245,5 +246,138 @@ struct PourPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(PourColor.accentFill.opacity(configuration.isPressed ? 0.85 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - Reviewed recipe photography
+enum RecipePhotography {
+    // BEGIN GENERATED APPROVED RECIPE PHOTOS
+    static let approvedNames: [String: String] = [
+        "100 Year Old Cigar": "RecipePhotography/recipe-100-year-old-cigar",
+        "1934 Cosmo": "RecipePhotography/recipe-1934-cosmo",
+        "2 to 2": "RecipePhotography/recipe-2-to-2",
+        "20th Century": "RecipePhotography/recipe-20th-century",
+        "212": "RecipePhotography/recipe-212",
+        "21st and 1/4 Century": "RecipePhotography/recipe-21st-and-1-4-century",
+        "7 Long Years": "RecipePhotography/recipe-7-long-years",
+        "8 Amaro Sazerac": "RecipePhotography/recipe-8-amaro-sazerac",
+        "A Serious Man": "RecipePhotography/recipe-a-serious-man",
+        "Absent Stars": "RecipePhotography/recipe-absent-stars",
+        "Absinthe Colada": "RecipePhotography/recipe-absinthe-colada",
+        "Absinthe Frappé": "RecipePhotography/recipe-absinthe-frappe",
+        "Absinthe Old Fashioned": "RecipePhotography/recipe-absinthe-old-fashioned",
+        "Adonis": "RecipePhotography/recipe-adonis",
+        "Affinity": "RecipePhotography/recipe-affinity",
+        "After All Imperial": "RecipePhotography/recipe-after-all-imperial",
+        "Airbag Cocktail": "RecipePhotography/recipe-airbag-cocktail",
+        "Airmail": "RecipePhotography/recipe-airmail",
+        "Alabama Slammer": "RecipePhotography/recipe-alabama-slammer",
+        "Alabazam": "RecipePhotography/recipe-alabazam",
+        "Alaska": "RecipePhotography/recipe-alaska",
+        "Alchemystique": "RecipePhotography/recipe-alchemystique",
+        "Alexander": "RecipePhotography/recipe-alexander",
+        "Algonquin": "RecipePhotography/recipe-algonquin",
+        "Amalfi Frappe": "RecipePhotography/recipe-amalfi-frappe",
+        "Amaretto Sour": "RecipePhotography/recipe-amaretto-sour",
+        "Amaretto Sour (Jeffrey Morgenthaler)": "RecipePhotography/recipe-amaretto-sour-jeffrey-morgenthaler",
+        "Amari Palmer": "RecipePhotography/recipe-amari-palmer",
+        "Amaro Highball": "RecipePhotography/recipe-amaro-highball",
+        "Americano": "RecipePhotography/recipe-americano",
+        "Amoxicillin": "RecipePhotography/recipe-amoxicillin",
+        "Ancho Problem": "RecipePhotography/recipe-ancho-problem",
+        "Andalusian Buck": "RecipePhotography/recipe-andalusian-buck",
+        "Angel Face": "RecipePhotography/recipe-angel-face",
+        "Angie": "RecipePhotography/recipe-angie",
+        "Anna’s Revenge": "RecipePhotography/recipe-annas-revenge",
+        "Aperol Spritz": "RecipePhotography/recipe-aperol-spritz",
+        "Aviation": "RecipePhotography/recipe-aviation",
+        "Banana Cocoa Shake": "RecipePhotography/recipe-banana-cocoa-shake",
+        "Bee's Knees": "RecipePhotography/recipe-bees-knees",
+        "Bellini": "RecipePhotography/recipe-bellini",
+        "Berry Oat Smoothie": "RecipePhotography/recipe-berry-oat-smoothie",
+        "Black Russian": "RecipePhotography/recipe-black-russian",
+        "Boulevardier": "RecipePhotography/recipe-boulevardier",
+        "Cape Codder": "RecipePhotography/recipe-cape-codder",
+        "Cinnamon Hot Cocoa": "RecipePhotography/recipe-cinnamon-hot-cocoa",
+        "Clover Club": "RecipePhotography/recipe-clover-club",
+        "Corpse Reviver #2": "RecipePhotography/recipe-corpse-reviver-2",
+        "Cosmopolitan": "RecipePhotography/recipe-cosmopolitan",
+        "Cranberry Orange Sparkler": "RecipePhotography/recipe-cranberry-orange-sparkler",
+        "Cuba Libre": "RecipePhotography/recipe-cuba-libre",
+        "Cucumber Lime Cooler": "RecipePhotography/recipe-cucumber-lime-cooler",
+        "Daiquiri": "RecipePhotography/recipe-daiquiri",
+        "Dark 'n' Stormy": "RecipePhotography/recipe-dark-n-stormy",
+        "Espresso Martini": "RecipePhotography/recipe-espresso-martini",
+        "French 75": "RecipePhotography/recipe-french-75",
+        "French Connection": "RecipePhotography/recipe-french-connection",
+        "Gimlet": "RecipePhotography/recipe-gimlet",
+        "Gin and Tonic": "RecipePhotography/recipe-gin-and-tonic",
+        "Godfather": "RecipePhotography/recipe-godfather",
+        "Grapefruit Rosemary Fizz": "RecipePhotography/recipe-grapefruit-rosemary-fizz",
+        "Greyhound": "RecipePhotography/recipe-greyhound",
+        "Hemingway Daiquiri": "RecipePhotography/recipe-hemingway-daiquiri",
+        "Hibiscus Berry Punch": "RecipePhotography/recipe-hibiscus-berry-punch",
+        "Honey Lemon Iced Tea": "RecipePhotography/recipe-honey-lemon-iced-tea",
+        "Irish Coffee": "RecipePhotography/recipe-irish-coffee",
+        "Kir Royale": "RecipePhotography/recipe-kir-royale",
+        "Last Word": "RecipePhotography/recipe-last-word",
+        "Mai Tai": "RecipePhotography/recipe-mai-tai",
+        "Mango Yogurt Smoothie": "RecipePhotography/recipe-mango-yogurt-smoothie",
+        "Manhattan": "RecipePhotography/recipe-manhattan",
+        "Maple Iced Latte": "RecipePhotography/recipe-maple-iced-latte",
+        "Margarita": "RecipePhotography/recipe-margarita",
+        "Martini": "RecipePhotography/recipe-martini",
+        "Mimosa": "RecipePhotography/recipe-mimosa",
+        "Mint Apple Fizz": "RecipePhotography/recipe-mint-apple-fizz",
+        "Mint Julep": "RecipePhotography/recipe-mint-julep",
+        "Mojito": "RecipePhotography/recipe-mojito",
+        "Moscow Mule": "RecipePhotography/recipe-moscow-mule",
+        "Negroni": "RecipePhotography/recipe-negroni",
+        "Old Fashioned": "RecipePhotography/recipe-old-fashioned",
+        "Orange Cold Brew Tonic": "RecipePhotography/recipe-orange-cold-brew-tonic",
+        "Paloma": "RecipePhotography/recipe-paloma",
+        "Paper Plane": "RecipePhotography/recipe-paper-plane",
+        "Peach Iced Tea": "RecipePhotography/recipe-peach-iced-tea",
+        "Pineapple Coconut Cooler": "RecipePhotography/recipe-pineapple-coconut-cooler",
+        "Roy Rogers": "RecipePhotography/recipe-roy-rogers",
+        "Rusty Nail": "RecipePhotography/recipe-rusty-nail",
+        "Sazerac": "RecipePhotography/recipe-sazerac",
+        "Screwdriver": "RecipePhotography/recipe-screwdriver",
+        "Sea Breeze": "RecipePhotography/recipe-sea-breeze",
+        "Shirley Temple": "RecipePhotography/recipe-shirley-temple",
+        "Sidecar": "RecipePhotography/recipe-sidecar",
+        "Tequila Sunrise": "RecipePhotography/recipe-tequila-sunrise",
+        "Tom Collins": "RecipePhotography/recipe-tom-collins",
+        "Whiskey Sour": "RecipePhotography/recipe-whiskey-sour",
+        "White Russian": "RecipePhotography/recipe-white-russian",
+    ]
+    // END GENERATED APPROVED RECIPE PHOTOS
+
+    static func assetName(recipeName: String, isCustom: Bool) -> String? {
+        guard !isCustom else { return nil }
+        return approvedNames[recipeName]
+    }
+}
+
+struct RecipePhotoArtwork: View {
+    let recipe: Recipe
+    var symbolSize: CGFloat
+    var symbolOpacity: Double
+
+    var body: some View {
+        if let asset = RecipePhotography.assetName(recipeName: recipe.name, isCustom: recipe.isCustom),
+           let image = UIImage(named: asset) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+        } else {
+            Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
+                .font(.system(size: symbolSize, weight: .regular))
+                .foregroundStyle(PourColor.accent.opacity(symbolOpacity))
+                .accessibilityHidden(true)
+        }
     }
 }

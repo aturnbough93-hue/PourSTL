@@ -1,21 +1,31 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import * as ai from "ai";
+import { generateText } from "ai";
 import { createAI, type AISettings } from "agents/models/ai-sdk";
-import { wrapAISDK } from "agents/observability/ai";
+import Tools from "../../../website/bar-agent-tools.js";
+import { answerAgentTurn } from "./agent.ts";
+import { parseAgentTurn } from "./agent-turn.ts";
+import { createBartenderInference } from "./bartender-inference.mjs";
+import {
+  configuredLimits,
+  reserveQuota,
+  providerId,
+  utcDay,
+  uuidV4,
+  type QuotaEnv,
+  type QuotaNamespace,
+  type TrustedActor,
+} from "./quota.ts";
+export { BartenderQuota } from "./quota.ts";
 
-interface Env {
+interface Env extends QuotaEnv {
   AI: NonNullable<AISettings["binding"]>;
   BAR_ASSISTANT_TOKEN?: string;
+  BAR_ASSISTANT_QUOTA?: QuotaNamespace;
 }
 
-const tracedAI = wrapAISDK(ai, { storeMessages: true, storeTools: true });
 const modelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const system =
-  "You are the PourSTL Bar Assistant. Help with cocktails, recipe scaling, ingredient substitutions, and bartending technique. Answer concisely and state assumptions about ingredients or serving size. You cannot access the user's inventory or saved recipes. Do not guess quantities or claim that an ingredient is safe for a dietary restriction.";
+const agentPath = "/v1/assistant/agent";
 const maxBodyBytes = 8_192;
-const maxQuestionLength = 2_000;
-const uuidV4 =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function json(data: object, status = 200, headers?: Record<string, string>) {
   return Response.json(data, {
@@ -33,17 +43,17 @@ function authorized(header: string | null, token: string) {
   return timingSafeEqual(expected, provided);
 }
 
-async function readTurn(request: Request) {
+async function readTurn(request: Request, maxBytes: number) {
   const reader = request.body?.getReader();
   if (!reader) return null;
 
-  const body = new Uint8Array(maxBodyBytes);
+  const body = new Uint8Array(maxBytes);
   let length = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (length + value.byteLength > maxBodyBytes) {
+      if (length + value.byteLength > maxBytes) {
         void reader.cancel().catch(() => {});
         return "too-large";
       }
@@ -51,22 +61,13 @@ async function readTurn(request: Request) {
       length += value.byteLength;
     }
 
-    const data: unknown = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true }).decode(
-        body.subarray(0, length),
-      ),
-    );
-    if (typeof data !== "object" || data === null) return null;
-
-    const { question, conversationId } = data as Record<string, unknown>;
-    if (typeof conversationId !== "string" || !uuidV4.test(conversationId)) {
-      return null;
-    }
-    if (typeof question !== "string") return null;
-    const prompt = question.trim();
-    if (!prompt || prompt.length > maxQuestionLength) return null;
-
-    return { prompt, conversationId: conversationId.toLowerCase() };
+    return {
+      input: JSON.parse(
+        new TextDecoder("utf-8", { fatal: true }).decode(
+          body.subarray(0, length),
+        ),
+      ) as unknown,
+    };
   } catch {
     return null;
   } finally {
@@ -76,7 +77,9 @@ async function readTurn(request: Request) {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (new URL(request.url).pathname !== "/v1/assistant/turn") {
+    const { pathname } = new URL(request.url);
+    const agent = pathname === agentPath;
+    if (pathname !== "/v1/assistant/turn" && !agent) {
       return json({ error: "Not found" }, 404);
     }
     if (request.method !== "POST") {
@@ -92,41 +95,92 @@ export default {
         "WWW-Authenticate": "Bearer",
       });
     }
+    const quota = env.BAR_ASSISTANT_QUOTA;
+    if (!configuredLimits(env) || !quota || !env.AI)
+      return json({ error: "Assistant unavailable" }, 503);
+    const actorId = request.headers.get("X-Pour-Actor-ID");
+    const requestId = request.headers.get("X-Pour-Request-ID");
+    const day = request.headers.get("X-Pour-Request-Day");
+    if (
+      !actorId ||
+      !uuidV4.test(actorId) ||
+      !requestId ||
+      !uuidV4.test(requestId) ||
+      day !== utcDay()
+    ) {
+      return json({ error: "Invalid gateway context" }, 400);
+    }
+    const actor: TrustedActor = {
+      actorId: actorId.toLowerCase(),
+      requestId: requestId.toLowerCase(),
+      day,
+    };
     const mediaType = request.headers.get("Content-Type")?.split(";")[0].trim();
     if (mediaType?.toLowerCase() !== "application/json") {
       return json({ error: "Expected application/json" }, 415);
     }
 
-    const turn = await readTurn(request);
+    const turn = await readTurn(
+      request,
+      agent ? Tools.limits.turnBytes : maxBodyBytes,
+    );
     if (turn === "too-large") return json({ error: "Request too large" }, 413);
-    if (!turn) {
-      return json(
-        { error: "Provide a question and a random UUIDv4 conversationId" },
-        400,
-      );
-    }
+    if (!turn) return json({ error: "Invalid request" }, 400);
 
     try {
+      if (agent) {
+        const agentTurn = parseAgentTurn(turn.input);
+        if (!agentTurn) return json({ error: "Invalid request" }, 400);
+        const outcome = await answerAgentTurn(
+          env.AI,
+          agentTurn,
+          (reservation) => reserveQuota(quota, actor, reservation),
+        );
+        if ("reply" in outcome) return json(outcome.reply);
+        if (outcome.failed === "quota")
+          return json({ error: "Assistant unavailable" }, 503);
+        if (outcome.failed === "timeout")
+          return json({ error: "Assistant unavailable" }, 504);
+        return json({ error: "Assistant could not answer" }, 502);
+      }
       const workersAI = createAI({ binding: env.AI });
-      const { text } = await tracedAI.generateText({
-        model: workersAI(modelId),
-        system,
-        prompt: turn.prompt,
-        maxOutputTokens: 550,
-        maxRetries: 0,
-        runtimeContext: {
-          agentId: "pourstl-bar-assistant-worker",
-          conversationId: turn.conversationId,
-        },
-        telemetry: {
-          functionId: "pourstl-bar-assistant",
-          includeRuntimeContext: { agentId: true, conversationId: true },
+      const infer = createBartenderInference<TrustedActor>({
+        authorize: (context, { signal }) =>
+          context === actor && !signal.aborted && context.day === utcDay(),
+        reserve: (context, reservation) =>
+          reserveQuota(quota, context, reservation),
+        primary: {
+          id: providerId,
+          async call({ system, question, maxOutputTokens, signal }) {
+            const { text } = await generateText({
+              model: workersAI(modelId),
+              system,
+              prompt: question,
+              maxOutputTokens,
+              abortSignal: signal,
+              maxRetries: 0,
+              onWarning: () => {},
+              telemetry: {
+                isEnabled: false,
+                recordInputs: false,
+                recordOutputs: false,
+              },
+            });
+            return { status: "ok", text };
+          },
         },
       });
-      const answer = text.trim();
-      if (answer) return json({ answer });
+      const result = await infer(turn.input, actor);
+      if (result.ok) return json({ answer: result.answer });
+      if (result.code === "invalid_request")
+        return json({ error: "Invalid request" }, 400);
+      if (result.code === "denied") return json({ error: "Unauthorized" }, 401);
+      if (result.code === "quota_unavailable")
+        return json({ error: "Assistant unavailable" }, 503);
+      if (result.code === "timeout")
+        return json({ error: "Assistant unavailable" }, 504);
     } catch {
-      // Provider errors can include request data. Keep them out of HTTP responses.
+      // Do not expose provider or ledger errors.
     }
     return json({ error: "Assistant could not answer" }, 502);
   },

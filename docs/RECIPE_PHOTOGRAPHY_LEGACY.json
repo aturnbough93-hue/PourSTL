@@ -1,0 +1,221 @@
+{
+  "native": {
+    "amaretto-sour": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/amaretto-sour.imageset/amaretto-sour.png",
+      "sha256": "515c56cafbf6e546d72dfb354d8913c15e0895e4392034b6a564f58b40fb1e60",
+      "bytes": 697908,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "aperol-spritz": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/aperol-spritz.imageset/aperol-spritz.png",
+      "sha256": "2f285ac81d37b512cc8c8b22bd3d74dc06c4f292a61d58c4bf85ee2b2f7802c2",
+      "bytes": 741306,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "aviation": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/aviation.imageset/aviation.png",
+      "sha256": "bd7adfe751f0c9f63650c42bf49a00f40882515808db869cb9dfb4fb9129da5e",
+      "bytes": 433292,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "bees-knees": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/bees-knees.imageset/bees-knees.png",
+      "sha256": "5d92b1d9bc3f2dd6b02804189b64cabce142d82079bf2f4b3c2966dcac609f3f",
+      "bytes": 523506,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "boulevardier": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/boulevardier.imageset/boulevardier.png",
+      "sha256": "78767606e48eff7117d5ae4cc237b25b31e21b0790a80ad3db39716f936ed81e",
+      "bytes": 775436,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "clover-club": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/clover-club.imageset/clover-club.png",
+      "sha256": "93b0c78578570b8f9036eac62b73186c981fd0c59b5ecc47a5ca9d789a0ade71",
+      "bytes": 522619,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "corpse-reviver-2": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/corpse-reviver-2.imageset/corpse-reviver-2.png",
+      "sha256": "8debf0bb27314aafcfd2da798e505f6206ec12dd10dcdb06d79b3aa3d80b151a",
+      "bytes": 478362,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "cosmopolitan": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/cosmopolitan.imageset/cosmopolitan.png",
+      "sha256": "62b0172c5383a14c5fdf59846f84e53ad59493a3780d6bc42a4441e18a251941",
+      "bytes": 503368,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "daiquiri": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/daiquiri.imageset/daiquiri.png",
+      "sha256": "9ffab07de3f90bf4afd3c460842b6c08f3aef263bc3e0d95ad07bb27bbb7fa1f",
+      "bytes": 467757,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "dark-n-stormy": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/dark-n-stormy.imageset/dark-n-stormy.png",
+      "sha256": "08b8a2b667f4ac56516ffbcc1b0ef3820a28b56cca7a6da201797fc29c6121ca",
+      "bytes": 753249,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "espresso-martini": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/espresso-martini.imageset/espresso-martini.png",
+      "sha256": "0befacf9f628a8b387d211e7de9e2f32abaefe4e8cf24007f3f381ddd9a36d22",
+      "bytes": 531036,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "french-75": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/french-75.imageset/french-75.png",
+      "sha256": "d86ab38749569021d871efa491e4c86119c4507f4ddc1cbb1c91ee7ff5d429d1",
+      "bytes": 494696,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "gimlet": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/gimlet.imageset/gimlet.png",
+      "sha256": "a09bbee63fff49eff6bc03622c5bb7f4b2cf1a94cfdf97fadd9106093bde353f",
+      "bytes": 513960,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "hemingway-daiquiri": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/hemingway-daiquiri.imageset/hemingway-daiquiri.png",
+      "sha256": "7ea07861d8b20e3d39b345b2b21a014abdb811e48010f61f727130331d7dd723",
+      "bytes": 485390,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "irish-coffee": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/irish-coffee.imageset/irish-coffee.png",
+      "sha256": "0007d466d7762b4938b3197d27b155f71e2a0033b01817e80972c91db919fd8c",
+      "bytes": 478937,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "last-word": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/last-word.imageset/last-word.png",
+      "sha256": "91be1b5e68a90dc6fffd631a5c62b15bcafc5472cf2177923299e075770dfa1b",
+      "bytes": 458944,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "mai-tai": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/mai-tai.imageset/mai-tai.png",
+      "sha256": "f07bfa37af433912722d8dc51f1201ab941c90d55c4c545e5806e88582db9d84",
+      "bytes": 940864,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "manhattan": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/manhattan.imageset/manhattan.png",
+      "sha256": "171d58ac3a993a09e008838bf21bf92779be0e81154c383c5516df671e9f3817",
+      "bytes": 544256,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "margarita": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/margarita.imageset/margarita.png",
+      "sha256": "8c5dbdd0ebcd093071064082819bcfe70870b9a86ab5b520cd26e424f16629eb",
+      "bytes": 676795,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "martini": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/martini.imageset/martini.png",
+      "sha256": "176004570ddff1f510f9e25358821479dfbc2049059d51f8f4e88dc0d9736af0",
+      "bytes": 548642,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "mint-julep": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/mint-julep.imageset/mint-julep.png",
+      "sha256": "13fec318264d34ec7d6314eb1794885e5a9e7e6de43da0ba1cd87d62f6f0bb94",
+      "bytes": 877362,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "mojito": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/mojito.imageset/mojito.png",
+      "sha256": "2a104e192200a93d3a39e6c3712a04347a3db293bd55fb28eb1891c335d4c3fd",
+      "bytes": 804101,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "moscow-mule": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/moscow-mule.imageset/moscow-mule.png",
+      "sha256": "83d96d0ee11f94ce7d71e350737bdf0a39f5a5529b433ec99777dba807a08cb0",
+      "bytes": 1090955,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "negroni": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/negroni.imageset/negroni.png",
+      "sha256": "8a31fde66fb14c28a263b6c9d90879fa0d6b27fe7977932ae88bbb66137c285b",
+      "bytes": 713349,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "old-fashioned": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/old-fashioned.imageset/old-fashioned.png",
+      "sha256": "21eafcaace7ec4406972f9ee865f5e4df0dabb0e9f8048204f198a19b7014553",
+      "bytes": 668238,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "paloma": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/paloma.imageset/paloma.png",
+      "sha256": "bd33f1a553b767c50451f1e4dec4aef8e16f2bcdefa9af69028ad972521702b0",
+      "bytes": 835012,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "paper-plane": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/paper-plane.imageset/paper-plane.png",
+      "sha256": "f186505158a1d725491fd8de9f723b80eab08ac6deb8b2a14cea53119cd25792",
+      "bytes": 526816,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "sazerac": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/sazerac.imageset/sazerac.png",
+      "sha256": "062d94e309d1a171a4d88b1e68a753c90eff0bb44dfaf3895a11cb0d41418eb9",
+      "bytes": 589942,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "sidecar": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/sidecar.imageset/sidecar.png",
+      "sha256": "cc896e9e697b23f8c5dc011c470c6f4a5c5cec27b309973ace4946e062ad5723",
+      "bytes": 523091,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "tom-collins": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/tom-collins.imageset/tom-collins.png",
+      "sha256": "e3ab1b95c240fe3093eb81f8f1f529ff74263c4148eda30bfa032a4aebac181f",
+      "bytes": 816496,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    },
+    "whiskey-sour": {
+      "source_commit": "2fc5ca7f94b8987947805d323abb55d887e4cb88",
+      "path": "PourSTL/Assets.xcassets/DrinkArt/whiskey-sour.imageset/whiskey-sour.png",
+      "sha256": "bf77aa006d566b70b4294f4a9ade718a082a7091203679580e18a3c93af6b035",
+      "bytes": 615823,
+      "state": "legacy_native_not_in_current_union_rights_and_visual_review_pending"
+    }
+  }
+}
