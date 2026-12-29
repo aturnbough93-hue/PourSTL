@@ -59,7 +59,7 @@ The app has no networking code of its own, no analytics and no third-party SDKs.
 | Field | Answer |
 | --- | --- |
 | App price | Free |
-| Countries and regions | **Owner** |
+| Free app availability | **Owner.** Include the United States for Pro. The Pro launch decision covers only the subscriptions. |
 | Paid Apps Agreement, tax forms and bank account | **Owner.** Needed [before the app can offer In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/). |
 | Small Business Program | **Owner**, optional. It [lowers Apple's commission to 15%](https://developer.apple.com/app-store/small-business-program/) for developers who qualify. |
 
@@ -86,7 +86,9 @@ The app has no networking code of its own, no analytics and no third-party SDKs.
 | App name display option | Use the app's name |
 | Products, names and descriptions | [appstore/subscriptions/README.md](../appstore/subscriptions/README.md) |
 | Level | Level 1 for both, because they unlock the same features |
-| Prices, offers, Family Sharing and grace period | **Owner** |
+| US subscription prices | $4.99 per month or $39.99 per year, billed upfront |
+| Subscription availability | United States only. Disable automatic expansion into new storefronts. |
+| Introductory offers, Family Sharing and grace period | Leave off pending a separate owner decision |
 | App Review screenshot | The PourSTL Pro screen from the release build, for each product |
 
 ## App Review notes
@@ -109,7 +111,7 @@ Subscriptions: bar.pourstl.app.pro.monthly and bar.pourstl.app.pro.yearly.
 
 ## Editable metadata source
 
-The copy above is mirrored into machine-checkable draft files under `appstore/metadata/en-US/`. TestFlight beta copy is under `appstore/testflight/`, and the unpriced Pro subscription draft is under `appstore/subscriptions/`. Treat those files as the canonical text to paste into App Store Connect until metadata upload automation is added. TestFlight distribution steps and required secrets are documented in [TESTFLIGHT.md](TESTFLIGHT.md).
+The copy above is mirrored into machine-checkable draft files under `appstore/metadata/en-US/`. TestFlight beta copy is under `appstore/testflight/`. The [Pro subscription settings](../appstore/subscriptions/README.md) include approved US prices and a read-only catalog check. Treat those files as the canonical text to paste into App Store Connect until metadata upload automation is added. TestFlight distribution steps and required secrets are documented in [TESTFLIGHT.md](TESTFLIGHT.md).
 
 ## Before submission
 

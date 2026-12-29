@@ -37,6 +37,10 @@ struct ProUpsellView: View {
             .task {
                 store.resetTransientStatus()
                 await store.refreshEntitlements()
+            }
+            // The first transaction history sync can stall on a fresh install.
+            // Ask for localized prices independently of that sync.
+            .task {
                 await store.loadProducts()
             }
             .onChange(of: store.purchaseStatus.announcement) { _, message in
@@ -101,6 +105,10 @@ struct ProUpsellView: View {
                 .buttonStyle(PourSecondaryButtonStyle())
                 .accessibilityLabel("Manage subscription")
                 .accessibilityAddTraits(.isButton)
+            } else if store.productsState == .restricted || store.productsState == .outsideUS {
+                Text(store.productsState == .outsideUS ? ProStoreCopy.outsideUS : ProStoreCopy.restricted)
+                    .multilineTextAlignment(.center)
+                retryButton
             } else if store.productsState == .loaded {
                 ForEach(store.offers) { offer in
                     Button {
@@ -112,9 +120,15 @@ struct ProUpsellView: View {
                     .buttonStyle(PourPrimaryButtonStyle())
                     .disabled(controlsDisabled)
                     .opacity(controlsDisabled ? 0.6 : 1)
+                    .accessibilityIdentifier(offer.id)
                     .accessibilityLabel(offer.title)
                     .accessibilityHint("Starts a PourSTL Pro subscription through the App Store.")
                     .accessibilityAddTraits(.isButton)
+                }
+                if store.offers.count < ProProductID.ordered.count {
+                    Text("Only one plan is available right now.")
+                        .foregroundStyle(PourColor.textSecondary)
+                    retryButton
                 }
             } else if store.productsState == .unavailable {
                 Text("Subscriptions aren’t available right now. PourSTL still works offline. Try again when you can reach the App Store.")
@@ -122,13 +136,7 @@ struct ProUpsellView: View {
                     .foregroundStyle(PourColor.textSecondary)
                     .multilineTextAlignment(.center)
                     .accessibilityLabel("Subscriptions aren’t available right now. PourSTL still works offline.")
-                Button("Try again") {
-                    Task { await store.loadProducts() }
-                }
-                .buttonStyle(PourPrimaryButtonStyle())
-                .disabled(controlsDisabled)
-                .accessibilityLabel("Try again")
-                .accessibilityAddTraits(.isButton)
+                retryButton
             } else {
                 ProgressView("Loading subscriptions")
                     .tint(PourColor.accent)
@@ -156,6 +164,14 @@ struct ProUpsellView: View {
             .accessibilityLabel(store.restoreStatus == .inProgress ? "Restoring purchases" : "Restore purchases")
             .accessibilityAddTraits(.isButton)
         }
+    }
+
+    private var retryButton: some View {
+        Button("Try again") {
+            Task { await store.loadProducts() }
+        }
+        .buttonStyle(PourSecondaryButtonStyle())
+        .disabled(controlsDisabled)
     }
 
     @ViewBuilder

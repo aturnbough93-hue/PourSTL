@@ -88,6 +88,8 @@ final class IngredientLine {
     }
 
     var canonicalName: String {
+        // IngredientNormalizer memoizes by raw name, so matching can reread this
+        // without refolding the same ingredient on every SwiftUI pass.
         IngredientNormalizer.canonicalName(for: name)
     }
 

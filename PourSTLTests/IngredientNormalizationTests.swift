@@ -113,6 +113,20 @@ final class IngredientNormalizationTests: XCTestCase {
         XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Smoked Sea Salt"), "smoked sea salt")
     }
 
+    @MainActor
+    func testCanonicalNameCacheReturnsTheSameAliasOnRepeatReads() {
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Beefeater"), "gin")
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Beefeater"), "gin")
+        let line = IngredientLine(name: "London Dry Gin")
+        XCTAssertEqual(line.canonicalName, "gin")
+        line.name = "Campari"
+        XCTAssertEqual(line.canonicalName, "campari")
+        let item = InventoryItem(name: "Cointreau", category: .liqueurs)
+        XCTAssertEqual(item.canonicalName, "orange liqueur")
+        item.name = "Hendrick's"
+        XCTAssertEqual(item.canonicalName, "gin")
+    }
+
     func testCategoryForCanonical() {
         XCTAssertEqual(IngredientNormalizer.category(for: "Beefeater"), .spirits)
         XCTAssertEqual(IngredientNormalizer.category(for: "Cointreau"), .liqueurs)

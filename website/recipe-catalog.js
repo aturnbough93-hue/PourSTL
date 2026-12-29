@@ -2746,7 +2746,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/2-to-2.webp"
   },
   {
     "id": "20th-century",
@@ -2832,7 +2832,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/212.webp"
   },
   {
     "id": "21st-and-1-4-century",
@@ -2882,7 +2882,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/21st-and-1-4-century.webp"
   },
   {
     "id": "7-long-years",
@@ -2939,7 +2939,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/7-long-years.webp"
   },
   {
     "id": "8-amaro-sazerac",
@@ -3024,7 +3024,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/8-amaro-sazerac.webp"
   },
   {
     "id": "a-serious-man",
@@ -3067,7 +3067,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/a-serious-man.webp"
   },
   {
     "id": "absent-stars",
@@ -3131,7 +3131,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absent-stars.webp"
   },
   {
     "id": "absinthe-colada",
@@ -3181,7 +3181,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-colada.webp"
   },
   {
     "id": "absinthe-frappe",
@@ -3217,7 +3217,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-frappe.webp"
   },
   {
     "id": "absinthe-old-fashioned",
@@ -3260,7 +3260,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-old-fashioned.webp"
   },
   {
     "id": "adonis",
@@ -3296,7 +3296,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/adonis.webp"
   },
   {
     "id": "affinity",
@@ -3339,7 +3339,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/affinity.webp"
   },
   {
     "id": "after-all-imperial",
@@ -3389,7 +3389,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/after-all-imperial.webp"
   },
   {
     "id": "airbag-cocktail",
@@ -3453,7 +3453,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/airbag-cocktail.webp"
   },
   {
     "id": "airmail",
@@ -3496,7 +3496,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/airmail.webp"
   },
   {
     "id": "alabama-slammer",
@@ -3546,7 +3546,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alabama-slammer.webp"
   },
   {
     "id": "alabazam",
@@ -3596,7 +3596,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alabazam.webp"
   },
   {
     "id": "alaska",
@@ -3632,7 +3632,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alaska.webp"
   },
   {
     "id": "alchemystique",
@@ -3668,7 +3668,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alchemystique.webp"
   },
   {
     "id": "alexander",
@@ -3704,7 +3704,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alexander.webp"
   },
   {
     "id": "algonquin",
@@ -3747,7 +3747,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/algonquin.webp"
   },
   {
     "id": "amalfi-frappe",
@@ -3797,7 +3797,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/amalfi-frappe.webp"
   },
   {
     "id": "amaretto-sour-jeffrey-morgenthaler",
@@ -3847,7 +3847,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amaretto-sour-jeffrey-morgenthaler.webp"
   },
   {
     "id": "amari-palmer",
@@ -3904,7 +3904,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amari-palmer.webp"
   },
   {
     "id": "amaro-highball",
@@ -3961,7 +3961,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amaro-highball.webp"
   },
   {
     "id": "amoxicillin",
@@ -4004,7 +4004,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amoxicillin.webp"
   },
   {
     "id": "ancho-problem",
@@ -4047,7 +4047,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/ancho-problem.webp"
   },
   {
     "id": "andalusian-buck",
@@ -4097,7 +4097,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/andalusian-buck.webp"
   },
   {
     "id": "angel-face",
@@ -4133,7 +4133,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/angel-face.webp"
   },
   {
     "id": "angie",
@@ -4176,7 +4176,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/angie.webp"
   },
   {
     "id": "annas-revenge",
@@ -4219,7 +4219,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/annas-revenge.webp"
   },
   {
     "id": "apapacho-cafe",

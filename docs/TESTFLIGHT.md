@@ -2,7 +2,7 @@
 
 This repository now has a manual TestFlight upload path in [`testflight.yml`](../.github/workflows/testflight.yml). It uses plain `xcodebuild` and a small dependency-free App Store Connect API client; it does **not** use fastlane Match or require a separate certificate repository.
 
-Use **internal** for team builds or **external** for a build intended for TestFlight App Review. Upload from `main` after release-blocking pull requests are merged. App Store metadata is drafted in `appstore/`, but Pro subscription prices are intentionally undecided.
+Use **internal** for team builds or **external** for a build intended for TestFlight App Review. The first launch target is **internal TestFlight** from `main` after all release-blocking pull requests are merged. App Store metadata is drafted in `appstore/`. Both Pro plans are approved by the owner for the US storefront only.
 
 ## What the automation does
 
@@ -103,7 +103,7 @@ Pro subscription products must use the IDs in `PourSTL/Services/ProProductID.swi
 - `bar.pourstl.app.pro.monthly`
 - `bar.pourstl.app.pro.yearly`
 
-For the first internal TestFlight launch, create them as drafts only if desired. Do not choose final prices, free trials/introductory offers, or Family Sharing without Andrew's explicit decision.
+Use the existing subscriptions and US sandbox accounts. Verify $4.99 per month and $39.99 per year against the [approved Pro settings](../appstore/subscriptions/README.md). Leave free trials, introductory offers and Family Sharing off pending a separate owner decision.
 
 ## Required manual release evidence
 

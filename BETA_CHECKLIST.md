@@ -41,7 +41,7 @@ source review or a historical simulator run.
 - [ ] What can I make matches correctly (normalized ingredients)
 - [ ] Free scaling (1–24) + oz/ml conversion accurate
 - [ ] Verified Pro access unlocks batches up to 200, ingredient costing and CSV prep sheets; Free opens the upgrade sheet instead
-- [ ] With configured products in Apple’s sandbox, verify purchase, restore and expiration, and, if Billing Grace Period is on in App Store Connect, that Pro stays active until grace ends and then locks; Free tools remain usable
+- [ ] On the signed candidate, use separate sandbox accounts to buy monthly and yearly. Verify each localized offer, cancellation, unlock, relaunch, restore and expiration. If billing grace is enabled, check access through the end of grace. Keep free tools available throughout.
 - [ ] Timer haptics + Reduce Motion
 - [ ] Timer local alerts fire when the phone is locked, and the timer still works if notifications are declined
 - [ ] Shopping list add/delete/clear
@@ -89,6 +89,12 @@ source review or a historical simulator run.
 - [ ] External account-enabled build has a working reviewer account, private reviewer contact details and completed review notes
 - [ ] First external build passes TestFlight App Review before testers receive it. Confirm delivery with a selected external tester installing the intended build.
 - [ ] Screenshots match actual UI (no mockups) and are freshly captured from the candidate build
+
+## Before releasing paid subscriptions
+
+- [ ] Verify the Paid Apps Agreement, banking and tax status in App Store Connect.
+- [ ] Attach both subscriptions and their review screenshots to the first submission. Keep release manual.
+- [ ] After review, run the [live catalog check](appstore/subscriptions/README.md#check-the-live-catalog). Confirm US-only availability, no automatic expansion, $4.99 monthly and $39.99 yearly. Record the date and results alongside the sandbox evidence.
 
 ## Security / Privacy
 - [ ] No API keys or secrets in source

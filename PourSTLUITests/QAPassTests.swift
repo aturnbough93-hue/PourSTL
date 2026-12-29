@@ -538,9 +538,18 @@ final class QAPassTests: XCTestCase {
         upgrade.tap()
         let pro = app.navigationBars["PourSTL Pro"]
         XCTAssertTrue(pro.waitForExistence(timeout: 8))
+        let monthly = app.buttons["bar.pourstl.app.pro.monthly"]
+        let yearly = app.buttons["bar.pourstl.app.pro.yearly"]
+        XCTAssertTrue(monthly.waitForExistence(timeout: 20), "Missing monthly StoreKit offer")
+        XCTAssertTrue(yearly.waitForExistence(timeout: 5), "Missing yearly StoreKit offer")
+        XCTAssertTrue(monthly.label.contains("per month") && monthly.label.contains(where: \.isNumber))
+        XCTAssertTrue(yearly.label.contains("per year") && yearly.label.contains(where: \.isNumber))
         let restore = app.buttons["Restore purchases"]
         for _ in 0..<4 where !restore.isHittable { app.swipeUp() }
-        XCTAssertTrue(restore.exists)
+        XCTAssertTrue(restore.isHittable)
+        XCTAssertTrue(monthly.isHittable && monthly.isEnabled)
+        XCTAssertTrue(yearly.isHittable && yearly.isEnabled)
+        capture("10-pro-local-plans")
         // Navigation only. Never tap a purchase or restore button here.
         pro.buttons["Done"].tap()
         XCTAssertTrue(pro.waitForNonExistence(timeout: 5))

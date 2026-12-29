@@ -47,6 +47,8 @@ enum InventoryCategory: String, CaseIterable, Codable {
 /// ingredient names. Canonical names power inventory matching, "What can I make"
 /// and search; display names are never replaced.
 enum IngredientNormalizer {
+    /// Process-wide memo so recipe matching does not re-fold the same names.
+    private static let canonicalCache = CanonicalNameCache()
 
     /// Lowercase, diacritic-folded, punctuation-collapsed form.
     static func normalize(_ raw: String) -> String {
@@ -62,14 +64,16 @@ enum IngredientNormalizer {
 
     /// Canonical ingredient name for a display name or alias.
     static func canonicalName(for raw: String) -> String {
-        let key = normalize(raw)
-        if let canonical = aliasMap[key] { return canonical }
-        // Handle leading modifiers ("fresh lime juice", "chilled water") as a fallback.
-        for modifier in ["fresh ", "chilled ", "dry ", "sweet ", "premium "] where key.hasPrefix(modifier) {
-            let trimmed = String(key.dropFirst(modifier.count))
-            if let canonical = aliasMap[trimmed] { return canonical }
+        canonicalCache.value(for: raw) {
+            let key = normalize(raw)
+            if let canonical = aliasMap[key] { return canonical }
+            // Handle leading modifiers ("fresh lime juice", "chilled water") as a fallback.
+            for modifier in ["fresh ", "chilled ", "dry ", "sweet ", "premium "] where key.hasPrefix(modifier) {
+                let trimmed = String(key.dropFirst(modifier.count))
+                if let canonical = aliasMap[trimmed] { return canonical }
+            }
+            return key
         }
-        return key
     }
 
     /// Ingredients a bar always has — excluded from "can make" computation.
@@ -342,4 +346,24 @@ enum IngredientNormalizer {
         "worcestershire sauce": "worcestershire sauce",
         "hot sauce": "hot sauce", "tabasco": "hot sauce", "pepper sauce": "hot sauce",
     ]
+}
+
+/// Thread-safe memo for canonical ingredient names. Keys are the raw display strings.
+private final class CanonicalNameCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: String] = [:]
+
+    func value(for raw: String, compute: () -> String) -> String {
+        lock.lock()
+        if let cached = values[raw] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let computed = compute()
+        lock.lock()
+        values[raw] = computed
+        lock.unlock()
+        return computed
+    }
 }

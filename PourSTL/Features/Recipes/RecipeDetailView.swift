@@ -453,9 +453,20 @@ struct RecipeDetailView: View {
     @State private var showSaveError = false
     @State private var saveErrorTitle = "Changes weren’t saved"
     @State private var recipeDeleted = false
+    @State private var matchCache: RecipeMatch?
+    @State private var matchKey: RecipeDetailMatchKey?
 
     private var effectiveUnit: UnitPreference { unitOverride ?? settings.unit }
-    private var match: RecipeMatch { RecipeEngine.match(recipe, inventory: inventory) }
+    private var currentMatchKey: RecipeDetailMatchKey {
+        RecipeDetailMatchKey(
+            recipe: RecipeMatchSnapshot([recipe]),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
+    }
+    private func resolvedMatch() -> RecipeMatch {
+        if matchKey == currentMatchKey, let matchCache { return matchCache }
+        return RecipeEngine.match(recipe, inventory: inventory)
+    }
     private var maximumServings: Int {
         ProGate.isLocked(.largeBatches, isPro: entitlement.isPro)
             ? RecipeScaling.maximumServings : RecipeScaling.proMaximumServings
@@ -496,20 +507,23 @@ struct RecipeDetailView: View {
         }
     }
 
+    @ViewBuilder
     private var recipeContent: some View {
+        let match = resolvedMatch()
+        let ingredients = recipe.sortedIngredients
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     hero
-                    metadataPills
+                    metadataPills(match)
                     if dynamicTypeSize.isAccessibilitySize {
                         actionBar(proxy: proxy)
                     }
                     scalingControls.id("scaling")
-                    ingredientsList
+                    ingredientsList(match: match, ingredients: ingredients)
                     instructionsSection
                     if !recipe.isCustom { variationAction }
-                    shoppingAction
+                    shoppingAction(match)
                     serviceToolsAction
                 }
                 .padding(.horizontal)
@@ -556,6 +570,11 @@ struct RecipeDetailView: View {
             shoppingConfirmationTask = nil
             addedToList = false
         }
+        .onChange(of: currentMatchKey, initial: true) { _, key in
+            guard matchKey != key else { return }
+            matchKey = key
+            matchCache = RecipeEngine.match(recipe, inventory: inventory)
+        }
     }
 
     // MARK: - Hero
@@ -592,14 +611,14 @@ struct RecipeDetailView: View {
 
     // MARK: - Metadata pills
 
-    private var metadataPills: some View {
+    private func metadataPills(_ match: RecipeMatch) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                metadataLabels
+                metadataLabels(match)
             }
             .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 8) {
-                metadataLabels
+                metadataLabels(match)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -607,7 +626,7 @@ struct RecipeDetailView: View {
     }
 
     @ViewBuilder
-    private var metadataLabels: some View {
+    private func metadataLabels(_ match: RecipeMatch) -> some View {
         metaPill(recipe.glassType, symbol: GlassIcon.symbol(for: recipe.glassType))
             .accessibilityLabel("Served in a \(recipe.glassType)")
         if !recipe.method.isEmpty {
@@ -708,13 +727,13 @@ struct RecipeDetailView: View {
 
     // MARK: - Ingredients
 
-    private var ingredientsList: some View {
+    private func ingredientsList(match: RecipeMatch, ingredients: [IngredientLine]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PourSectionHeader(title: "Ingredients")
                 .padding(.bottom, 8)
-            ForEach(recipe.sortedIngredients, id: \.persistentModelID) { line in
-                ingredientRow(line)
-                if line.persistentModelID != recipe.sortedIngredients.last?.persistentModelID {
+            ForEach(ingredients, id: \.persistentModelID) { line in
+                ingredientRow(line, match: match)
+                if line.persistentModelID != ingredients.last?.persistentModelID {
                     Divider().overlay(PourColor.border)
                 }
             }
@@ -724,7 +743,7 @@ struct RecipeDetailView: View {
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
     }
 
-    private func ingredientRow(_ line: IngredientLine) -> some View {
+    private func ingredientRow(_ line: IngredientLine, match: RecipeMatch) -> some View {
         let isMissingRequired = match.missing.contains { $0.persistentModelID == line.persistentModelID }
         let swap = isMissingRequired ? match.substitute(for: line) : nil
         let isMissingOptional = match.missingOptional.contains { $0.persistentModelID == line.persistentModelID }
@@ -811,10 +830,10 @@ struct RecipeDetailView: View {
     // MARK: - Shopping
 
     @ViewBuilder
-    private var shoppingAction: some View {
+    private func shoppingAction(_ match: RecipeMatch) -> some View {
         if !match.missing.isEmpty {
             Button {
-                access.save { addMissingToShoppingList() }
+                access.save { addMissingToShoppingList(match) }
             } label: {
                 Label(addedToList ? "Added to shopping list" : "Add missing ingredients to shopping list",
                       systemImage: addedToList ? "checkmark.circle.fill" : "cart.badge.plus")
@@ -830,7 +849,7 @@ struct RecipeDetailView: View {
         }
     }
 
-    private func addMissingToShoppingList() {
+    private func addMissingToShoppingList(_ match: RecipeMatch) {
         do {
             let existing = try modelContext.fetch(FetchDescriptor<ShoppingListItem>())
             let missing = match.missing + match.missingOptional
@@ -972,4 +991,9 @@ struct RecipeDetailView: View {
         .frame(maxWidth: .infinity, minHeight: 48, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
         .contentShape(Rectangle())
     }
+}
+
+private struct RecipeDetailMatchKey: Equatable {
+    var recipe: RecipeMatchSnapshot
+    var inventory: InventoryMatchSnapshot
 }

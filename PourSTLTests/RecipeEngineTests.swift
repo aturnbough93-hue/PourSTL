@@ -87,6 +87,27 @@ final class RecipeEngineTests: XCTestCase {
         XCTAssertFalse(ranked[1].canMake)
     }
 
+    func testRankedMatchesAgreesWithIndividualMatchUsingSharedInventory() {
+        let negroni = recipe(name: "Negroni", lines: [
+            ("Gin", 1, "oz", false), ("Campari", 1, "oz", false), ("Sweet Vermouth", 1, "oz", false),
+        ])
+        let martini = recipe(name: "Martini", lines: [
+            ("Gin", 2.5, "oz", false), ("Dry Vermouth", 0.5, "oz", false),
+        ])
+        let inventory = stock(["Gin", "Dry Vermouth", "Lemon peel"])
+        let ranked = RecipeEngine.rankedMatches(recipes: [negroni, martini], inventory: inventory)
+        XCTAssertEqual(ranked.map(\.recipe.name), ["Martini", "Negroni"])
+        for match in ranked {
+            let single = RecipeEngine.match(match.recipe, inventory: inventory)
+            XCTAssertEqual(match.missing.map(\.canonicalName), single.missing.map(\.canonicalName))
+            XCTAssertEqual(match.missingOptional.map(\.canonicalName), single.missingOptional.map(\.canonicalName))
+            XCTAssertEqual(match.canMakeWithSwaps, single.canMakeWithSwaps)
+        }
+        let byID = RecipeEngine.matchesByID(recipes: [negroni, martini], inventory: inventory)
+        XCTAssertEqual(byID[martini.persistentModelID]?.canMake, true)
+        XCTAssertEqual(byID[negroni.persistentModelID]?.missing.count, 2)
+    }
+
     func testSearchMatchesNameIngredientAndTag() {
         let negroni = recipe(name: "Negroni", lines: [("Campari", 1, "oz", false)])
         negroni.tags = ["bitter", "stirred"]

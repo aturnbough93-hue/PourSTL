@@ -89,12 +89,26 @@ struct FavoritesView: View {
     @Query private var inventory: [InventoryItem]
     @Environment(DeepLinkRouter.self) private var router
 
-    private var favorites: [Recipe] { recipes.filter { $0.isFavorite }.sorted { $0.name < $1.name } }
+    @State private var favoritesCache = FavoritesDerivedCache()
+
+    private var favoritesKey: FavoritesDerivedCache.Key {
+        FavoritesDerivedCache.Key(
+            recipes: FavoriteLibrarySnapshot(recipes),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
+    }
+
+    private func resolvedFavorites() -> FavoritesDerivedCache {
+        let key = favoritesKey
+        if favoritesCache.key == key { return favoritesCache }
+        return FavoritesDerivedCache.make(key: key, recipes: recipes, inventory: inventory)
+    }
 
     var body: some View {
+        let derived = resolvedFavorites()
         NavigationStack {
             Group {
-                if favorites.isEmpty {
+                if derived.favorites.isEmpty {
                     EmptyStateView(
                         symbol: "heart",
                         title: "No favorites yet",
@@ -103,7 +117,11 @@ struct FavoritesView: View {
                     .frame(maxHeight: .infinity)
                 } else {
                     ScrollView {
-                        DrinkCardGrid(recipes: favorites, inventory: inventory)
+                        DrinkCardGrid(
+                            recipes: derived.favorites,
+                            inventory: inventory,
+                            matches: derived.matchesByID
+                        )
                             .padding()
                     }
                 }
@@ -115,5 +133,29 @@ struct FavoritesView: View {
             }
         }
         .background(PourColor.background)
+        .onChange(of: favoritesKey, initial: true) { _, key in
+            guard favoritesCache.key != key else { return }
+            favoritesCache = FavoritesDerivedCache.make(key: key, recipes: recipes, inventory: inventory)
+        }
+    }
+}
+
+private struct FavoritesDerivedCache {
+    struct Key: Equatable {
+        var recipes: FavoriteLibrarySnapshot
+        var inventory: InventoryMatchSnapshot
+    }
+
+    var key: Key?
+    var favorites: [Recipe] = []
+    var matchesByID: [PersistentIdentifier: RecipeMatch] = [:]
+
+    static func make(key: Key, recipes: [Recipe], inventory: [InventoryItem]) -> FavoritesDerivedCache {
+        let favorites = recipes.filter(\.isFavorite).sorted { $0.name < $1.name }
+        return FavoritesDerivedCache(
+            key: key,
+            favorites: favorites,
+            matchesByID: RecipeEngine.matchesByID(recipes: favorites, inventory: inventory)
+        )
     }
 }
