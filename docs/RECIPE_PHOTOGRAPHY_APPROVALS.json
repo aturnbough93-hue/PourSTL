@@ -1887,6 +1887,561 @@
         "bytes": 72823,
         "visual_dhash": "e7cfcd4d4d4dcc75"
       }
+    },
+    "grapefruit-rosemary-fizz": {
+      "recipe_id": "grapefruit-rosemary-fizz",
+      "recipe_name": "Grapefruit Rosemary Fizz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-875e0af7-4537-4ddd-ab88-76fbf4293b8c.png",
+      "source": {
+        "sha256": "f4258c1e1c690387235d09de8265b9ff9719e1a44ea2feef9409c363de0397e0",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2054718,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      },
+      "original_archive": "grapefruit-rosemary-fizz.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale pink grapefruit fizz with natural small bubbles and ice in full highball, rosemary sprig only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-grapefruit-rosemary-fizz",
+      "web": {
+        "path": "website/assets/recipes/grapefruit-rosemary-fizz.webp",
+        "sha256": "805c9b027309278df504596dc71210a571e53739893a9f89d8332756847a509e",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49732,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-grapefruit-rosemary-fizz.imageset/photo.jpg",
+        "sha256": "49fb38e49c3e9c67272ff625366dcddb084b7bc2fcede2a5c91d597f3bfc3741",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 95242,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      }
+    },
+    "cranberry-orange-sparkler": {
+      "recipe_id": "cranberry-orange-sparkler",
+      "recipe_name": "Cranberry Orange Sparkler",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca19f1e3-0d43-4be8-9d12-5fa5b8c365cf.png",
+      "source": {
+        "sha256": "0247cdc83a33cfb5204c238f4d9f8be6e4e547a182cc4d5b8bae8d8dfe4745ba",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2023766,
+        "visual_dhash": "e6c65d4dceffcfcd"
+      },
+      "original_archive": "cranberry-orange-sparkler.png",
+      "reviewer": "Dot",
+      "visual_review": "Red-orange sparkling cranberry citrus in a stemmed wine glass; orange segment slice only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cranberry-orange-sparkler",
+      "web": {
+        "path": "website/assets/recipes/cranberry-orange-sparkler.webp",
+        "sha256": "9131cb4098407d0593c76a9c77524af757420dbd5a550ba173917f55482397cb",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 45988,
+        "visual_dhash": "e6c65d4dceffcfcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cranberry-orange-sparkler.imageset/photo.jpg",
+        "sha256": "360a8aeddf4d64fc9b1250ff1c5ed58a104db218dc1707c17762aedc0bc15e7e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 89984,
+        "visual_dhash": "e6c65d4dcef7cfcd"
+      }
+    },
+    "mint-apple-fizz": {
+      "recipe_id": "mint-apple-fizz",
+      "recipe_name": "Mint Apple Fizz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-8cd25a21-98aa-4dfc-9fb1-143b1d7c8ca8.png",
+      "source": {
+        "sha256": "63626fd560ee9acc1187c115f2876fa2ea82c24847f898df394eee96a8c15448",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2029104,
+        "visual_dhash": "2d4dcd4dcdcd4d96"
+      },
+      "original_archive": "mint-apple-fizz.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale golden apple-lime soda fizz, highball ice, listed mint leaves and mint sprig.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mint-apple-fizz",
+      "web": {
+        "path": "website/assets/recipes/mint-apple-fizz.webp",
+        "sha256": "f3e2144164040a55995655d92bf7b5a9a8584f7cce6d9c7249478de03c1711b6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 51386,
+        "visual_dhash": "2dcdcd4dcdcd4d96"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mint-apple-fizz.imageset/photo.jpg",
+        "sha256": "94472d29be0bfbd20d1237207dca90c5c94bd109a79e9732944e89b3c6eb7400",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 92507,
+        "visual_dhash": "2dcdcd4dcdcd4d96"
+      }
+    },
+    "peach-iced-tea": {
+      "recipe_id": "peach-iced-tea",
+      "recipe_name": "Peach Iced Tea",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-f6e43f8f-df26-46dd-9b6a-0636f76bbe9b.png",
+      "source": {
+        "sha256": "6065b6bb8821435a05ef3fe8558b08ce780b1cc54818048168f72bfce8775b18",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964407,
+        "visual_dhash": "e6c6cdcd4d4cddd4"
+      },
+      "original_archive": "peach-iced-tea.png",
+      "reviewer": "Dot",
+      "visual_review": "Amber peach tea with slight fruit opacity over ice in a highball, lemon wheel only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-peach-iced-tea",
+      "web": {
+        "path": "website/assets/recipes/peach-iced-tea.webp",
+        "sha256": "ef77f36dac7f095bb7a6c545d22d15407c7d8f4da6267cc3d9d2a8ddfd09cf9c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40440,
+        "visual_dhash": "e6c6cdcd8d4dddd4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-peach-iced-tea.imageset/photo.jpg",
+        "sha256": "06e5ebae292316195dc5c7a3adf5e6b3bbfb24692f2151c1fae1d1ec6a6b7500",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81616,
+        "visual_dhash": "e6c6cdcd4d4cddd4"
+      }
+    },
+    "honey-lemon-iced-tea": {
+      "recipe_id": "honey-lemon-iced-tea",
+      "recipe_name": "Honey Lemon Iced Tea",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-9e42a153-8692-4159-9775-297e3c63dab8.png",
+      "source": {
+        "sha256": "c59d651a2cfbbea03e6bf826e650409bc82c59c90005eba9a045ebb886007d2b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2013470,
+        "visual_dhash": "e6c6cdcccdddccc4"
+      },
+      "original_archive": "honey-lemon-iced-tea.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear honey-colored amber tea over ice in highball, single lemon wheel.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-honey-lemon-iced-tea",
+      "web": {
+        "path": "website/assets/recipes/honey-lemon-iced-tea.webp",
+        "sha256": "1fb7f4a371f4098155b9b5ee7dd017c529ab97248a5309eb1fab773a966d7bc9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40828,
+        "visual_dhash": "e6c6cdcdcdddccc4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-honey-lemon-iced-tea.imageset/photo.jpg",
+        "sha256": "14907845e4128a91b0e11d8eb708a8f4d66951a7da3f425e373dc8299c8d0772",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84469,
+        "visual_dhash": "e6c6cdcdcdddcdc5"
+      }
+    },
+    "orange-cold-brew-tonic": {
+      "recipe_id": "orange-cold-brew-tonic",
+      "recipe_name": "Orange Cold Brew Tonic",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-25de9efb-80bf-4c56-a596-47a5e15c8b37.png",
+      "source": {
+        "sha256": "c977a3b01d7533f9914db1d84b3751f17e6f8d30fbb8de4600aa535b2b1f16fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2039598,
+        "visual_dhash": "cdddddddcdcdcdd5"
+      },
+      "original_archive": "orange-cold-brew-tonic.png",
+      "reviewer": "Dot",
+      "visual_review": "Dark coffee and orange tonic gradients naturally mixing over ice in highball, small bubbles and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-orange-cold-brew-tonic",
+      "web": {
+        "path": "website/assets/recipes/orange-cold-brew-tonic.webp",
+        "sha256": "7a8aa65e9584c808b2b2e0a7fa3626fde77c3818a59eb6291b2151f34477bab7",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50872,
+        "visual_dhash": "cddddddd4dcdcdd5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-orange-cold-brew-tonic.imageset/photo.jpg",
+        "sha256": "a0f9b711aaac29e89a18d3de6e6981261c03b59985ba260a3974750300a6beb0",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 94398,
+        "visual_dhash": "cddddddd4dcdcdd5"
+      }
+    },
+    "maple-iced-latte": {
+      "recipe_id": "maple-iced-latte",
+      "recipe_name": "Maple Iced Latte",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-dad11dd6-9236-44b1-b4e1-3031f0d2a007.png",
+      "source": {
+        "sha256": "ad854c7595c26dfe8e32820780cb93a59776e5b5752311b065ef4aba543da91e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1940147,
+        "visual_dhash": "cdcdde5e5ddddcd7"
+      },
+      "original_archive": "maple-iced-latte.png",
+      "reviewer": "Dot",
+      "visual_review": "Creamy tan espresso milk with natural mixing swirls and ice in highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-maple-iced-latte",
+      "web": {
+        "path": "website/assets/recipes/maple-iced-latte.webp",
+        "sha256": "d0d241b607e2a954dfd550bf3848d053c8408b1c068091f0114939e71f7535c9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37090,
+        "visual_dhash": "cdcdde5e5edddcd6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-maple-iced-latte.imageset/photo.jpg",
+        "sha256": "8b6878e5359bda769bfce99854d27efdd9e87fbf9ffd8759139f2c7a3afdf45a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 79613,
+        "visual_dhash": "cdcdde5e5ddddcd6"
+      }
+    },
+    "cinnamon-hot-cocoa": {
+      "recipe_id": "cinnamon-hot-cocoa",
+      "recipe_name": "Cinnamon Hot Cocoa",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-707ed7a3-f25c-49be-844a-c903905b1df5.png",
+      "source": {
+        "sha256": "eec696fd95695db69dca9de051d7c7fcd21ad101addd5460459e62be1dcc2f0a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2160625,
+        "visual_dhash": "cdc6979db1b4b4ba"
+      },
+      "original_archive": "cinnamon-hot-cocoa.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque brown ceramic mug of cocoa with fine cinnamon/cocoa flecks, no added garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cinnamon-hot-cocoa",
+      "web": {
+        "path": "website/assets/recipes/cinnamon-hot-cocoa.webp",
+        "sha256": "ab8ededba60b56e3443e9935eaa68c091a7cc6a63b88ad9fb5dd763961a0a7d3",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54680,
+        "visual_dhash": "cdc6979db1b4b4b9"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cinnamon-hot-cocoa.imageset/photo.jpg",
+        "sha256": "5cd5550784eae866a358d597a25f603733f1fcb7ca93ec6c14b307991a18ff7d",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 104265,
+        "visual_dhash": "cdc6979db1b4b4ba"
+      }
+    },
+    "mango-yogurt-smoothie": {
+      "recipe_id": "mango-yogurt-smoothie",
+      "recipe_name": "Mango Yogurt Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-fe64f20b-bbdd-4413-a8cb-a4e011656f28.png",
+      "source": {
+        "sha256": "9c6624da5796cd4cc68e9f3a0e3f24d4c3625cc61f63283948e2795bb4c167f8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2001954,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "original_archive": "mango-yogurt-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque golden mango yogurt blend with realistic thick surface and highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mango-yogurt-smoothie",
+      "web": {
+        "path": "website/assets/recipes/mango-yogurt-smoothie.webp",
+        "sha256": "106c18fac5d8a1c9f0aab3de3417dc657433b3bfab241c1881f60c7386d94836",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41396,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mango-yogurt-smoothie.imageset/photo.jpg",
+        "sha256": "a7a141591bd0b15c8cd3c0dbaf2381ba6b9473013106916c998b175d5531db02",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 86408,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      }
+    },
+    "banana-cocoa-shake": {
+      "recipe_id": "banana-cocoa-shake",
+      "recipe_name": "Banana Cocoa Shake",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e038ac20-280b-48e8-9994-3659ad551b8f.png",
+      "source": {
+        "sha256": "1460e4d71e664b4d2dcbffc54f352f95198918815e66272f10cf49c3b11ef462",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990596,
+        "visual_dhash": "cdcddfdddedfcde4"
+      },
+      "original_archive": "banana-cocoa-shake.png",
+      "reviewer": "Dot",
+      "visual_review": "Cocoa-brown opaque banana milk blend with fine blended foam, highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-banana-cocoa-shake",
+      "web": {
+        "path": "website/assets/recipes/banana-cocoa-shake.webp",
+        "sha256": "95eaa8aacf157217ce6ac0ce72e7b823f2e0de91cc51e3d2c599524c33134607",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42648,
+        "visual_dhash": "cdcddfdddddfcde4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-banana-cocoa-shake.imageset/photo.jpg",
+        "sha256": "41ff9704ee165408afcfa09fba5651cccb8bdb2adbe2b507f6d5cbed0f484957",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90411,
+        "visual_dhash": "cdcddfdddddfcde4"
+      }
+    },
+    "berry-oat-smoothie": {
+      "recipe_id": "berry-oat-smoothie",
+      "recipe_name": "Berry Oat Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-30e75e81-2585-403b-a28a-105365529379.png",
+      "source": {
+        "sha256": "75c354858e334b315fb8c233551fd9c8b370c4049b70cc79cc6863f8c3fe9aad",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964731,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      },
+      "original_archive": "berry-oat-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Creamy pink-purple blended berry/oat texture with berry flecks, highball and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-berry-oat-smoothie",
+      "web": {
+        "path": "website/assets/recipes/berry-oat-smoothie.webp",
+        "sha256": "0e77e2c3a0a7c7d67d0201d8e8df1811be401636c98b1125d7c30bbe4b92d969",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42240,
+        "visual_dhash": "cfccdc5cdddbdcf4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-berry-oat-smoothie.imageset/photo.jpg",
+        "sha256": "a12dffad15ea0e38b68a481f5eb4afd71a509c1e1bc395f6d47a4b22c4e13598",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88530,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      }
+    },
+    "hibiscus-berry-punch": {
+      "recipe_id": "hibiscus-berry-punch",
+      "recipe_name": "Hibiscus Berry Punch",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-99de5a44-021c-4fd5-83bf-06a319a0d3d9.png",
+      "source": {
+        "sha256": "971d9378d2df7c60119717059da0be4768a3cf07c34bc1ce42c190cdde8767e9",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2092963,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "original_archive": "hibiscus-berry-punch.png",
+      "reviewer": "Dot",
+      "visual_review": "Ruby hibiscus-cranberry fizz over ice with fresh berry garnish only, full highball.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-hibiscus-berry-punch",
+      "web": {
+        "path": "website/assets/recipes/hibiscus-berry-punch.webp",
+        "sha256": "9eda05e5237729be78ede8ad490f57d2058afbe7457c453befec235367592247",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 62538,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hibiscus-berry-punch.imageset/photo.jpg",
+        "sha256": "49989069773b27bed0e5425941963cd0fe76026bd79665e40a1580d9d9ba147c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 106073,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      }
+    },
+    "100-year-old-cigar": {
+      "recipe_id": "100-year-old-cigar",
+      "recipe_name": "100 Year Old Cigar",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-4be443a2-c6b6-463e-b1bc-e8792fb74cf8.png",
+      "source": {
+        "sha256": "bedd841335ddc4f37f3ded0615b59884e8b424d0402ca537d251373ef69140fc",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949434,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      },
+      "original_archive": "100-year-old-cigar.png",
+      "reviewer": "Dot",
+      "visual_review": "Transparent dark amber stirred spirits in full shallow coupe, no garnish nor visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-100-year-old-cigar",
+      "web": {
+        "path": "website/assets/recipes/100-year-old-cigar.webp",
+        "sha256": "7852a108e0d64187ab1d215cf825bc8043c6f3897897ebf93ced179bbe45bd89",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36758,
+        "visual_dhash": "d7b6b6ededefcfc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-100-year-old-cigar.imageset/photo.jpg",
+        "sha256": "61a0e8afdf13dcb2901263e8831494a4437df1ccc444bd8a6329c5af08d07caf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77828,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      }
+    },
+    "1934-cosmo": {
+      "recipe_id": "1934-cosmo",
+      "recipe_name": "1934 Cosmo",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca714817-f199-4bb6-a6d8-b9eaab272b49.png",
+      "source": {
+        "sha256": "32a39371a3a9e9cd1a952812556df2e1ba1111f8b8f0552c8718e47be5052016",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2028222,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "original_archive": "1934-cosmo.png",
+      "reviewer": "Dot",
+      "visual_review": "Pink raspberry citrus shaken drink in coupe, no garnish or extra decoration.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-1934-cosmo",
+      "web": {
+        "path": "website/assets/recipes/1934-cosmo.webp",
+        "sha256": "ba50b32802b2ad20c69095c039c34dd8ff7ae2a8861bfebf0212a8f5e425a085",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 45020,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-1934-cosmo.imageset/photo.jpg",
+        "sha256": "e9827e7c3eb2e362973d5271e5c2bd3cc86528e628237b0019e3f34ee721465e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90543,
+        "visual_dhash": "dd96874debefcded"
+      }
+    },
+    "20th-century": {
+      "recipe_id": "20th-century",
+      "recipe_name": "20th Century",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-d769246d-8df2-4a4c-984c-8a76cfcf89e8.png",
+      "source": {
+        "sha256": "cad447e72486f523fa291d68e7c9be353dc910d3db26d9a66b172ab9a342d268",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949516,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "original_archive": "20th-century.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale straw citrus haze in full tulip-shaped Nick and Nora glass, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-20th-century",
+      "web": {
+        "path": "website/assets/recipes/20th-century.webp",
+        "sha256": "e16cb4422d41e3141202347f7f242790b8263718c21babe241816ebcd1c00b4f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36280,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-20th-century.imageset/photo.jpg",
+        "sha256": "f09508544dbbfee15defbe72653a9d962886f8928f52eb1ca1b24b9260c926bc",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 78866,
+        "visual_dhash": "cf86cdcdebefcecd"
+      }
     }
   }
 }
