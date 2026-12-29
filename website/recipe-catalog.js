@@ -3546,7 +3546,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alabama-slammer.webp"
   },
   {
     "id": "alabazam",
@@ -3596,7 +3596,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alabazam.webp"
   },
   {
     "id": "alaska",
@@ -3632,7 +3632,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alaska.webp"
   },
   {
     "id": "alchemystique",
@@ -3668,7 +3668,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alchemystique.webp"
   },
   {
     "id": "alexander",
@@ -3704,7 +3704,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/alexander.webp"
   },
   {
     "id": "algonquin",
@@ -3747,7 +3747,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/algonquin.webp"
   },
   {
     "id": "amalfi-frappe",
@@ -3797,7 +3797,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/amalfi-frappe.webp"
   },
   {
     "id": "amaretto-sour-jeffrey-morgenthaler",
@@ -3847,7 +3847,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/amaretto-sour-jeffrey-morgenthaler.webp"
   },
   {
     "id": "amari-palmer",

@@ -2997,6 +2997,302 @@
         "bytes": 69982,
         "visual_dhash": "9696cdcd0febed25"
       }
+    },
+    "alabama-slammer": {
+      "recipe_id": "alabama-slammer",
+      "recipe_name": "Alabama Slammer",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-f47ca56d-208f-4466-b6a4-c739d3efeff1.png",
+      "source": {
+        "sha256": "f7e49d1f93d47cefcd8768b052478a7d75ef4980fbb1619afc44b572521742d3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1930695,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      },
+      "original_archive": "alabama-slammer.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted highball, orange-red juice and sloe/gin grenadine tone, ice and no garnish; separated framing and cool light.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alabama-slammer",
+      "web": {
+        "path": "website/assets/recipes/alabama-slammer.webp",
+        "sha256": "69ce8c0dbb213579d2ef03e65c58dd8a3fc757214446decd8fb716cfef109187",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39240,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alabama-slammer.imageset/photo.jpg",
+        "sha256": "db9196a29a701b42cf82c9940afef46f42aaf1444307593671bf44ecbd60026a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83690,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      }
+    },
+    "alabazam": {
+      "recipe_id": "alabazam",
+      "recipe_name": "Alabazam",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-44ddde40-31f9-4c65-9699-cdbf9f0c2068.png",
+      "source": {
+        "sha256": "3bbf92c31de6b7f4781549ce3f762a56ec29b78c9587b9a9c19d7a6a6b251748",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2096099,
+        "visual_dhash": "cfcfcccce9eceded"
+      },
+      "original_archive": "alabazam.png",
+      "reviewer": "Dot",
+      "visual_review": "Nick and Nora curved stemmed bowl, amber cognac/citrus and shaken texture, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alabazam",
+      "web": {
+        "path": "website/assets/recipes/alabazam.webp",
+        "sha256": "7bcddb4ca5d2be00f57d28e20a41b55e3d8a0efdcd1b3185c4977aaa1a30bb6e",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49920,
+        "visual_dhash": "cfcfcccce9eceded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alabazam.imageset/photo.jpg",
+        "sha256": "0721e629e1e8cff1186b7d40b195d4c8e5dad610899f1448af41b373a3ede16b",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 98623,
+        "visual_dhash": "cfcfcccce9eceded"
+      }
+    },
+    "alaska": {
+      "recipe_id": "alaska",
+      "recipe_name": "Alaska",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b7b2b515-750e-4315-88c6-61a0cec2bf77.png",
+      "source": {
+        "sha256": "ac851b72d6251d57d81343729e94a87873361fa6a05354f50bfc6c4df6d4a310",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1995721,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      },
+      "original_archive": "alaska.png",
+      "reviewer": "Dot",
+      "visual_review": "Nick and Nora stemmed glass, pale golden clear gin/Chartreuse and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alaska",
+      "web": {
+        "path": "website/assets/recipes/alaska.webp",
+        "sha256": "531a71339ad3eb80aa0948d54380fc3d85ec90936963d9a989d060f5a2c82121",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39714,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alaska.imageset/photo.jpg",
+        "sha256": "063ef43d02911cf1ca1d347f4046222fa28ded617cdb5dcc5c35131d4e5f1edf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81844,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      }
+    },
+    "alchemystique": {
+      "recipe_id": "alchemystique",
+      "recipe_name": "Alchemystique",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-51627076-5cd6-4404-bc51-3ffca28e52d1.png",
+      "source": {
+        "sha256": "8fe977990cd286ae249380c7fbdeb91298b2a978d4eb815bf0c4f2203b9def97",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1886271,
+        "visual_dhash": "ffb6b6b6b3b696d6"
+      },
+      "original_archive": "alchemystique.png",
+      "reviewer": "Dot",
+      "visual_review": "Rocks vessel, dark amber Scotch/amaro and translucent coconut water, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alchemystique",
+      "web": {
+        "path": "website/assets/recipes/alchemystique.webp",
+        "sha256": "da38cdcde7936594a5c8370e3951adce34ccee5da03fc86683e4ced31df16b99",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42418,
+        "visual_dhash": "ffb6b6b6b3b696d2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alchemystique.imageset/photo.jpg",
+        "sha256": "c071182b4465f21d51a4f3d92ea03d1b5a0fd7b4019288305745e76365dccaf7",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85244,
+        "visual_dhash": "ffb6b6b6b3b696d6"
+      }
+    },
+    "alexander": {
+      "recipe_id": "alexander",
+      "recipe_name": "Alexander",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-20b81749-287e-447e-9acd-cbf369cbebff.png",
+      "source": {
+        "sha256": "7223fc0ba1273c81085df33d9ffcaa6a2916bc90f2a3b5bc77dd63bdb2a12d62",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1986293,
+        "visual_dhash": "ce9696cdefefc7cf"
+      },
+      "original_archive": "alexander.png",
+      "reviewer": "Dot",
+      "visual_review": "Shallow coupe, creamy pale brown cacao and cognac, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alexander",
+      "web": {
+        "path": "website/assets/recipes/alexander.webp",
+        "sha256": "6f710feba06a71dd1fc1d29492a1d03505cf3c543b801b138570877eda053634",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 38188,
+        "visual_dhash": "ce9696cdefeec7cf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alexander.imageset/photo.jpg",
+        "sha256": "598d2b7d68871ff78e31e735252200e570f70379456dea903caa19e0347c5dfd",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83262,
+        "visual_dhash": "ce9696cdefefc7cf"
+      }
+    },
+    "algonquin": {
+      "recipe_id": "algonquin",
+      "recipe_name": "Algonquin",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bf0167f0-3d7f-4c42-90ff-83d244134a75.png",
+      "source": {
+        "sha256": "f45cd4446b5f4097bbc9f1da69bb4a486939ac16a987082864d0ba8a1df08292",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1968999,
+        "visual_dhash": "9696cd6d6be9ec84"
+      },
+      "original_archive": "algonquin.png",
+      "reviewer": "Dot",
+      "visual_review": "Straight-sided V-shaped cocktail glass, golden amber rye and pineapple, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-algonquin",
+      "web": {
+        "path": "website/assets/recipes/algonquin.webp",
+        "sha256": "653f252c2c24c21b62c414df26ec04121a5cbf9d3941bc8d3380e600baf06277",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40520,
+        "visual_dhash": "9696cd6d6be9ec84"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-algonquin.imageset/photo.jpg",
+        "sha256": "55ada8adebbac97814cfb6a45eca2ab8002b93aded1c7aa60e5014be1aad4faf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81157,
+        "visual_dhash": "9696cd6d6bc9ec84"
+      }
+    },
+    "amalfi-frappe": {
+      "recipe_id": "amalfi-frappe",
+      "recipe_name": "Amalfi Frappe",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ed9d07d4-2a78-4a53-b50b-0f4d1eb42625.png",
+      "source": {
+        "sha256": "84e4f516c6fbf269fff75b7b5da1d3b17fefc387bdb9c2a80a06ca78006409fb",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1873860,
+        "visual_dhash": "d6cccdcdcdcdcde5"
+      },
+      "original_archive": "amalfi-frappe.png",
+      "reviewer": "Dot",
+      "visual_review": "Highball, pale yellow citrus and liqueurs, ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amalfi-frappe",
+      "web": {
+        "path": "website/assets/recipes/amalfi-frappe.webp",
+        "sha256": "8eb12210caa335d9fe151e22a2a4c7b32df299d227476d6b30f1d6128ea5c08c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 34288,
+        "visual_dhash": "d6cdcdcdcdcdcde5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amalfi-frappe.imageset/photo.jpg",
+        "sha256": "9f529d3287b983bb834fe3849484f1cca657673e5fddeea328a41e617d961b70",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 75833,
+        "visual_dhash": "d6cccdcdcdcdcde5"
+      }
+    },
+    "amaretto-sour-jeffrey-morgenthaler": {
+      "recipe_id": "amaretto-sour-jeffrey-morgenthaler",
+      "recipe_name": "Amaretto Sour (Jeffrey Morgenthaler)",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-283d2eb9-cdfd-4392-861f-6a3214f1c946.png",
+      "source": {
+        "sha256": "9f5d539b4cf5a4fa48f95282ad2d1e1002d5477b7f5d9691dec3e3e44a89b369",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2110717,
+        "visual_dhash": "cd968686c68696b2"
+      },
+      "original_archive": "amaretto-sour-jeffrey-morgenthaler.png",
+      "reviewer": "Dot",
+      "visual_review": "Rocks, pale tan amaretto/whiskey and optional egg-white foam, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amaretto-sour-jeffrey-morgenthaler",
+      "web": {
+        "path": "website/assets/recipes/amaretto-sour-jeffrey-morgenthaler.webp",
+        "sha256": "ed75498675da22fad1bbcc2ef98fde8f3f1868d2425fdf10628fc2eff6f72412",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49702,
+        "visual_dhash": "cd968686c68696b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaretto-sour-jeffrey-morgenthaler.imageset/photo.jpg",
+        "sha256": "82578678dcac1246647dd1e3b486e7ac08ed4df7c8097979cf7678d8c12d758f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 99526,
+        "visual_dhash": "cc968686c68696b2"
+      }
     }
   }
 }
