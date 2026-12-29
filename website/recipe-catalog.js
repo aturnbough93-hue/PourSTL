@@ -2746,7 +2746,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/2-to-2.webp"
   },
   {
     "id": "20th-century",
@@ -2832,7 +2832,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/212.webp"
   },
   {
     "id": "21st-and-1-4-century",
@@ -2882,7 +2882,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/21st-and-1-4-century.webp"
   },
   {
     "id": "7-long-years",
@@ -2939,7 +2939,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/7-long-years.webp"
   },
   {
     "id": "8-amaro-sazerac",
@@ -3024,7 +3024,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/8-amaro-sazerac.webp"
   },
   {
     "id": "a-serious-man",
@@ -3067,7 +3067,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/a-serious-man.webp"
   },
   {
     "id": "absent-stars",
@@ -3131,7 +3131,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absent-stars.webp"
   },
   {
     "id": "absinthe-colada",
@@ -3181,7 +3181,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/absinthe-colada.webp"
   },
   {
     "id": "absinthe-frappe",
