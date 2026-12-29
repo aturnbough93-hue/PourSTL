@@ -4269,7 +4269,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apapacho-cafe.webp"
   },
   {
     "id": "apb-melrose-gin-tonic",
@@ -4319,7 +4319,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apb-melrose-gin-tonic.webp"
   },
   {
     "id": "apero-spritz",
@@ -4369,7 +4369,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apero-spritz.webp"
   },
   {
     "id": "appetizer-a-litalienne",
@@ -4412,7 +4412,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/appetizer-a-litalienne.webp"
   },
   {
     "id": "apple-amaretto-sour",
@@ -4462,7 +4462,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apple-amaretto-sour.webp"
   },
   {
     "id": "apple-kickin",
@@ -4512,7 +4512,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apple-kickin.webp"
   },
   {
     "id": "apple-pop",
@@ -4555,7 +4555,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apple-pop.webp"
   },
   {
     "id": "apples-all-the-way-down",
@@ -4605,7 +4605,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/apples-all-the-way-down.webp"
   },
   {
     "id": "apricot-and-coffee-highball",
@@ -4655,7 +4655,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/apricot-and-coffee-highball.webp"
   },
   {
     "id": "archangel",
@@ -4691,7 +4691,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/archangel.webp"
   },
   {
     "id": "army-navy",
@@ -4734,7 +4734,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/army-navy.webp"
   },
   {
     "id": "arsenic-and-old-lace",
@@ -4777,7 +4777,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/arsenic-and-old-lace.webp"
   },
   {
     "id": "art-of-choke",
@@ -4834,7 +4834,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/art-of-choke.webp"
   },
   {
     "id": "artichoke-hold",
@@ -4884,7 +4884,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/artichoke-hold.webp"
   },
   {
     "id": "aspen-crud",
@@ -4913,7 +4913,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/aspen-crud.webp"
   },
   {
     "id": "assunta",
@@ -4956,7 +4956,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": null
+    "image": "assets/recipes/assunta.webp"
   },
   {
     "id": "augie-march",
@@ -4992,7 +4992,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/augie-march.webp"
   },
   {
     "id": "autoretrato",
@@ -5049,7 +5049,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/autoretrato.webp"
   },
   {
     "id": "autumn-leaves",
@@ -5092,7 +5092,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": null
+    "image": "assets/recipes/autumn-leaves.webp"
   },
   {
     "id": "avenue-scotch",
