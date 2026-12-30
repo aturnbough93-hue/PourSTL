@@ -6,7 +6,7 @@ PourSTL Pro adds ingredient cost estimates per drink and per batch, batch scalin
 
 PourSTL keeps recipes, bar inventory, and ingredient prices on your iPhone. An account is unnecessary. Pro subscriptions are purchased and managed through the App Store.
 
-PourSTL Pro is an auto-renewing subscription. Payment is charged to your Apple ID account at confirmation of purchase. The subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or turn off auto-renewal in your App Store account settings after purchase.
+PourSTL Pro is available as an auto-renewing subscription at $4.99 per month or $39.99 per year (USD). Payment is charged to your Apple Account at confirmation of purchase. The subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or turn off auto-renewal in your App Store account settings after purchase.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://pourstl.com/privacy
