@@ -1351,8 +1351,8 @@ function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, 
     issuer: issuer || (()=>{ expired=false; return Promise.resolve(Response.json({sessionReady:true})); }) });
   const widgets=[], removed=[];
   f.page.win.turnstile={
-    // Cloudflare's own script refuses ready() when it was loaded with async or defer.
-    ready(fn){const script=f.page.doc.head.children[0];if(script?.async||script?.defer)throw new Error('Remove async/defer from the Turnstile api.js script tag before using turnstile.ready().');fn();},
+    // Match the provider: an async/defer script rejects ready(). The load event is sufficient.
+    ready(fn){const script=f.page.doc.head.children[0];if(script?.async||script?.defer)throw new Error('Turnstile ready() cannot be used with async/defer');fn();},
     render(el,opts){const id='fixture-widget-'+widgets.length;widgets.push({el,opts,id});return id;},
     remove(id){removed.push(id);}
   };
@@ -1434,6 +1434,16 @@ test('verification fails closed on invalid token, rejected issuer or unsuccessfu
   const g=fixtureChallenge();g.open();await onlineTick();g.consent(true);g.load();
   g.widgets[0].opts.callback('x '.repeat(1025));await onlineTick();
   assert.equal(g.sent.length,1);assert.equal(g.el('assistant-online-option').hidden,true);
+});
+
+test('incomplete Turnstile API fails closed and preserves local mode', async()=>{
+  const f=fixtureChallenge();f.open();await onlineTick();f.consent(true);
+  const validApi=f.page.win.turnstile;
+  f.page.win.turnstile={render:validApi.render};f.load();
+  assert.equal(f.widgets.length,0);assert.equal(f.sent.length,1);
+  assert.equal(f.el('assistant-online-option').hidden,true);
+  assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  f.ask('Explain stirring');assert.equal(f.sent.length,1);
 });
 
 test('challenge cancellation, script errors, and timeout remove widget and ignore late callbacks',async()=>{

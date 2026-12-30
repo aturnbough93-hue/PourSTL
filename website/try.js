@@ -1056,10 +1056,14 @@
     script.referrerPolicy = 'no-referrer';
     script.addEventListener('load', () => {
       if (!challengeCurrent(attempt)) return;
-      // The API is there once the script has loaded. Don't call its ready():
-      // Cloudflare throws for a script loaded with async.
+      // The async script's load event is sufficient for explicit rendering.
+      // Do not call ready(), which rejects async/defer script tags.
       const api = window.turnstile;
-      if (typeof api?.render === 'function') turnstileApi = api;
+      if (typeof api?.render !== 'function' || typeof api.remove !== 'function') {
+        failChallenge(attempt);
+        return;
+      }
+      turnstileApi = api;
       renderChallenge(attempt, api);
     });
     script.addEventListener('error', () => failChallenge(attempt));
