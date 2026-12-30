@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
 # Tests only. No schedules, signing groups or publishing.
-# Both workflows run on each push to the PourSTL 1.0 release branch and the
-# launch-candidate branch, and can be started by hand on any branch.
+# Both workflows run on each push to the PourSTL 1.0 release branch, the
+# launch-candidate branch and the combined launch branch, and can be started by
+# hand on any branch.
 # scripts/run_macos_ci.py refuses other automatic runs and all scheduled runs.
 # Add [skip ci] to a commit message to save free Mac minutes.
 # Apple requires Xcode 26 or later for App Store builds. Xcode 26.2 is the newest
@@ -20,6 +21,9 @@ workflows:
           include: true
           source: true
         - pattern: cursor/pourstl-1.0-launch-candidate-4625
+          include: true
+          source: true
+        - pattern: claude/confident-albattani-apdkyt
           include: true
           source: true
       cancel_previous_builds: true
@@ -50,6 +54,9 @@ workflows:
           include: true
           source: true
         - pattern: cursor/pourstl-1.0-launch-candidate-4625
+          include: true
+          source: true
+        - pattern: claude/confident-albattani-apdkyt
           include: true
           source: true
       cancel_previous_builds: true
