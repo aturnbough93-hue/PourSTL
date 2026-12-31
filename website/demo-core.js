@@ -191,19 +191,32 @@
     return Number(value.toFixed(3)).toString();
   }
 
-  function formatMeasure(amount, unit, servings, preference) {
+  // Pourable steps, as in the iPhone app's Measure.displayAmount: quarter
+  // ounces, and whole milliliters from 10 ml with half milliliters below.
+  // A positive measure never rounds to 0.
+  function pourable(value, unit) {
+    const step = unit === 'oz' ? 0.25 : value >= 10 ? 1 : 0.5;
+    const rounded = Math.round(value / step) * step;
+    return rounded === 0 ? value : rounded;
+  }
+
+  function formatAmount(amount, unit, preference) {
     if (!Number.isFinite(amount) || amount < 0) return '—';
-    const scaled = amount * boundedServings(servings);
     if (volumeUnits.includes(unit)) {
       const target = preference === 'ml' ? 'ml' : 'oz';
       const factor = unit === target ? 1 : unit === 'oz' ? 29.5735 : 1 / 29.5735;
-      return formatNumber(scaled * factor) + ' ' + target;
+      return formatNumber(pourable(amount * factor, target)) + ' ' + target;
     }
     if (unit === 'topUp') return 'to top';
-    if (unit === 'rinse' && scaled === 0) return 'rinse';
-    const pair = countUnits[unit === 'dashes' ? 'dash' : unit] || [unit, unit];
-    const label = pair[scaled === 1 ? 0 : 1];
-    return [formatNumber(scaled), label].filter(Boolean).join(' ');
+    if (unit === 'rinse' && amount === 0) return 'rinse';
+    const key = unit === 'dashes' ? 'dash' : unit;
+    const pair = Object.hasOwn(countUnits, key) ? countUnits[key] : [unit, unit];
+    const label = pair[amount === 1 ? 0 : 1];
+    return [formatNumber(amount), label].filter(Boolean).join(' ');
+  }
+
+  function formatMeasure(amount, unit, servings, preference) {
+    return formatAmount(amount * boundedServings(servings), unit, preference);
   }
 
   function addIngredient(state, rawName, destination) {
@@ -273,7 +286,7 @@
 
   return {
     inventory, recipes, units, starterInventory, maxCustomRecipes, defaults, validateState,
-    validateRecipe, resolveRecipe, listIngredients, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatMeasure,
-    addIngredient, addMissing, removeShoppingItem, purchase, recipeText, shoppingText, stockedSwap, canMakeWithSwaps,
+    validateRecipe, resolveRecipe, listIngredients, normalize, matchRecipe, searchRecipes, recipeEmptyState, formatAmount,
+    formatMeasure, addIngredient, addMissing, removeShoppingItem, purchase, recipeText, shoppingText, stockedSwap, canMakeWithSwaps,
   };
 });

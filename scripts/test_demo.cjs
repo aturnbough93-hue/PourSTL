@@ -151,8 +151,13 @@ test('saved Rye in My Bar survives reloading as rye whiskey', () => {
 });
 
 test('scaling and conversion retain small/countable native units', () => {
-  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59.147 ml');
-  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '66.54 ml');
+  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59 ml');
+  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '67 ml');
+  assert.equal(Demo.formatMeasure(0.25, 'oz', 1, 'ml'), '7.5 ml');
+  assert.equal(Demo.formatMeasure(20, 'ml', 1, 'oz'), '0.75 oz');
+  assert.equal(Demo.formatMeasure(0.1, 'oz', 1, 'oz'), '0.1 oz');
+  assert.equal(Demo.formatMeasure(0.2, 'ml', 1, 'ml'), '0.2 ml');
+  assert.equal(Demo.formatAmount(0.375, 'oz', 'oz'), '0.5 oz');
   assert.equal(Demo.formatMeasure(2.5, 'oz', 2, 'oz'), '5 oz');
   assert.equal(Demo.formatMeasure(29.5735, 'ml', 1, 'oz'), '1 oz');
   assert.equal(Demo.formatMeasure(3, 'dash', 2, 'ml'), '6 dashes');
@@ -166,7 +171,7 @@ test('scaling and conversion retain small/countable native units', () => {
 test('copied recipe text includes selected quantities, optional items, and full instructions', () => {
   const text = Demo.recipeText('old-fashioned', 2, 'ml');
   assert.match(text, /Old Fashioned — 2 servings/);
-  assert.match(text, /118\.294 ml Bourbon/);
+  assert.match(text, /118 ml Bourbon/);
   assert.match(text, /6 dashes Angostura Bitters/);
   assert.match(text, /2 twists Orange Twist \(optional\)/);
   assert.match(text, /Muddle until dissolved/);
@@ -746,7 +751,7 @@ test('bar assistant answers from My Bar, custom recipes, stand-ins, and scaling 
 
   const scaleMl = Assistant.answer('Scale the Negroni for 4', state);
   assert.match(scaleMl.text, /Negroni for 4 servings:/);
-  assert.match(scaleMl.text, /ml/);
+  assert.match(scaleMl.text, /\b118 ml\b/);
 
   const halfOz = Assistant.answer('Half the Negroni', { ...state, unit: 'oz' });
   assert.match(halfOz.text, /half the written spec/);
