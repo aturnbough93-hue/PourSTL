@@ -1,0 +1,160 @@
+version: 2.1
+
+# No workflow runs until an operator selects a mode on main.
+parameters:
+  mode:
+    type: enum
+    enum: ["idle", "web-checks", "ios-qa", "record-production"]
+    default: "idle"
+  reviewed_sha:
+    type: string
+    default: ""
+  pages_version:
+    type: string
+    default: ""
+
+jobs:
+  web-checks:
+    docker:
+      - image: cimg/python:3.12-node
+    resource_class: small
+    environment:
+      REVIEWED_SHA: "<< pipeline.parameters.reviewed_sha >>"
+    steps:
+      - checkout
+      - run:
+          name: Verify checkout and run website and pipeline checks
+          command: |
+            set -euo pipefail
+            test "$REVIEWED_SHA" = "$CIRCLE_SHA1"
+            test "$REVIEWED_SHA" = "$(git rev-parse HEAD)"
+            bash .circleci/web_checks.sh
+
+  ios-qa:
+    macos:
+      xcode: "26.6"
+    resource_class: m4pro.medium
+    environment:
+      REVIEWED_SHA: "<< pipeline.parameters.reviewed_sha >>"
+    steps:
+      - checkout
+      - run:
+          name: Verify release metadata and run unsigned iPhone unit and UI tests
+          no_output_timeout: 8m
+          command: |
+            set -euo pipefail
+            test "$REVIEWED_SHA" = "$CIRCLE_SHA1"
+            test "$REVIEWED_SHA" = "$(git rev-parse HEAD)"
+            python3 scripts/check_release.py -v
+            python3 .circleci/ios_qa.py
+      - store_artifacts:
+          path: qa-evidence
+          destination: ios-qa
+
+  record-web:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    environment:
+      CONFIG_SHA: "<< pipeline.config.sha >>"
+      COMPONENT_NAME: "pourstl-web"
+      ENVIRONMENT_NAME: "production"
+      NAMESPACE: "default"
+      TARGET_VERSION: "<< pipeline.parameters.pages_version >>"
+    steps:
+      - checkout
+      - run:
+          name: Check project, source, production version and readiness
+          command: python3 .circleci/pages.py record preflight
+      - run:
+          name: Plan record
+          command: |
+            set -euo pipefail
+            circleci run release plan record-web \
+              --component-name="$COMPONENT_NAME" \
+              --environment-name="$ENVIRONMENT_NAME" \
+              --target-version="$TARGET_VERSION"
+            touch /tmp/pourstl-planned
+      - run:
+          name: Confirm the version already published by GitHub and Cloudflare
+          command: python3 .circleci/pages.py record activate
+      - run:
+          name: Record running state
+          command: circleci run release update record-web --status=RUNNING
+      - run:
+          name: Check canonical deployment, public routes, headers and cache
+          command: python3 .circleci/pages.py record verify
+      - run:
+          name: Flag a failed operation after planning
+          when: on_fail
+          command: |
+            if test -f /tmp/pourstl-planned; then
+              circleci run release update record-web --status=FAILED
+            fi
+
+  validate-web:
+    type: release
+    plan_name: record-web
+    validation:
+      enabled: true
+      evaluation_time: 10m
+      auto_rollback_on_failure: false
+      webhooks:
+        - name: pourstl_web_health
+          provider: custom
+          data_points:
+            component_name: request.component_name
+            env: request.env
+            signal_name: request.signal_name
+            criteria: request.status
+            version: request.version
+          fail_when: 'criteria == "firing"'
+          max_failures: 1
+
+  cancel-record-web:
+    docker:
+      - image: cimg/base:stable
+    resource_class: small
+    steps:
+      - run:
+          name: Record cancellation
+          command: circleci run release update record-web --status=CANCELED
+
+workflows:
+  web-checks:
+    when:
+      and:
+        - equal: ["main", << pipeline.git.branch >>]
+        - equal: ["web-checks", << pipeline.parameters.mode >>]
+    jobs:
+      - web-checks
+  verify-ios:
+    when:
+      and:
+        - equal: ["main", << pipeline.git.branch >>]
+        - equal: ["ios-qa", << pipeline.parameters.mode >>]
+    jobs:
+      - approve-free-mac:
+          type: approval
+      - ios-qa:
+          requires: [approve-free-mac]
+          serial-group: pourstl/ios-qa
+  record-production:
+    when:
+      and:
+        - equal: ["main", << pipeline.git.branch >>]
+        - equal: ["record-production", << pipeline.parameters.mode >>]
+    jobs:
+      - web-checks
+      - approve-record:
+          type: approval
+          requires: [web-checks]
+      - record-web:
+          requires: [approve-record]
+          context: pourstl-pages-read
+          serial-group: pourstl/pages-production
+      - validate-web:
+          requires: [record-web]
+      - cancel-record-web:
+          requires:
+            - record-web: [canceled]
