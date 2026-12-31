@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 
 
 SITE = Path(__file__).resolve().parents[1] / "website"
+EXTENSIONLESS_PAGES = ("privacy", "try", "support")
+INTERNAL_HTML_PAGE = re.compile(r"(?:^|/)(?:privacy|try|support)\.html$", re.IGNORECASE)
 
 
 class Page(HTMLParser):
@@ -83,6 +85,9 @@ def local_target(page_path, reference):
               else page_path.parent / path if path else page_path)
     if target.is_dir():
         target /= "index.html"
+    elif (not target.suffix and target.name in EXTENSIONLESS_PAGES
+          and target.with_suffix(".html").is_file()):
+        target = target.with_suffix(".html")
     target = target.resolve()
     if not target.is_relative_to(SITE.resolve()):
         raise ValueError(f"Reference escapes the published site: {reference}")
@@ -215,9 +220,10 @@ class WebsiteChecks(unittest.TestCase):
 
     def test_privacy_support_and_sitemap_remain_reachable(self):
         homepage = self.pages[SITE / "index.html"]
-        for name in ("privacy.html", "support.html"):
+        for route, name in (("/privacy", "privacy.html"), ("/support", "support.html")):
             self.assertTrue(any(local_target(SITE / "index.html", link) ==
-                                (SITE / name, "") for link in homepage.links), name)
+                                (SITE / name, "") for link in homepage.links), route)
+            self.assertIn(route, homepage.links)
         sitemap = ET.parse(SITE / "sitemap.xml")
         locations = sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
         self.assertGreaterEqual(len(locations), 2)
@@ -229,8 +235,8 @@ class WebsiteChecks(unittest.TestCase):
             paths.add(parsed.path)
             target = local_target(SITE / "index.html", parsed.path)
             self.assertTrue(target[0].is_file(), parsed.path)
-        self.assertIn("/privacy.html", paths)
-        self.assertIn("/support.html", paths)
+        self.assertIn("/privacy", paths)
+        self.assertIn("/support", paths)
 
     def test_subpages_share_the_existing_social_image(self):
         origin = "https://pourstl.com"
@@ -252,18 +258,20 @@ class WebsiteChecks(unittest.TestCase):
         self.assertNotIn("pourstl.pages.dev", robots)
         self.assertNotIn("pourstl.pages.dev", sitemap)
 
-    def test_support_points_at_github_issues_without_an_email(self):
-        source = self.sources[SITE / "support.html"]
-        self.assertIn("https://github.com/aturnbough93-hue/PourSTL/issues", source)
+    def test_support_and_privacy_use_owner_support_email(self):
+        support_email = "mailto:aturnbough93-1djw53@mail.grokbot.com"
+        security_email = "mailto:aturnbough93-1djw53@mail.grokbot.com?subject=PourSTL%20Security%20Report"
+        for name in ("support.html", "privacy.html"):
+            with self.subTest(page=name):
+                source = self.sources[SITE / name]
+                self.assertIn(support_email, source)
+                self.assertIn(security_email, source)
+        for name in ("support.html", "privacy.html", "index.html", "try.html", "404.html"):
+            with self.subTest(page=name):
+                self.assertNotIn("github.com", self.sources[SITE / name])
         lowered = "\n".join(self.sources.values()).lower()
         self.assertNotIn("support@", lowered)
         self.assertNotIn("@example.com", lowered)
-
-    def test_support_and_privacy_link_to_private_vulnerability_reporting(self):
-        report_url = "https://github.com/aturnbough93-hue/PourSTL/security/advisories/new"
-        for name in ("support.html", "privacy.html"):
-            with self.subTest(page=name):
-                self.assertIn(report_url, self.pages[SITE / name].links)
 
     def test_homepage_explains_both_tiers_and_links_to_the_web_app(self):
         homepage = self.sources[SITE / "index.html"]
@@ -271,8 +279,8 @@ class WebsiteChecks(unittest.TestCase):
         self.assertIsNotNone(plans)
         for label in ("<h3>Free</h3>", "<h3>PourSTL Pro</h3>", "24 servings", "200 servings", "Recipe costing", "CSV prep sheets"):
             self.assertIn(label, plans.group(0))
-        self.assertIn('class="btn btn-primary" href="try.html">Open web app', homepage)
-        self.assertIn('href="try.html" class="btn btn-primary">Open web app', homepage)
+        self.assertIn('class="btn btn-primary" href="/try">Open web app', homepage)
+        self.assertIn('href="/try" class="btn btn-primary">Open web app', homepage)
         self.assertNotIn("hero-photo", homepage)
         self.assertNotIn(">App status<", homepage)
         self.assertEqual(homepage.count(">Related builds<"), 1)
@@ -346,6 +354,54 @@ class WebsiteChecks(unittest.TestCase):
         self.assertIn("detail === 0", sink.group(0))
         # Menu links keep the click path that moves focus to the destination.
         self.assertIn("closest('#nav-menu a')", script)
+
+    def test_internal_page_links_use_extensionless_routes(self):
+        expected = {f"/{page}" for page in EXTENSIONLESS_PAGES}
+        found = set()
+        for path, page in self.pages.items():
+            for tag, attrs in page.tags:
+                if tag != "a":
+                    continue
+                href = attrs.get("href")
+                if not href:
+                    continue
+                parsed = urlsplit(href)
+                if parsed.scheme or parsed.netloc:
+                    continue
+                with self.subTest(page=path.name, href=href):
+                    self.assertIsNone(
+                        INTERNAL_HTML_PAGE.search(parsed.path),
+                        "Internal page links must use /try, /privacy, and /support",
+                    )
+                    if parsed.path in expected:
+                        found.add(parsed.path)
+                        target = local_target(path, href)
+                        self.assertIsNotNone(target)
+                        self.assertTrue(target[0].is_file(), href)
+        self.assertEqual(found, expected)
+
+    def test_try_recipe_detail_keeps_heading_order_and_root_worker(self):
+        source = self.sources[SITE / "try.html"]
+        css = (SITE / "try.css").read_text()
+        script = (SITE / "try.js").read_text()
+        detail = re.search(
+            r'<section class="panel detail-panel".*?</section>',
+            source,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(detail)
+        headings = re.findall(r"<h([1-6])\b", detail.group(0))
+        self.assertEqual(headings, ["2", "3", "3"])
+        self.assertIn('<h3 class="ingredient-heading">Ingredients</h3>', detail.group(0))
+        self.assertIn("<h3>Method</h3>", detail.group(0))
+        self.assertNotIn("<h2>Method</h2>", source)
+        self.assertIn(".method h3 {", css)
+        self.assertNotIn(".method h2 {", css)
+        self.assertIn(
+            "navigator.serviceWorker.register('/web-app-worker.js', { scope: '/try' })",
+            script,
+        )
+        self.assertNotIn("register('web-app-worker.js'", script)
 
     def test_public_files_do_not_point_at_netlify(self):
         """Only tracked files count. Ignored trees such as node_modules must not."""

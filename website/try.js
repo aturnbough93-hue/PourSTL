@@ -871,6 +871,6 @@
   document.addEventListener('visibilitychange', trackAppOpen);
   trackAppOpen();
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('web-app-worker.js', { scope: '/try' }).catch(() => {});
+    navigator.serviceWorker.register('/web-app-worker.js', { scope: '/try' }).catch(() => {});
   }
 })();

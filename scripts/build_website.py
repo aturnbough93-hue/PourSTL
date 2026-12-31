@@ -37,6 +37,13 @@ LEGACY_MARKER_CONTENT = "Pour static website build v1\n"
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 TAG = re.compile(r"<(?:link|meta)\b[^>]*>", re.IGNORECASE)
 ATTRIBUTE = re.compile(r'''([\w:-]+)\s*=\s*(["'])(.*?)\2''', re.DOTALL)
+ANCHOR_HREF = re.compile(
+    r'''(<a\b[^>]*?\bhref\s*=\s*)(["'])([^"']+)\2''',
+    re.IGNORECASE | re.DOTALL,
+)
+INTERNAL_PAGE_HREF = re.compile(
+    r"^(?:\./)?/?(privacy|try|support)(?:\.html)?$"
+)
 
 
 def validate_origin(value):
@@ -84,6 +91,30 @@ def without_html_extension(url):
         if url.endswith(f"/{page}.html"):
             return url[:-5]
     return url
+
+
+def clean_internal_href(href):
+    """Point internal page links at Cloudflare Pages' extensionless routes."""
+    parsed = urlsplit(href)
+    if parsed.scheme or parsed.netloc:
+        return href
+    match = INTERNAL_PAGE_HREF.fullmatch(parsed.path)
+    if not match:
+        return href
+    cleaned = f"/{match.group(1)}"
+    if parsed.query:
+        cleaned += f"?{parsed.query}"
+    if parsed.fragment:
+        cleaned += f"#{parsed.fragment}"
+    return cleaned
+
+
+def rewrite_internal_links(html):
+    """Rewrite same-site page anchors so deployed navigation skips .html 308s."""
+    def rewrite_anchor(match):
+        href = clean_internal_href(match.group(3))
+        return f"{match.group(1)}{match.group(2)}{href}{match.group(2)}"
+    return ANCHOR_HREF.sub(rewrite_anchor, html)
 
 
 def rewrite_metadata(html, origin):
@@ -139,7 +170,7 @@ def build_site(source, output, origin, preview=False):
         for filename in ("apple-touch-icon.png", "apple-touch-icon-precomposed.png"):
             shutil.copy2(touch_icon, stage / filename)
         for page in stage.rglob("*.html"):
-            page.write_text(rewrite_metadata(page.read_text(), origin))
+            page.write_text(rewrite_internal_links(rewrite_metadata(page.read_text(), origin)))
         sitemap = stage / "sitemap.xml"
         sitemap_text = sitemap.read_text().replace(OLD_ORIGIN + "/", origin + "/")
         for page in EXTENSIONLESS_PAGES:

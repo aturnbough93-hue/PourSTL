@@ -13,10 +13,12 @@ python3 -m http.server 8080
 
 Use the HTTP server so root-relative links and icons resolve correctly. No
 package installation is required; images and scripts are served locally.
-This server exposes the app as `/try.html`, not Pages' clean `/try` route, so
-the service worker's `/try` cache entry cannot be installed and the Home Screen
-start URL does not resolve. Use the Cloudflare Pages branch preview to verify
-the clean app route, offline cache, and Home Screen install.
+This server exposes files such as `/try.html`, `/privacy.html`, and
+`/support.html`. In-page links use Pages' clean `/try`, `/privacy`, and
+`/support` routes, so open the `.html` files directly on this local server.
+The service worker's `/try` cache entry cannot be installed here and the Home
+Screen start URL does not resolve. Use the Cloudflare Pages branch preview to
+verify the clean app route, offline cache, and Home Screen install.
 
 ## Cloudflare Pages
 
@@ -83,7 +85,7 @@ Custom-domain connection steps are in [docs/DOMAIN_SETUP.md](../docs/DOMAIN_SETU
    `https://pourstl.com`.
    Cloudflare serves `.html` files at extensionless
    paths (for example `/privacy.html` redirects to `/privacy`), so the generated
-   canonical and sitemap use `/privacy`, `/try`, and `/support`.
+   canonical, sitemap, and in-page links use `/privacy`, `/try`, and `/support`.
 
 There is no `website/_redirects` file. Cloudflare's own HTML routing already
 covers those extensionless paths, so the repo does not add a second redirect
