@@ -331,6 +331,7 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(preferredUnits().waitForExistence(timeout: 5))
         let expected = [
             ("Get support", "https://pourstl.com/support"),
+            ("Email support", "mailto:aturnbough93-1djw53@mail.grokbot.com"),
             ("Privacy policy", "https://pourstl.com/privacy"),
             ("PourSTL website", "https://pourstl.com")
         ]

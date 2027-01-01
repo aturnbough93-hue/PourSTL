@@ -114,7 +114,7 @@ Git. Existing directories without the generator marker are never overwritten.
 
 Keep iPhone download calls to action pointed at the status section until a public distribution link exists. The web app is available now at `/try`. Phone frames are illustrative previews, not simulator screenshots. Planned features must stay clearly labeled.
 
-`privacy.html` describes current data handling. Update it when adding network services, analytics, accounts, permissions, or backup/export behavior. The repository does not vendor third-party scripts. The content security policy allows the host to inject Cloudflare Web Analytics and blocks other remote APIs.
+`privacy.html` describes current data handling. Update it when adding network services, analytics, accounts, permissions, or backup/export behavior. The official support mailbox on `/support` and `/privacy` is `aturnbough93-1djw53@mail.grokbot.com`. The repository does not vendor third-party scripts. The content security policy allows the host to inject Cloudflare Web Analytics and blocks other remote APIs.
 
 ## Hosting security headers
 
