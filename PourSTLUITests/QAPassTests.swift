@@ -378,7 +378,7 @@ final class QAPassTests: XCTestCase {
     func testAssistantAnswersFromTheDemoBar() throws {
         launch()
         let more = app.buttons["More features"]
-        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        XCTAssertTrue(more.waitForExistence(timeout: 5), "Commit A still leaves Bar Assistant in the overflow menu")
         XCTAssertFalse(more.frame.isEmpty)
         XCTAssertTrue(app.frame.contains(more.frame))
         // SwiftUI Menu exposes a visible toolbar frame but XCTest cannot compute
@@ -387,6 +387,8 @@ final class QAPassTests: XCTestCase {
         more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let assistant = app.buttons["Bar Assistant"]
         XCTAssertTrue(assistant.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Voice search"].exists)
+        XCTAssertFalse(app.staticTexts["Coming soon"].exists)
         assistant.tap()
         XCTAssertTrue(app.navigationBars["Bar Assistant"].waitForExistence(timeout: 5))
         let question = app.buttons["What can I make?"]
@@ -476,6 +478,8 @@ final class QAPassTests: XCTestCase {
         XCTAssertFalse(app.navigationBars["PourSTL Pro"].exists)
         XCTAssertFalse(app.navigationBars["Bar Assistant"].exists)
         XCTAssertFalse(app.navigationBars["Voice Search"].exists)
+        XCTAssertFalse(app.buttons["Voice search"].exists)
+        XCTAssertFalse(app.staticTexts["Coming soon"].exists)
         capture("08-settings")
         app.buttons["Done"].tap()
 

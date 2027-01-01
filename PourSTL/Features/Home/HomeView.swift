@@ -21,12 +21,17 @@ struct HomeView: View {
     }
     @State private var path = NavigationPath()
     @State private var showAssistant = false
-    @State private var showVoiceStub = false
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
 
     private var checkedInVenue: Venue? { venues.first { $0.isCheckedIn } }
+
+    private var showsEventPlannerMenuItem: Bool { true }
+    private var showsAssistantMenuItem: Bool { true }
+    private var hasMoreFeaturesMenuItems: Bool {
+        showsEventPlannerMenuItem || showsAssistantMenuItem
+    }
 
     private var filteredRecipes: [Recipe] {
         let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
@@ -87,27 +92,28 @@ struct HomeView: View {
                     .accessibilityLabel("New recipe")
                     .accessibilityAddTraits(.isButton)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            if ProGate.isLocked(.eventPlanner, isPro: pro.isPro) { showEventUpsell = true }
-                            else { showEventPlanner = true }
-                        } label: {
-                            Label("Event Planner", systemImage: pro.isPro ? "calendar" : "lock")
-                        }
-                        Button { showAssistant = true } label: {
-                            Label("Bar Assistant", systemImage: "sparkles")
-                        }
-                        Section("Coming soon") {
-                            Button { showVoiceStub = true } label: {
-                                Label("Voice search", systemImage: "mic")
+                if hasMoreFeaturesMenuItems {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            if showsEventPlannerMenuItem {
+                                Button {
+                                    if ProGate.isLocked(.eventPlanner, isPro: pro.isPro) { showEventUpsell = true }
+                                    else { showEventPlanner = true }
+                                } label: {
+                                    Label("Event Planner", systemImage: pro.isPro ? "calendar" : "lock")
+                                }
                             }
+                            if showsAssistantMenuItem {
+                                Button { showAssistant = true } label: {
+                                    Label("Bar Assistant", systemImage: "sparkles")
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .foregroundStyle(PourColor.textSecondary)
                         }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .foregroundStyle(PourColor.textSecondary)
+                        .accessibilityLabel("More features")
                     }
-                    .accessibilityLabel("More features")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -126,7 +132,6 @@ struct HomeView: View {
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }
             .sheet(isPresented: $showEventUpsell) { ProUpsellView() }
-            .sheet(isPresented: $showVoiceStub) { VoiceSearchPlaceholderView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showVenueSheet) { VenueSheet() }
             .sheet(isPresented: $showNewRecipe) { RecipeEditorView() }
