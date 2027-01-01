@@ -17,7 +17,11 @@ Find a classic to make with the bottles you already have. PourSTL gives home bar
 
 **PourSTL Pro** adds ingredient cost estimates per drink and per batch, batch scaling up to 200 servings, event planning, menu pricing, par-level tools, and CSV prep sheets. Enter package prices and measured yields to reuse them across your recipes. Export scaled quantities, optional ingredients, and ingredient notes when you’re planning an event or sharing prep with your crew.
 
-PourSTL keeps recipes, bar inventory, and ingredient prices on your iPhone. An account is unnecessary. Pro subscriptions are purchased and managed through the App Store.
+PourSTL keeps recipes, bar inventory, and ingredient prices on your iPhone. No PourSTL account is required. Optional monthly and yearly Pro subscriptions renew automatically unless canceled. Manage or cancel in your App Store subscriptions.
+
+Privacy Policy: https://pourstl.com/privacy
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## App Review notes draft
 

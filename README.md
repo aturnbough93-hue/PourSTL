@@ -45,6 +45,8 @@ device validation before distributing a build.
 
 ## Quality checks
 
+See the [App Store launch plan](docs/LAUNCH.md) for release decisions, testing, submission and launch-day steps.
+
 ```bash
 python3 scripts/check_website.py
 node scripts/test_demo.cjs

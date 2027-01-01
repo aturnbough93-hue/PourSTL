@@ -1,1 +1,1 @@
-Initial PourSTL release for internal TestFlight testing.
+Find cocktails you can make with your inventory, scale recipes, and build a shopping list. PourSTL Pro adds costing, larger batches, and CSV prep sheets.

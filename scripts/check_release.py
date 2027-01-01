@@ -213,6 +213,26 @@ class ReleaseChecks(unittest.TestCase):
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), 4000)
 
+    def test_store_subscription_copy(self):
+        source = (ROOT / "PourSTL/Services/ProProductID.swift").read_text()
+        description = (ROOT / "appstore/metadata/en-US/description.txt").read_text()
+        for field in ("privacyPolicyURL", "termsOfUseURL"):
+            url = re.search(rf'{field}\s*=\s*URL\(string: "([^"]+)"', source)
+            self.assertIsNotNone(url, field)
+            self.assertIn(url.group(1), description)
+
+        draft = (ROOT / "appstore/subscriptions/README.md").read_text()
+        rows = [line.strip('|').split('|') for line in draft.splitlines() if line.startswith('| `')]
+        products = re.findall(r'static let (?:monthly|yearly)\s*=\s*"([^"]+)"', source)
+        self.assertEqual(len(products), 2)
+        self.assertCountEqual([row[0].strip(' `') for row in rows], products)
+        for row in rows:
+            self.assertEqual(len(row), 5)
+            for column, limit in ((3, 30), (4, 45)):
+                text = row[column].strip(' `')
+                self.assertTrue(text)
+                self.assertLessEqual(len(text), limit, text)
+
     def test_testflight_upload_automation(self):
         workflow = (ROOT / ".github/workflows/testflight.yml").read_text()
         script = (ROOT / "scripts/testflight_upload.sh").read_text()
