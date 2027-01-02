@@ -37,7 +37,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/martini.webp"
+    "image": null
   },
   {
     "id": "negroni",
@@ -83,7 +83,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/negroni.webp"
+    "image": null
   },
   {
     "id": "old-fashioned",
@@ -129,7 +129,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/old-fashioned.webp"
+    "image": null
   },
   {
     "id": "manhattan",
@@ -175,7 +175,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/manhattan.webp"
+    "image": null
   },
   {
     "id": "margarita",
@@ -228,7 +228,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/margarita.webp"
+    "image": null
   },
   {
     "id": "daiquiri",
@@ -267,7 +267,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/daiquiri.webp"
+    "image": null
   },
   {
     "id": "mojito",
@@ -320,7 +320,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": "assets/recipes/mojito.webp"
+    "image": null
   },
   {
     "id": "whiskey-sour",
@@ -373,7 +373,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/whiskey-sour.webp"
+    "image": null
   },
   {
     "id": "cosmopolitan",
@@ -419,7 +419,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cosmopolitan.webp"
+    "image": null
   },
   {
     "id": "moscow-mule",
@@ -458,7 +458,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/moscow-mule.webp"
+    "image": null
   },
   {
     "id": "aperol-spritz",
@@ -504,7 +504,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/aperol-spritz.webp"
+    "image": null
   },
   {
     "id": "espresso-martini",
@@ -549,7 +549,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/espresso-martini.webp"
+    "image": null
   },
   {
     "id": "sidecar",
@@ -588,7 +588,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/sidecar.webp"
+    "image": null
   },
   {
     "id": "boulevardier",
@@ -633,7 +633,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/boulevardier.webp"
+    "image": null
   },
   {
     "id": "sazerac",
@@ -686,7 +686,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/sazerac.webp"
+    "image": null
   },
   {
     "id": "french-75",
@@ -732,7 +732,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": "assets/recipes/french-75.webp"
+    "image": null
   },
   {
     "id": "mai-tai",
@@ -784,7 +784,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/mai-tai.webp"
+    "image": null
   },
   {
     "id": "tom-collins",
@@ -830,7 +830,7 @@ const pourRecipeCatalog = [
         "note": "to top"
       }
     ],
-    "image": "assets/recipes/tom-collins.webp"
+    "image": null
   },
   {
     "id": "gimlet",
@@ -869,7 +869,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/gimlet.webp"
+    "image": null
   },
   {
     "id": "aviation",
@@ -914,7 +914,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/aviation.webp"
+    "image": null
   },
   {
     "id": "paper-plane",
@@ -959,7 +959,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/paper-plane.webp"
+    "image": null
   },
   {
     "id": "clover-club",
@@ -1004,7 +1004,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/clover-club.webp"
+    "image": null
   },
   {
     "id": "dark-n-stormy",
@@ -1042,7 +1042,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/dark-n-stormy.webp"
+    "image": null
   },
   {
     "id": "paloma",
@@ -1087,7 +1087,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/paloma.webp"
+    "image": null
   },
   {
     "id": "bees-knees",
@@ -1126,7 +1126,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/bees-knees.webp"
+    "image": null
   },
   {
     "id": "corpse-reviver-2",
@@ -1179,7 +1179,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/corpse-reviver-2.webp"
+    "image": null
   },
   {
     "id": "last-word",
@@ -1225,7 +1225,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/last-word.webp"
+    "image": null
   },
   {
     "id": "mint-julep",
@@ -1271,7 +1271,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/mint-julep.webp"
+    "image": null
   },
   {
     "id": "amaretto-sour",
@@ -1316,7 +1316,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/amaretto-sour.webp"
+    "image": null
   },
   {
     "id": "hemingway-daiquiri",
@@ -1362,7 +1362,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/hemingway-daiquiri.webp"
+    "image": null
   },
   {
     "id": "irish-coffee",
@@ -1407,7 +1407,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/irish-coffee.webp"
+    "image": null
   },
   {
     "id": "americano",
@@ -1445,7 +1445,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/americano.webp"
+    "image": null
   },
   {
     "id": "black-russian",
@@ -1476,7 +1476,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/black-russian.webp"
+    "image": null
   },
   {
     "id": "white-russian",
@@ -1514,7 +1514,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/white-russian.webp"
+    "image": null
   },
   {
     "id": "bellini",
@@ -1576,7 +1576,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/mimosa.webp"
+    "image": null
   },
   {
     "id": "cuba-libre",
@@ -1614,7 +1614,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cuba-libre.webp"
+    "image": null
   },
   {
     "id": "gin-and-tonic",
@@ -1645,7 +1645,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/gin-and-tonic.webp"
+    "image": null
   },
   {
     "id": "french-connection",
@@ -1676,7 +1676,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/french-connection.webp"
+    "image": null
   },
   {
     "id": "godfather",
@@ -1707,7 +1707,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/godfather.webp"
+    "image": null
   },
   {
     "id": "rusty-nail",
@@ -1738,7 +1738,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/rusty-nail.webp"
+    "image": null
   },
   {
     "id": "kir-royale",
@@ -1769,7 +1769,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/kir-royale.webp"
+    "image": null
   },
   {
     "id": "sea-breeze",
@@ -1807,7 +1807,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/sea-breeze.webp"
+    "image": null
   },
   {
     "id": "cape-codder",
@@ -1845,7 +1845,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cape-codder.webp"
+    "image": null
   },
   {
     "id": "greyhound",
@@ -1876,7 +1876,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/greyhound.webp"
+    "image": null
   },
   {
     "id": "screwdriver",
@@ -1907,7 +1907,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/screwdriver.webp"
+    "image": null
   },
   {
     "id": "tequila-sunrise",
@@ -1945,7 +1945,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/tequila-sunrise.webp"
+    "image": null
   },
   {
     "id": "shirley-temple",
@@ -1984,7 +1984,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/shirley-temple.webp"
+    "image": null
   },
   {
     "id": "roy-rogers",
@@ -2015,7 +2015,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/roy-rogers.webp"
+    "image": null
   },
   {
     "id": "cucumber-lime-cooler",
@@ -2060,7 +2060,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cucumber-lime-cooler.webp"
+    "image": null
   },
   {
     "id": "pineapple-coconut-cooler",
@@ -2098,7 +2098,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/pineapple-coconut-cooler.webp"
+    "image": null
   },
   {
     "id": "grapefruit-rosemary-fizz",
@@ -2143,7 +2143,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/grapefruit-rosemary-fizz.webp"
+    "image": null
   },
   {
     "id": "cranberry-orange-sparkler",
@@ -2181,7 +2181,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cranberry-orange-sparkler.webp"
+    "image": null
   },
   {
     "id": "mint-apple-fizz",
@@ -2226,7 +2226,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/mint-apple-fizz.webp"
+    "image": null
   },
   {
     "id": "peach-iced-tea",
@@ -2271,7 +2271,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/peach-iced-tea.webp"
+    "image": null
   },
   {
     "id": "honey-lemon-iced-tea",
@@ -2309,7 +2309,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/honey-lemon-iced-tea.webp"
+    "image": null
   },
   {
     "id": "orange-cold-brew-tonic",
@@ -2347,7 +2347,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/orange-cold-brew-tonic.webp"
+    "image": null
   },
   {
     "id": "maple-iced-latte",
@@ -2385,7 +2385,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/maple-iced-latte.webp"
+    "image": null
   },
   {
     "id": "cinnamon-hot-cocoa",
@@ -2430,7 +2430,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/cinnamon-hot-cocoa.webp"
+    "image": null
   },
   {
     "id": "mango-yogurt-smoothie",
@@ -2468,7 +2468,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/mango-yogurt-smoothie.webp"
+    "image": null
   },
   {
     "id": "banana-cocoa-shake",
@@ -2513,7 +2513,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/banana-cocoa-shake.webp"
+    "image": null
   },
   {
     "id": "berry-oat-smoothie",
@@ -2558,7 +2558,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/berry-oat-smoothie.webp"
+    "image": null
   },
   {
     "id": "hibiscus-berry-punch",
@@ -2603,7 +2603,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/hibiscus-berry-punch.webp"
+    "image": null
   },
   {
     "id": "100-year-old-cigar",
@@ -2696,7 +2696,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/1934-cosmo.webp"
+    "image": null
   },
   {
     "id": "2-to-2",
@@ -2746,7 +2746,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/2-to-2.webp"
+    "image": null
   },
   {
     "id": "20th-century",
@@ -2789,7 +2789,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/20th-century.webp"
+    "image": null
   },
   {
     "id": "212",
@@ -2832,7 +2832,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/212.webp"
+    "image": null
   },
   {
     "id": "21st-and-1-4-century",
@@ -2882,7 +2882,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/21st-and-1-4-century.webp"
+    "image": null
   },
   {
     "id": "7-long-years",
@@ -2939,7 +2939,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/7-long-years.webp"
+    "image": null
   },
   {
     "id": "8-amaro-sazerac",
@@ -3131,7 +3131,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/absent-stars.webp"
+    "image": null
   },
   {
     "id": "absinthe-colada",
@@ -3181,7 +3181,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/absinthe-colada.webp"
+    "image": null
   },
   {
     "id": "absinthe-frappe",
@@ -3217,7 +3217,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/absinthe-frappe.webp"
+    "image": null
   },
   {
     "id": "absinthe-old-fashioned",
@@ -3260,7 +3260,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/absinthe-old-fashioned.webp"
+    "image": null
   },
   {
     "id": "adonis",
@@ -3296,7 +3296,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/adonis.webp"
+    "image": null
   },
   {
     "id": "affinity",
@@ -3339,7 +3339,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/affinity.webp"
+    "image": null
   },
   {
     "id": "after-all-imperial",
@@ -3389,7 +3389,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/after-all-imperial.webp"
+    "image": null
   },
   {
     "id": "airbag-cocktail",
@@ -3496,7 +3496,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/airmail.webp"
+    "image": null
   },
   {
     "id": "alabama-slammer",
@@ -3596,7 +3596,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/alabazam.webp"
+    "image": null
   },
   {
     "id": "alaska",
@@ -3632,7 +3632,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/alaska.webp"
+    "image": null
   },
   {
     "id": "alchemystique",
@@ -3704,7 +3704,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/alexander.webp"
+    "image": null
   },
   {
     "id": "algonquin",
@@ -3747,7 +3747,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/algonquin.webp"
+    "image": null
   },
   {
     "id": "amalfi-frappe",
@@ -3797,7 +3797,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/amalfi-frappe.webp"
+    "image": null
   },
   {
     "id": "amaretto-sour-jeffrey-morgenthaler",
@@ -3847,7 +3847,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/amaretto-sour-jeffrey-morgenthaler.webp"
+    "image": null
   },
   {
     "id": "amari-palmer",
@@ -3904,7 +3904,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/amari-palmer.webp"
+    "image": null
   },
   {
     "id": "amaro-highball",
@@ -3961,7 +3961,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/amaro-highball.webp"
+    "image": null
   },
   {
     "id": "amoxicillin",
@@ -4004,7 +4004,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/amoxicillin.webp"
+    "image": null
   },
   {
     "id": "ancho-problem",
@@ -4047,7 +4047,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/ancho-problem.webp"
+    "image": null
   },
   {
     "id": "andalusian-buck",
@@ -4097,7 +4097,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/andalusian-buck.webp"
+    "image": null
   },
   {
     "id": "angel-face",
@@ -4133,7 +4133,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/angel-face.webp"
+    "image": null
   },
   {
     "id": "angie",
@@ -4176,7 +4176,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/angie.webp"
+    "image": null
   },
   {
     "id": "annas-revenge",
@@ -4219,7 +4219,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/annas-revenge.webp"
+    "image": null
   },
   {
     "id": "apapacho-cafe",
@@ -4269,7 +4269,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apapacho-cafe.webp"
+    "image": null
   },
   {
     "id": "apb-melrose-gin-tonic",
@@ -4319,7 +4319,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apb-melrose-gin-tonic.webp"
+    "image": null
   },
   {
     "id": "apero-spritz",
@@ -4369,7 +4369,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apero-spritz.webp"
+    "image": null
   },
   {
     "id": "appetizer-a-litalienne",
@@ -4412,7 +4412,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/appetizer-a-litalienne.webp"
+    "image": null
   },
   {
     "id": "apple-amaretto-sour",
@@ -4462,7 +4462,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apple-amaretto-sour.webp"
+    "image": null
   },
   {
     "id": "apple-kickin",
@@ -4512,7 +4512,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apple-kickin.webp"
+    "image": null
   },
   {
     "id": "apple-pop",
@@ -4605,7 +4605,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/apples-all-the-way-down.webp"
+    "image": null
   },
   {
     "id": "apricot-and-coffee-highball",
@@ -4655,7 +4655,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/apricot-and-coffee-highball.webp"
+    "image": null
   },
   {
     "id": "archangel",
@@ -4691,7 +4691,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/archangel.webp"
+    "image": null
   },
   {
     "id": "army-navy",
@@ -4734,7 +4734,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/army-navy.webp"
+    "image": null
   },
   {
     "id": "arsenic-and-old-lace",
@@ -4777,7 +4777,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/arsenic-and-old-lace.webp"
+    "image": null
   },
   {
     "id": "art-of-choke",
@@ -4834,7 +4834,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/art-of-choke.webp"
+    "image": null
   },
   {
     "id": "artichoke-hold",
@@ -4884,7 +4884,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/artichoke-hold.webp"
+    "image": null
   },
   {
     "id": "aspen-crud",
@@ -4913,7 +4913,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/aspen-crud.webp"
+    "image": null
   },
   {
     "id": "assunta",
@@ -4956,7 +4956,7 @@ const pourRecipeCatalog = [
         "note": "Source has an additional ingredient specification; verify before preparing."
       }
     ],
-    "image": "assets/recipes/assunta.webp"
+    "image": null
   },
   {
     "id": "augie-march",
@@ -5049,7 +5049,7 @@ const pourRecipeCatalog = [
         "note": ""
       }
     ],
-    "image": "assets/recipes/autoretrato.webp"
+    "image": null
   },
   {
     "id": "autumn-leaves",

@@ -20,10 +20,7 @@ LINE = re.compile(
     rf"\s*SeedLine\(({STRING}), ([\d.]+), ({STRING})"
     rf"(?:, optional: (true|false))?(?:, note: ({STRING}))?\),?\s*"
 )
-IMAGES = {
-    "negroni": "negroni", "daiquiri": "daiquiri",
-    "old-fashioned": "old-fashioned", "boulevardier": "boulevardier",
-}
+IMAGES = {}
 
 
 def slug(text):

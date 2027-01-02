@@ -6,7 +6,6 @@ const appPage = '/try';
 const appAssets = [
   appPage, '/try.css', '/catalog-license.txt', '/recipe-catalog.js', '/ingredient-names.js', '/demo-core.js', '/bar-assistant.js', '/bar-agent-tools.js', '/bar-agent.js', '/feature-analytics.js', '/try.js', '/app.webmanifest',
   '/assets/brand-icon.png', '/assets/apple-touch-icon.png', '/assets/app-icon-192.png', '/assets/app-icon-512.png',
-  '/assets/boulevardier.webp', '/assets/daiquiri.webp', '/assets/negroni.webp', '/assets/old-fashioned.webp',
 ];
 
 self.addEventListener('install', event => {

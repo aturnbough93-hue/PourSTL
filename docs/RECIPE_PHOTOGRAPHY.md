@@ -3,7 +3,7 @@
 ## Verified inventory
 - 708 canonical recipe IDs. The manifest contains 708 distinct planned prompts, measured ingredient names, factual glass/method, available garnish, conservative visual cues, and unique output destinations. Cues describe ingredients, not a measured finished color. A factual recipe reference without a recorded garnish must not acquire a guessed garnish.
 - The authoritative current counts, stable IDs, rights, original SHA-256 hashes, review notes, and optimized derivative checksums are in `RECIPE_PHOTOGRAPHY_MANIFEST.json` and `RECIPE_PHOTOGRAPHY_APPROVALS.json`. Each approval is an individually generated and visually reviewed original; its untouched archive is retained separately.
-- Pending photos are not counted as complete. The four historical web mappings have now been replaced for their respective recipe IDs by approved originals. The older GitLab catalog has 31 native image sets, inventoried by commit/path/checksum but not verified or counted as approved originals. Do not copy Pocket Bartender images or use generic stock photographs.
+- Pending photos are not counted as complete. After the January 2027 credit review, 10 AI-credited recipe photos remain shipped. Third-party and uncredited recipe photos were removed; see `docs/ASSET_SOURCES.md`. The older GitLab catalog has 31 native image sets, inventoried by commit/path/checksum but not verified or counted as approved originals. Do not copy Pocket Bartender images or use generic stock photographs.
 - A glass icon and “Photo pending” text (web) are placeholders, not a recipe photograph. The web UI shows “Photo unavailable” if the actual approved image cannot be loaded. Native custom drinks keep their own glass icon fallback.
 
 ## Batch and quality workflow

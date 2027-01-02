@@ -77,9 +77,13 @@ def image_info(data):
 
 def old_web(recipes):
     originals = {"negroni":"negroni", "daiquiri":"daiquiri", "old-fashioned":"old-fashioned", "boulevardier":"boulevardier"}
-    return {slug: {"path": f"website/assets/{base}.webp", **image_info((ROOT/f"website/assets/{base}.webp").read_bytes()),
-                   "state": "legacy_mapping_present_rights_and_visual_review_pending"}
-            for slug,base in originals.items()}
+    found = {}
+    for slug, base in originals.items():
+        path = ROOT / f"website/assets/{base}.webp"
+        if path.is_file():
+            found[slug] = {"path": f"website/assets/{base}.webp", **image_info(path.read_bytes()),
+                           "state": "legacy_mapping_present_rights_and_visual_review_pending"}
+    return found
 
 def hints(recipe):
     # Ingredient-derived cues only. They are indicative, not measured final hue.

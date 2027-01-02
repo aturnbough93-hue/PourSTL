@@ -36,6 +36,7 @@ PUSH_BRANCHES = (
     PUSH_BRANCH,
     "cursor/pourstl-1.0-launch-candidate-4625",
     "claude/confident-albattani-apdkyt",
+    "cursor/pourstl-1.0-verified-launch-a5f2",
 )
 # The first Xcode or simulator query on a new cloud Mac can take minutes while
 # macOS starts its services. Both Codemagic runs on December 27, 2026 stopped at

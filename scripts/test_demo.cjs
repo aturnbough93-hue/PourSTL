@@ -787,16 +787,17 @@ test('blocked recipe copy keeps the selected manual-copy flow and close focus re
 
 test('reviewed per-recipe photo is mapped uniquely; missing photos are explicitly pending', () => {
   const approved = require('../docs/RECIPE_PHOTOGRAPHY_APPROVALS.json').approved;
-  const martini = Demo.recipes.find(r => r.id === 'martini');
-  assert.equal(martini.image, 'assets/recipes/martini.webp');
-  assert.equal(approved.martini.native_asset, 'RecipePhotography/recipe-martini');
+  const bellini = Demo.recipes.find(r => r.id === 'bellini');
+  assert.equal(bellini.image, 'assets/recipes/bellini.webp');
+  assert.equal(approved.bellini.native_asset, 'RecipePhotography/recipe-bellini');
+  assert.equal(Demo.recipes.find(r => r.id === 'martini').image, null);
   assert.equal(new Set(Object.values(approved).map(row => row.web.sha256)).size, Object.keys(approved).length);
   const page = bootTryPage();
   const media = page.byId.get('recipe-media');
   const select = id => page.byId.get('recipes').children.find(button => button.dataset.recipe === id).listeners.get('click')[0]();
-  select('martini');
-  assert.equal(media.children[0].src, martini.image);
-  assert.equal(media.children[0].alt, 'Martini photograph');
+  select('bellini');
+  assert.equal(media.children[0].src, bellini.image);
+  assert.equal(media.children[0].alt, 'Bellini photograph');
   const failed = media.children[0];
   failed.listeners.get('error')[0]();
   assert.ok(media.children.some(child => child.textContent === 'Photo unavailable'));
@@ -821,7 +822,7 @@ test('reviewed photo routes cache only same-origin WebP photos on demand', async
     handlers.get('fetch')({ request: {url,method:'GET',mode:'cors'}, respondWith: value => { response=value; } });
     return response;
   };
-  const photo = '/assets/recipes/martini.webp';
+  const photo = '/assets/recipes/bellini.webp';
   assert.equal(await (await dispatch(origin+photo)).text(), 'photo');
   assert.equal(entries.size,1);
   assert.equal(await (await dispatch(origin+photo)).text(), 'photo');

@@ -110,10 +110,12 @@ esac""")
             ("webhook", ci.PUSH_BRANCH, True),
             ("webhook", "cursor/pourstl-1.0-launch-candidate-4625", True),
             ("webhook", "claude/confident-albattani-apdkyt", True),
+            ("webhook", "cursor/pourstl-1.0-verified-launch-a5f2", True),
             ("webhook", "main", False),
             ("schedule", ci.PUSH_BRANCH, False),
             ("schedule", "cursor/pourstl-1.0-launch-candidate-4625", False),
             ("schedule", "claude/confident-albattani-apdkyt", False),
+            ("schedule", "cursor/pourstl-1.0-verified-launch-a5f2", False),
         ):
             trigger = {"CM_TRIGGER_SOURCE": source, "CM_BRANCH": branch}
             with self.subTest(**trigger), mock.patch.dict(os.environ, trigger):

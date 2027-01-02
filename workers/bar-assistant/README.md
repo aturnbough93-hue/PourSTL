@@ -91,7 +91,7 @@ provider-usage approvals**. No public gateway or client wiring is included.
 
 ## Local validation
 
-Run from this directory with Node.js 22.18 or later.
+Run from this directory with Node.js 22.19 or later.
 
 ```sh
 npm ci

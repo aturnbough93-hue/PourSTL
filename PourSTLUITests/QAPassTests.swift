@@ -9,6 +9,9 @@ final class QAPassTests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        // Fail a hung launch, StoreKit sheet, or accessibility query instead of
+        // sitting until the 45-minute Codemagic wrapper deadline.
+        executionTimeAllowance = 180
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-demoInventory"]
     }

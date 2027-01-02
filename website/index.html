@@ -209,7 +209,7 @@
     border-radius: 14px; overflow: hidden; background: var(--bg-card);
     border: 1px solid var(--border); position: relative;
   }
-  .drink-card img { width: 100%; height: 96px; object-fit: cover; }
+  .drink-card img, .drink-card .dc-photo { width: 100%; height: 96px; object-fit: cover; background: var(--surface-secondary); }
   .drink-card .dc-body { padding: 8px 10px 10px; }
   .drink-card .dc-name { font-size: 12.5px; font-weight: 700; }
   .drink-card .dc-meta { font-size: 10.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
@@ -232,7 +232,7 @@
 
   /* Recipe detail screen */
   .rd-hero { position: relative; height: 168px; }
-  .rd-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .rd-hero img, .rd-hero .rd-hero-fallback { width: 100%; height: 100%; object-fit: cover; background: var(--surface-secondary); }
   .rd-hero::after {
     content: ""; position: absolute; inset: 0;
     background: linear-gradient(to bottom, rgba(10,10,12,0.25), rgba(10,10,12,0.0) 40%, rgba(10,10,12,0.92));
@@ -470,22 +470,22 @@
           </div>
           <div class="ps-cards">
             <div class="drink-card">
-              <img src="assets/negroni.webp" alt="Negroni cocktail" loading="lazy" width="150" height="150">
+              <div class="dc-photo" aria-hidden="true"></div>
               <span class="dc-badge ok">● Can make</span>
               <div class="dc-body"><div class="dc-name">Negroni</div><div class="dc-meta">Rocks · Stirred</div></div>
             </div>
             <div class="drink-card">
-              <img src="assets/daiquiri.webp" alt="Daiquiri cocktail" loading="lazy" width="150" height="150">
+              <div class="dc-photo" aria-hidden="true"></div>
               <span class="dc-badge ok">● Can make</span>
               <div class="dc-body"><div class="dc-name">Daiquiri</div><div class="dc-meta">Coupe · Shaken</div></div>
             </div>
             <div class="drink-card">
-              <img src="assets/old-fashioned.webp" alt="Old Fashioned cocktail" loading="lazy" width="150" height="150">
+              <div class="dc-photo" aria-hidden="true"></div>
               <span class="dc-badge almost">▲ Missing 1</span>
               <div class="dc-body"><div class="dc-name">Old Fashioned</div><div class="dc-meta">Rocks · Built</div></div>
             </div>
             <div class="drink-card">
-              <img src="assets/boulevardier.webp" alt="Boulevardier cocktail" loading="lazy" width="150" height="150">
+              <div class="dc-photo" aria-hidden="true"></div>
               <span class="dc-badge ok">● Can make</span>
               <div class="dc-body"><div class="dc-name">Boulevardier</div><div class="dc-meta">Coupe · Stirred</div></div>
             </div>
@@ -574,7 +574,7 @@
           <div class="phone-screen">
             <div class="notch"></div>
             <div class="rd-hero">
-              <img src="assets/negroni.webp" alt="Negroni cocktail" loading="lazy" width="264" height="168">
+              <div class="rd-hero-fallback" aria-hidden="true"></div>
               <div class="rd-name">Negroni</div>
             </div>
             <div class="rd-pills">

@@ -26,6 +26,9 @@ workflows:
         - pattern: claude/confident-albattani-apdkyt
           include: true
           source: true
+        - pattern: cursor/pourstl-1.0-verified-launch-a5f2
+          include: true
+          source: true
       cancel_previous_builds: true
     environment:
       xcode: "26.2"
@@ -57,6 +60,9 @@ workflows:
           include: true
           source: true
         - pattern: claude/confident-albattani-apdkyt
+          include: true
+          source: true
+        - pattern: cursor/pourstl-1.0-verified-launch-a5f2
           include: true
           source: true
       cancel_previous_builds: true

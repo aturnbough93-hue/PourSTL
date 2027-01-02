@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "wrangler dev",
@@ -19,9 +19,9 @@
   },
   "devDependencies": {
     "@types/node": "22.20.7",
-    "miniflare": "5.20261123.1-beta",
-    "prettier": "3.10.1",
+    "miniflare": "5.20261217.1",
+    "prettier": "3.10.3",
     "typescript": "5.9.3",
-    "wrangler": "4.168.0"
+    "wrangler": "4.177.0"
   }
 }

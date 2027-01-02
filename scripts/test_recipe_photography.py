@@ -22,7 +22,8 @@ class RecipePhotographyTests(unittest.TestCase):
         self.assertEqual(manifest["pending_count"],708-len(self.approvals))
     def test_approved_artifacts_and_catalog_mapping(self):
         photos.check_records(self.approvals,self.recipes,self.legacy)
-        self.assertIn("martini",self.approvals)
+        self.assertIn("bellini",self.approvals)
+        self.assertNotIn("martini",self.approvals)
         for recipe in self.recipes:
             if recipe["id"] in self.approvals:
                 row=self.approvals[recipe["id"]]
@@ -30,15 +31,15 @@ class RecipePhotographyTests(unittest.TestCase):
                 self.assertIn(row["native_asset"],photos.THEME.read_text())
             elif recipe["id"] not in self.legacy:
                 self.assertIsNone(recipe["image"])
-        self.assertEqual(len(self.legacy),4)
+        self.assertEqual(len(self.legacy),0)
         self.assertEqual(len(photos.load(photos.LEGACY)["native"]),31)
     def test_tampered_hash_and_mismatched_path_rejected(self):
         for change in ("hash","path"):
             corrupted=copy.deepcopy(self.approvals)
             if change=="hash":
-                corrupted["martini"]["web"]["sha256"]="0"*64
+                corrupted["bellini"]["web"]["sha256"]="0"*64
             else:
-                corrupted["martini"]["web"]["path"]="website/assets/recipes/another.webp"
+                corrupted["bellini"]["web"]["path"]="website/assets/recipes/another.webp"
             with self.assertRaises(ValueError):
                 photos.check_records(corrupted,self.recipes,self.legacy)
     def test_unique_prompt_preserves_actual_glass_and_available_garnish(self):
