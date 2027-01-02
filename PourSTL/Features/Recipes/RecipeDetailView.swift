@@ -431,6 +431,7 @@ struct BatchPrepDocument: FileDocument {
 
 struct RecipeDetailView: View {
     @Bindable var recipe: Recipe
+    var onRecipeDeleted: (() -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(AppSettings.self) private var settings
     @Environment(ProEntitlementStore.self) private var entitlement
@@ -484,14 +485,14 @@ struct RecipeDetailView: View {
                 PourColor.background
                     .ignoresSafeArea()
                     .onAppear {
-                        if !showEdit { dismiss() }
+                        if !showEdit { leaveDeletedRecipe() }
                     }
             } else {
                 recipeContent
             }
         }
         .sheet(isPresented: $showEdit, onDismiss: {
-            if recipeDeleted { dismiss() }
+            if recipeDeleted { leaveDeletedRecipe() }
         }) {
             // Keep the editor mounted until the sheet finishes dismissing.
             // Replacing it with a blank view tears the editor down before its
@@ -501,7 +502,15 @@ struct RecipeDetailView: View {
             }
         }
         .onChange(of: showEdit) { _, isPresented in
-            if !isPresented && recipeDeleted { dismiss() }
+            if !isPresented && recipeDeleted { leaveDeletedRecipe() }
+        }
+    }
+
+    private func leaveDeletedRecipe() {
+        if let onRecipeDeleted {
+            onRecipeDeleted()
+        } else {
+            dismiss()
         }
     }
 

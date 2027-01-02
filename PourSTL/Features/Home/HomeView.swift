@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var showEventUpsell = false
 
     @State private var searchText = ""
+    @State private var searchPresented = false
     @State private var selectedTag: String? = nil
     @State private var availability: AvailabilityFilter = .all
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -95,7 +96,7 @@ struct HomeView: View {
                 // changes; pull-to-refresh keeps the expected gesture.
                 Haptics.selection()
             }
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
+            .searchable(text: $searchText, isPresented: $searchPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
             .navigationTitle("PourSTL")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -140,7 +141,13 @@ struct HomeView: View {
                 }
             }
             .navigationDestination(for: Recipe.self) { recipe in
-                RecipeDetailView(recipe: recipe)
+                RecipeDetailView(recipe: recipe) {
+                    // Drop the deleted recipe from the stack and leave search,
+                    // otherwise Home can stay covered or hide the New recipe button.
+                    path = NavigationPath()
+                    searchText = ""
+                    searchPresented = false
+                }
             }
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }

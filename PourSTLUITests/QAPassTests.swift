@@ -334,6 +334,13 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
         XCTAssertTrue(app.navigationBars["Edit recipe"].waitForNonExistence(timeout: 8))
+        // Opening the card leaves Home search active, and iOS can hide the
+        // New recipe button until search is cancelled.
+        let cancelSearch = app.buttons["Cancel"]
+        if cancelSearch.waitForExistence(timeout: 2) {
+            cancelSearch.tap()
+        }
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["New recipe"].waitForExistence(timeout: 8))
         searchHome("Delete Me Later")
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch.exists)
