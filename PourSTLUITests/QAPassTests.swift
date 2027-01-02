@@ -237,10 +237,17 @@ final class QAPassTests: XCTestCase {
 
     func testWhatCanIMakeListsAStockedDrink() throws {
         launch()
-        XCTAssertTrue(labeled("What can I make, 7 drinks").waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Negroni, can make"].exists)
+        // The demo bar matches 17 catalog drinks. Home shows the first 10 by
+        // rank, so Gimlet is a carousel chip and Negroni is reached by search.
+        XCTAssertTrue(labeled("What can I make, 17 drinks").waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Gimlet, can make"].exists)
+        XCTAssertFalse(app.buttons["Negroni, can make"].exists)
         XCTAssertFalse(app.staticTexts["Nothing fully stocked yet"].exists)
+        let search = app.searchFields["Search drinks, ingredients, tags"]
+        XCTAssertTrue(search.waitForExistence(timeout: 8))
+        search.tap()
+        search.typeText("Negroni")
+        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
     }
 
     func testScalingUpdatesTheMeasure() throws {
@@ -487,7 +494,7 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         question.tap()
         let answer = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Assistant:", "Negroni")
+            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@", "Assistant:", "You can make 17 drinks", "Gimlet")
         ).firstMatch
         XCTAssertTrue(answer.waitForExistence(timeout: 10), "The local helper should use seeded inventory and recipes")
         app.navigationBars["Bar Assistant"].buttons["Done"].tap()
@@ -570,8 +577,8 @@ final class QAPassTests: XCTestCase {
 
     func testCaptureTestingScreenshots() throws {
         launch()
-        XCTAssertTrue(labeled("What can I make, 7 drinks").waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Negroni, can make"].exists)
+        XCTAssertTrue(labeled("What can I make, 17 drinks").waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Gimlet, can make"].exists)
         capture("01-home")
 
         app.buttons["Settings"].tap()
@@ -583,7 +590,7 @@ final class QAPassTests: XCTestCase {
         app.buttons["Done"].tap()
 
         app.segmentedControls["Filter drinks by availability"].buttons["Can make"].tap()
-        XCTAssertTrue(app.buttons["Negroni, can make"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 5))
         capture("02-what-can-i-make")
 
         openNegroni()

@@ -19,6 +19,19 @@ test('catalog has the native specs and all required ingredients exist in invento
 });
 
 
+test('native QA demo bar makes 17 catalog drinks', () => {
+  const stock = ['gin', 'bourbon', 'sweet-vermouth', 'dry-vermouth', 'campari', 'angostura-bitters', 'simple-syrup', 'lime-juice', 'lemon-juice', 'soda-water', 'mint'];
+  const makeable = Demo.recipes
+    .filter(recipe => Demo.matchRecipe(recipe, stock).canMake)
+    .map(recipe => recipe.name)
+    .sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+  assert.equal(makeable.length, 17);
+  assert.ok(makeable.includes('Negroni'));
+  assert.ok(makeable.includes('Gimlet'));
+  assert.equal(makeable.slice(0, 10).includes('Negroni'), false);
+  assert.equal(makeable.slice(0, 8).includes('Gimlet'), true);
+});
+
 test('expanded catalog stays searchable and zero-proof drinks work with inventory', () => {
   assert.equal(Demo.recipes.length, 708);
   const names = new Set(Demo.recipes.map(recipe => recipe.id));
