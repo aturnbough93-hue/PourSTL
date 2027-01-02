@@ -1178,6 +1178,7 @@ dialog p {
   .app-header {
     padding: 10px 16px;
     min-height: 68px;
+    flex-wrap: wrap;
     gap: 12px;
   }
   .brand {
@@ -1189,6 +1190,8 @@ dialog p {
     height: 36px;
   }
   .header-actions {
+    flex-grow: 1;
+    justify-content: flex-end;
     gap: 14px;
   }
   .header-actions a {

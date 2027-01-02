@@ -19,6 +19,14 @@ Find a classic to make with the bottles you already have. PourSTL gives home bar
 
 PourSTL keeps recipes, bar inventory, and ingredient prices on your iPhone. An account is unnecessary. Pro subscriptions are purchased and managed through the App Store.
 
+PourSTL Pro is available as an auto-renewing subscription at $4.99 per month or $39.99 per year (USD). Payment is charged to your Apple Account at confirmation of purchase. The subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or turn off auto-renewal in your App Store account settings after purchase.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+Privacy Policy: https://pourstl.com/privacy
+
+Please drink responsibly.
+
 ## App Review notes draft
 
 - The main tools are available immediately after onboarding. From Home, open a classic recipe to try scaling, sharing and the timer. My Bar supports manual entry and camera-based barcode scanning.
