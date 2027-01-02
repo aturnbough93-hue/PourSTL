@@ -40,6 +40,7 @@ workflows:
             # The wrapper keeps test output in a file. Show its end, then the errors.
             tail -n 200 .ci-artifacts/mac-testing/unit-*/console.log || true
             grep -h 'error:' .ci-artifacts/mac-testing/unit-*/console.log | sort -u | tail -n 40 || true
+            python3 scripts/print_qa_failures.py .ci-artifacts/mac-testing/unit-*/console.log || true
             exit "$code"
           }
     artifacts:
@@ -76,6 +77,7 @@ workflows:
             # The wrapper keeps test output in a file. Show its end, then the errors.
             tail -n 200 .ci-artifacts/mac-testing/qa-*/console.log || true
             grep -h 'error:' .ci-artifacts/mac-testing/qa-*/console.log | sort -u | tail -n 40 || true
+            python3 scripts/print_qa_failures.py .ci-artifacts/mac-testing/qa-*/console.log || true
             exit "$code"
           }
     artifacts:

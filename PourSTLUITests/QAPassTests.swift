@@ -231,7 +231,7 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 8))
         search.tap()
         search.typeText("Negroni")
-        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
+        revealHomeCard(app.buttons["Negroni, Rocks, can make"])
         XCTAssertFalse(app.buttons["Margarita, Rocks, missing 2 ingredients"].exists)
     }
 
@@ -247,7 +247,7 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 8))
         search.tap()
         search.typeText("Negroni")
-        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
+        revealHomeCard(app.buttons["Negroni, Rocks, can make"])
     }
 
     func testScalingUpdatesTheMeasure() throws {
@@ -298,8 +298,9 @@ final class QAPassTests: XCTestCase {
         dismissKeyboard()
         app.navigationBars["New recipe"].buttons["Save recipe"].tap()
         XCTAssertTrue(app.navigationBars["New recipe"].waitForNonExistence(timeout: 8))
+        searchHome("Shift Special")
         let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Shift Special")).firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 8))
+        revealHomeCard(saved)
     }
 
     func testCustomRecipeCanBeDeletedFromTheEditor() throws {
@@ -315,8 +316,9 @@ final class QAPassTests: XCTestCase {
         dismissKeyboard()
         app.navigationBars["New recipe"].buttons["Save recipe"].tap()
         XCTAssertTrue(app.navigationBars["New recipe"].waitForNonExistence(timeout: 8))
+        searchHome("Delete Me Later")
         let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 8))
+        revealHomeCard(saved)
         saved.tap()
         XCTAssertTrue(app.buttons["Edit recipe"].waitForExistence(timeout: 8))
         app.buttons["Edit recipe"].tap()
@@ -333,6 +335,7 @@ final class QAPassTests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(app.navigationBars["Edit recipe"].waitForNonExistence(timeout: 8))
         XCTAssertTrue(app.buttons["New recipe"].waitForExistence(timeout: 8))
+        searchHome("Delete Me Later")
         XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch.exists)
     }
 
@@ -457,7 +460,7 @@ final class QAPassTests: XCTestCase {
         field.typeText("Negroni")
         app.buttons["Search recipes"].tap()
         XCTAssertTrue(app.navigationBars["PourSTL"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
+        revealHomeCard(app.buttons["Negroni, Rocks, can make"])
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Margarita,")).firstMatch.exists)
     }
 
@@ -590,7 +593,7 @@ final class QAPassTests: XCTestCase {
         app.buttons["Done"].tap()
 
         app.segmentedControls["Filter drinks by availability"].buttons["Can make"].tap()
-        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 5))
+        revealHomeCard(app.buttons["Negroni, Rocks, can make"])
         capture("02-what-can-i-make")
 
         openNegroni()
@@ -816,7 +819,7 @@ final class QAPassTests: XCTestCase {
         )
     }
 
-    private func openNegroni() {
+    private func searchHome(_ query: String) {
         // The horizontal availability chips can exist outside the viewport.
         // Filter to a visible library card instead of relying on AX scrolling.
         let search = app.searchFields["Search drinks, ingredients, tags"]
@@ -826,12 +829,26 @@ final class QAPassTests: XCTestCase {
         if !current.isEmpty && current != "Search drinks, ingredients, tags" {
             search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
-        search.typeText("Negroni")
+        search.typeText(query)
         if app.keyboards.buttons["Search"].exists {
             app.keyboards.buttons["Search"].tap()
         }
+    }
+
+    /// The 708-recipe grid is lazy, and a Negroni search matches several
+    /// catalog names, so the exact card may start below the first screen.
+    private func revealHomeCard(_ card: XCUIElement) {
+        if card.waitForExistence(timeout: 3) { return }
+        for _ in 0..<16 where !card.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(card.waitForExistence(timeout: 2), "Home card did not appear after scrolling the catalog")
+    }
+
+    private func openNegroni() {
+        searchHome("Negroni")
         let card = app.buttons["Negroni, Rocks, can make"]
-        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        revealHomeCard(card)
         // AX5 layouts are much taller than the default size.
         for _ in 0..<10 where !card.isHittable { app.swipeUp() }
         XCTAssertTrue(card.isHittable, "The filtered Negroni card must be visible before opening it")
