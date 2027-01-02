@@ -17,6 +17,7 @@ PourSTL Web is live at https://pourstl.com/try. The iPhone beta needs a verified
 ### Days 1–2 · Owner and engineering (R1, R2)
 
 - [ ] Run the Codemagic Mac workflows first: **PourSTL unit tests and unsigned simulator app**, then **PourSTL simulator UI QA and screenshots**, on Xcode 26.2. GitHub Actions is billing-locked and is not the Mac CI. Reserve two physical iPhones for device testing after the Codemagic runs pass.
+- [ ] After those tests pass, use [Upload to TestFlight](#upload-to-testflight) for a signed App Store build. Do not submit that build for App Store review from Codemagic.
 - [ ] Confirm Developer membership, signing team and App Store Connect record for `bar.pourstl.app`. Complete Paid Apps agreements, banking and tax. Record the decisions below before configuring products.
 - [ ] Match both product IDs in `appstore/subscriptions/README.md` to StoreKit. Configure monthly and yearly at the same service level in one PourSTL Pro group. Add localized names, benefits, approved prices and review screenshots for both. The Xcode fixture doesn't create products.
 
@@ -50,6 +51,17 @@ PourSTL Web is live at https://pourstl.com/try. The iPhone beta needs a verified
 
 - [ ] Check crashes, purchase complaints and support inbox daily. For a confirmed critical issue, pause promotion, revert the website download callout, notify affected users and consider removing the app from sale. Ship a tested higher build; removing availability does not roll back installed copies.
 - [ ] Record App Store Connect product page views, first-time downloads, paid starts, refunds and crashes as reports become available. Compare consistent periods and territories, flag incomplete data and keep web counts separate. Target zero unresolved critical issues and a first support response within one business day. At day 7 decide whether to expand outreach or address the biggest reported friction in 1.0.1.
+
+## Upload to TestFlight
+
+Codemagic workflow `pourstl-testflight` builds a signed App Store IPA for `bar.pourstl.app` on Xcode 26.2 and uploads it to TestFlight. Start it by hand. It does not submit the app for App Store review and does not assign external beta groups. Marketing version stays `1.0.0`. `CFBundleDisplayName` stays `PourSTL`. The build number is `CURRENT_PROJECT_VERSION`, set with `agvtool` from the latest TestFlight build plus one, or `3` if that lookup fails. TestFlight already has 1.0.0 builds 1 and 2.
+
+Andrew creates the Codemagic App Store Connect API key before the first run. Do not invent or commit Issuer ID, Key ID, or `.p8` values.
+
+1. In App Store Connect, open **Users and Access → Integrations → App Store Connect API**. Create a key with the **App Manager** role. Download the `.p8` once. Record the Issuer ID and Key ID.
+2. In Codemagic, open **Teams → Integrations → Developer Portal → App Store Connect API key**. Name the key exactly `PourSTL ASC API key`. Enter the Issuer ID and Key ID, upload the `.p8`, and save.
+3. Under **codemagic.yaml settings → Code signing identities**, add an Apple Distribution certificate and an App Store profile for `bar.pourstl.app`. The Apple team is the individual developer account `0e7cba2a-ca71-41b2-ab2c-ea17a102936d`. App Apple ID is `6840379276`.
+4. In Codemagic, start **PourSTL signed App Store build and TestFlight upload** on the intended commit. After Apple finishes processing, assign the build to internal testers in App Store Connect.
 
 ## Open questions
 

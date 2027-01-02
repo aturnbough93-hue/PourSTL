@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
-# Tests only. No schedules, signing groups or publishing.
-# Both workflows run on each push to the PourSTL 1.0 release branch, the
+# pourstl-unit-tests and pourstl-simulator-qa stay tests only: no signing groups
+# or publishing. pourstl-testflight builds a signed App Store IPA and uploads it
+# to TestFlight. No schedules. Start pourstl-testflight by hand; it never sets
+# submit_to_app_store.
+# Both test workflows run on each push to the PourSTL 1.0 release branch, the
 # launch-candidate branch and the combined launch branch, and can be started by
 # hand on any branch.
 # scripts/run_macos_ci.py refuses other automatic runs and all scheduled runs.
@@ -86,3 +89,54 @@ workflows:
     artifacts:
       - .ci-artifacts/mac-testing/qa-*
       - .ci-artifacts/mac-testing/qa-failure-summary.txt
+
+  pourstl-testflight:
+    name: PourSTL signed App Store build and TestFlight upload
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: PourSTL ASC API key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: bar.pourstl.app
+      vars:
+        APP_STORE_APPLE_ID: "6840379276"
+        BUNDLE_ID: bar.pourstl.app
+        XCODE_SCHEME: PourSTL
+      xcode: "26.2"
+    scripts:
+      - name: Set marketing version and TestFlight build number
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+          # TestFlight already has 1.0.0 builds 1 and 2. Fall back to 3 if the lookup fails.
+          BUILD_NUMBER=3
+          set +e
+          NEXT_BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
+          lookup_status=$?
+          set -e
+          if [ "$lookup_status" -eq 0 ] && [[ "$NEXT_BUILD_NUMBER" =~ ^[0-9]+$ ]] && [ "$NEXT_BUILD_NUMBER" -ge 3 ]; then
+            BUILD_NUMBER=$NEXT_BUILD_NUMBER
+          fi
+          echo "CURRENT_PROJECT_VERSION=$BUILD_NUMBER"
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$CM_ENV"
+          agvtool new-marketing-version 1.0.0
+          agvtool new-version -all "$BUILD_NUMBER"
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
+      - name: Build signed App Store IPA
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/PourSTL.xcodeproj" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER MARKETING_VERSION=1.0.0 COMPILER_INDEX_STORE_ENABLE=NO"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

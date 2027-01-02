@@ -320,6 +320,29 @@ class ReleaseChecks(unittest.TestCase):
         gitignore = (ROOT / ".gitignore").read_text()
         self.assertIn("AuthKey_*.p8", gitignore)
 
+    def test_codemagic_testflight_never_submits_to_app_store(self):
+        text = (ROOT / "codemagic.yaml").read_text()
+        self.assertIn("pourstl-unit-tests:", text)
+        self.assertIn("pourstl-simulator-qa:", text)
+        self.assertIn("pourstl-testflight:", text)
+        workflow = text.split("pourstl-testflight:", 1)[1]
+        self.assertIn("integrations:", workflow)
+        self.assertIn("app_store_connect: PourSTL ASC API key", workflow)
+        self.assertIn("distribution_type: app_store", workflow)
+        self.assertIn("bundle_identifier: bar.pourstl.app", workflow)
+        self.assertIn('xcode: "26.2"', workflow)
+        self.assertIn("xcode-project use-profiles", workflow)
+        self.assertIn("xcode-project build-ipa", workflow)
+        self.assertIn("submit_to_testflight: true", workflow)
+        self.assertIn("auth: integration", workflow)
+        self.assertNotIn("beta_groups:", workflow)
+        self.assertNotRegex(text, r"submit_to_app_store:\s*true")
+        self.assertNotIn("triggering:", workflow)
+        launch = (ROOT / "docs/LAUNCH.md").read_text()
+        self.assertIn("## Upload to TestFlight", launch)
+        self.assertIn("PourSTL ASC API key", launch)
+        self.assertIn("Teams → Integrations → Developer Portal → App Store Connect API key", launch)
+
     def test_no_obvious_secrets_in_tracked_files(self):
         hits = []
         for name in set(git("ls-files", "-z").decode(errors="surrogateescape").split("\0")) - {""}:
