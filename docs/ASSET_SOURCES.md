@@ -27,7 +27,7 @@ and iPhone bundle after the January 2027 credit review. It does not guess a lice
 
 ## DrinkArt
 
-The 31 images in `PourSTL/Assets.xcassets/DrinkArt` were generated on November 18, 2026 with Grok Imagine (xAI). Their raw originals carry signed C2PA content credentials (`digitalSourceType` `trainedAlgorithmicMedia`). The shipped PNGs were verified pixel-identical to those raw originals on January 2, 2027. These images are not third-party photography.
+The 31 images in `PourSTL/Assets.xcassets/DrinkArt` were generated on November 18, 2026 with Grok Imagine (xAI). Their raw originals carry embedded C2PA manifests naming Grok Imagine (issuer SpaceXAI, `digitalSourceType` `trainedAlgorithmicMedia`). On January 2, 2027, all 31 shipped PNGs were checked pixel-equivalent to those raw originals. The C2PA signatures have not been cryptographically validated; no `c2patool` run was performed. These images are not third-party photography.
 
 `docs/RECIPE_PHOTOGRAPHY_LEGACY.json` still inventories the same 31 files by path and checksum. That inventory predates this provenance note.
 
