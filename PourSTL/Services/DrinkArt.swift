@@ -143,6 +143,43 @@ enum DrinkArt {
     }
 }
 
+/// DEBUG screenshot ordering. A normal launch, and every Release build, keeps
+/// the existing name and match order.
+enum AppStoreScreenshotOrder {
+    /// 0 for a DrinkArt classic, 1 for a kept recipe photo, 2 for the glass icon.
+    static func artRank(recipeName: String, isCustom: Bool) -> Int {
+        if DrinkArt.assetName(recipeName: recipeName, isCustom: isCustom) != nil { return 0 }
+        if RecipePhotography.assetName(recipeName: recipeName, isCustom: isCustom) != nil { return 1 }
+        return 2
+    }
+
+    static func recipes(_ recipes: [Recipe], enabled: Bool = LaunchConfiguration.appStoreScreenshots) -> [Recipe] {
+        guard enabled else { return recipes }
+        return recipes.enumerated().sorted { lhs, rhs in
+            let left = artRank(recipeName: lhs.element.name, isCustom: lhs.element.isCustom)
+            let right = artRank(recipeName: rhs.element.name, isCustom: rhs.element.isCustom)
+            if left != right { return left < right }
+            return lhs.offset < rhs.offset
+        }.map(\.element)
+    }
+
+    static func matches(_ matches: [RecipeMatch], enabled: Bool = LaunchConfiguration.appStoreScreenshots) -> [RecipeMatch] {
+        guard enabled else { return matches }
+        return matches.enumerated().sorted { lhs, rhs in
+            let left = artRank(recipeName: lhs.element.recipe.name, isCustom: lhs.element.recipe.isCustom)
+            let right = artRank(recipeName: rhs.element.recipe.name, isCustom: rhs.element.recipe.isCustom)
+            if left != right { return left < right }
+            return lhs.offset < rhs.offset
+        }.map(\.element)
+    }
+
+    /// Keeps the catalog lookup unchanged unless the screenshot flag is set.
+    static func barcodeDisplayName(_ catalogName: String, enabled: Bool = LaunchConfiguration.appStoreScreenshots) -> String {
+        guard enabled, catalogName == "Tanqueray" else { return catalogName }
+        return "London Dry Gin"
+    }
+}
+
 struct DrinkArtwork: View {
     let recipe: Recipe
     var symbolSize: CGFloat = 44
