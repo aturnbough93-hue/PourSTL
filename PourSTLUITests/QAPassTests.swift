@@ -240,7 +240,7 @@ final class QAPassTests: XCTestCase {
         // The demo bar matches 17 catalog drinks. Home shows the first 10 by
         // rank, so Gimlet is a carousel chip and Negroni is reached by search.
         XCTAssertTrue(labeled("What can I make, 17 drinks").waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Gimlet, can make"].exists)
+        revealCarouselChip(app.buttons["Gimlet, can make"])
         XCTAssertFalse(app.buttons["Negroni, can make"].exists)
         XCTAssertFalse(app.staticTexts["Nothing fully stocked yet"].exists)
         let search = app.searchFields["Search drinks, ingredients, tags"]
@@ -581,7 +581,7 @@ final class QAPassTests: XCTestCase {
     func testCaptureTestingScreenshots() throws {
         launch()
         XCTAssertTrue(labeled("What can I make, 17 drinks").waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Gimlet, can make"].exists)
+        revealCarouselChip(app.buttons["Gimlet, can make"])
         capture("01-home")
 
         app.buttons["Settings"].tap()
@@ -837,6 +837,19 @@ final class QAPassTests: XCTestCase {
 
     /// The 708-recipe grid is lazy, and a Negroni search matches several
     /// catalog names, so the exact card may start below the first screen.
+    private func revealCarouselChip(_ chip: XCUIElement) {
+        if chip.waitForExistence(timeout: 3), chip.isHittable { return }
+        let carousel = app.scrollViews.firstMatch
+        for _ in 0..<8 where !(chip.exists && chip.isHittable) {
+            if carousel.exists {
+                carousel.swipeLeft()
+            } else {
+                app.swipeLeft()
+            }
+        }
+        XCTAssertTrue(chip.waitForExistence(timeout: 2), "The makeable-drink carousel did not show \(chip)")
+    }
+
     private func revealHomeCard(_ card: XCUIElement) {
         if card.waitForExistence(timeout: 3) { return }
         for _ in 0..<16 where !card.exists {
