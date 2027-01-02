@@ -196,14 +196,6 @@
     'drink', 'drinks', 'cocktail', 'cocktails', 'time', 'times',
   ]);
 
-  const COUNT_UNITS = {
-    each: ['', ''], dash: ['dash', 'dashes'], cube: ['cube', 'cubes'],
-    twist: ['twist', 'twists'], wedge: ['wedge', 'wedges'], pinch: ['pinch', 'pinches'],
-    leaf: ['leaf', 'leaves'], barspoon: ['barspoon', 'barspoons'], part: ['part', 'parts'],
-    sprig: ['sprig', 'sprigs'], rinse: ['rinse', 'rinses'], scoop: ['scoop', 'scoops'],
-    slice: ['slice', 'slices'],
-  };
-
   function cleanText(raw) {
     return App.normalize(raw)
       .replace(/['’]/gu, '')
@@ -551,22 +543,6 @@
     return Number(value.toFixed(3)).toString();
   }
 
-  function formatScaledMeasure(amount, unit, factor, preference) {
-    if (!Number.isFinite(amount) || amount < 0) return '—';
-    const scaled = amount * factor;
-    if (unit === 'oz' || unit === 'ml') {
-      const target = preference === 'ml' ? 'ml' : 'oz';
-      const conv = unit === target ? 1 : unit === 'oz' ? 29.5735 : 1 / 29.5735;
-      return formatNumber(scaled * conv) + ' ' + target;
-    }
-    if (unit === 'topUp') return 'to top';
-    if (unit === 'rinse' && scaled === 0) return 'rinse';
-    const unitKey = unit === 'dashes' ? 'dash' : unit;
-    const pair = Object.prototype.hasOwnProperty.call(COUNT_UNITS, unitKey) ? COUNT_UNITS[unitKey] : [unit, unit];
-    const label = pair[scaled === 1 ? 0 : 1];
-    return [formatNumber(scaled), label].filter(Boolean).join(' ');
-  }
-
   function servingsPhrase(factor) {
     if (factor === 0.5) return 'half the written spec';
     if (Number.isInteger(factor)) {
@@ -578,7 +554,7 @@
   function buildSpec(recipe, factor, unit, includeInstructions) {
     const lines = [recipe.name + ' for ' + servingsPhrase(factor) + ':'];
     for (const line of recipe.ingredients) {
-      const measure = formatScaledMeasure(line.amount, line.unit, factor, unit);
+      const measure = App.formatAmount(line.amount * factor, line.unit, unit);
       const qualifiers = [];
       if (line.note) qualifiers.push(line.note);
       if (line.optional) qualifiers.push('optional');
