@@ -50,6 +50,7 @@ final class ProEntitlementStore {
     private let now: () -> Date
     private let loadEntitlements: () async -> [ProTransactionSnapshot]
     private let restorePurchases: () async throws -> Void
+    private let storefrontCountry: () async -> String?
     private let observesTransactionUpdates: Bool
 
     init(
@@ -57,12 +58,14 @@ final class ProEntitlementStore {
         loadEntitlements: (() async -> [ProTransactionSnapshot])? = nil,
         restorePurchases: (() async throws -> Void)? = nil,
         observesTransactionUpdates: Bool = true,
-        periodEndCheckLimit: Duration = .seconds(10)
+        periodEndCheckLimit: Duration = .seconds(10),
+        storefrontCountry: @escaping () async -> String? = { await Storefront.current?.countryCode }
     ) {
         self.now = now
         self.periodEndCheckLimit = periodEndCheckLimit
         self.loadEntitlements = loadEntitlements ?? { await Self.currentEntitlements() }
         self.restorePurchases = restorePurchases ?? { try await AppStore.sync() }
+        self.storefrontCountry = storefrontCountry
         self.observesTransactionUpdates = observesTransactionUpdates
     }
 
@@ -122,12 +125,29 @@ final class ProEntitlementStore {
         hasStarted = false
     }
 
+    /// StoreKit identifies the customer's App Store, independent of device
+    /// language or location. Only new sales depend on the storefront.
+    private func canOfferSubscriptions() async -> Bool {
+        if !AppStore.canMakePayments {
+            productsState = .restricted
+        } else if let country = await storefrontCountry() {
+            if country == "USA" { return true }
+            productsState = .outsideUS
+        } else {
+            productsState = .unavailable
+        }
+        products = []
+        return false
+    }
+
     func loadProducts() async {
         guard productsState != .loading else { return }
+        products = []
         productsState = .loading
+        guard await canOfferSubscriptions() else { return }
         do {
             let loaded = try await Product.products(for: ProProductID.ordered)
-            products = Self.sorted(loaded)
+            products = Self.subscriptionOffers(loaded)
             productsState = products.isEmpty ? .unavailable : .loaded
         } catch {
             products = []
@@ -144,9 +164,11 @@ final class ProEntitlementStore {
         }
         var transactionToFinish: Transaction?
         await performPurchase {
+            // A customer may have switched App Store accounts with the sheet open.
+            guard await canOfferSubscriptions() else { return .offerUnavailable }
             switch try await product.purchase() {
             case .success(let verification):
-                guard let transaction = Self.verifiedTransaction(verification) else {
+                guard let transaction = Self.verifiedSubscription(verification) else {
                     return .unverified
                 }
                 transactionToFinish = transaction
@@ -174,6 +196,8 @@ final class ProEntitlementStore {
         notice = nil
         do {
             switch try await purchase() {
+            case .offerUnavailable:
+                purchaseStatus = .idle
             case .verified(let transaction):
                 applyVerifiedTransaction(transaction)
                 let unlocks = ProEntitlementDecision.isActive(
@@ -367,10 +391,9 @@ final class ProEntitlementStore {
     private static func currentEntitlements() async -> [ProTransactionSnapshot] {
         var snapshots: [ProTransactionSnapshot] = []
         for await result in Transaction.currentEntitlements {
-            guard let transaction = verifiedTransaction(result) else { continue }
+            guard let transaction = verifiedSubscription(result) else { continue }
             var current = snapshot(transaction)
-            if transaction.productType == .autoRenewable,
-               let expirationDate = transaction.expirationDate, expirationDate <= Date(),
+            if let expirationDate = transaction.expirationDate, expirationDate <= Date(),
                let status = await transaction.subscriptionStatus {
                 current.gracePeriodExpirationDate = ProGracePeriod.expirationDate(
                     originalTransactionID: transaction.originalID,
@@ -429,14 +452,27 @@ final class ProEntitlementStore {
         return value
     }
 
-    private static func sorted(_ products: [Product]) -> [Product] {
-        let order = ProProductID.ordered
-        return products.sorted { lhs, rhs in
-            let left = order.firstIndex(of: lhs.id) ?? order.count
-            let right = order.firstIndex(of: rhs.id) ?? order.count
-            if left == right { return lhs.id < rhs.id }
-            return left < right
+    fileprivate static func verifiedSubscription(_ result: VerificationResult<Transaction>) -> Transaction? {
+        guard let transaction = verifiedTransaction(result),
+              ProProductID.all.contains(transaction.productID),
+              transaction.productType == .autoRenewable,
+              transaction.expirationDate != nil else { return nil }
+        return transaction
+    }
+
+    /// Keep a valid plan available if the storefront omits the other. Plans in
+    /// separate groups could charge the same customer twice for Pro.
+    static func subscriptionOffers(_ products: [Product]) -> [Product] {
+        let offers = ProProductID.ordered.compactMap { id in
+            products.first { product in
+                guard product.id == id, product.type == .autoRenewable,
+                      let info = product.subscription, !info.subscriptionGroupID.isEmpty,
+                      info.subscriptionPeriod.value == 1 else { return false }
+                return info.subscriptionPeriod.unit == (id == ProProductID.monthly ? .month : .year)
+            }
         }
+        let groups = Set(offers.compactMap { $0.subscription?.subscriptionGroupID })
+        return groups.count == 1 ? offers : []
     }
 
     private static func foregroundScene() -> UIWindowScene? {
@@ -520,7 +556,7 @@ private final class TransactionUpdateCenter {
     }
 
     private func handle(_ update: VerificationResult<Transaction>) async {
-        guard let transaction = ProEntitlementStore.verifiedTransaction(update) else { return }
+        guard let transaction = ProEntitlementStore.verifiedSubscription(update) else { return }
         let snapshot = ProEntitlementStore.snapshot(transaction)
         let stores = subscribers.values.compactMap(\.store).filter(\.isObservingTransactions)
         for store in stores {

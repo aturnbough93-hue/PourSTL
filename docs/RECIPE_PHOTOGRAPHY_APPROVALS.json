@@ -1,0 +1,4297 @@
+{
+  "schema_version": 1,
+  "approved": {
+    "martini": {
+      "recipe_id": "martini",
+      "recipe_name": "Martini",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5f4eb65f-f538-4a75-8804-200f8b064e62.png",
+      "source": {
+        "sha256": "92d8dd0d09adce512ee13f1b937ebc99f58568bd8a22c2cc440e80891e262b39",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1971351,
+        "visual_dhash": "f6974d4beffeccef"
+      },
+      "original_archive": "martini.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected original realistic Martini by Dot: clear gin/vermouth, V-shaped stemmed glass, lemon twist, no repeated imagery.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-martini",
+      "web": {
+        "path": "website/assets/recipes/martini.webp",
+        "sha256": "443813ff35edaec499cbe4ce2a9ac84e4af344502bb654df5e91637f50f4f537",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 52272,
+        "visual_dhash": "f6974d4beffeccef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-martini.imageset/photo.jpg",
+        "sha256": "069df05859433826457b783cffcdba0361fcfb157c9a217337ed25a772df6949",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 94112,
+        "visual_dhash": "f6974d4beffeccef"
+      }
+    },
+    "negroni": {
+      "recipe_id": "negroni",
+      "recipe_name": "Negroni",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e4df143e-f452-436a-9b9d-1faa466f8f79.png",
+      "source": {
+        "sha256": "886842f4fa2aa5238f481fdb0b791b56c9f6719565c72058a5626c9e4882351b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2071683,
+        "visual_dhash": "1a16164e0b338524"
+      },
+      "original_archive": "negroni.png",
+      "reviewer": "Dot",
+      "visual_review": "Distinct bright red-orange Negroni in short rocks glass, single clear cube and orange twist; reviewed full frame.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-negroni",
+      "web": {
+        "path": "website/assets/recipes/negroni.webp",
+        "sha256": "6b6e3dc619d8148e2413fcb98425e253b90f4cfdfbeb4f9d8e07fc3f0ef4a76b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 62872,
+        "visual_dhash": "1916164e0b338524"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-negroni.imageset/photo.jpg",
+        "sha256": "82eb5a53613db7b2288e9abebc21f5afd040ad2987085c1109ffaa66f700cee2",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 110217,
+        "visual_dhash": "1a16164e0b338524"
+      }
+    },
+    "old-fashioned": {
+      "recipe_id": "old-fashioned",
+      "recipe_name": "Old Fashioned",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-68e9d55f-895c-4365-af2c-e95ded79751f.png",
+      "source": {
+        "sha256": "9ac0a51d958a591fefac80214e51cc52b18959d9eb4b38f9e8193e003691008d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2124108,
+        "visual_dhash": "d7b3b686cfb2a7b7"
+      },
+      "original_archive": "old-fashioned.png",
+      "reviewer": "Dot",
+      "visual_review": "Distinct amber bourbon Old Fashioned, heavy-base tumbler, cube and orange peel, no cherry; verified against Negroni and Martini.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-old-fashioned",
+      "web": {
+        "path": "website/assets/recipes/old-fashioned.webp",
+        "sha256": "03ad9655b367cfd3d4a7d0f73e64c6e697be6c80ec4a28b0958c9aa8a50f9b31",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 72056,
+        "visual_dhash": "dfb3b606cfb2a7b7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-old-fashioned.imageset/photo.jpg",
+        "sha256": "95708c7bcf7b6db29d8c75d5677b4afec406835acb91f47a8a1d25bb53e3089f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 123164,
+        "visual_dhash": "d7b3b606cfb2a7b7"
+      }
+    },
+    "manhattan": {
+      "recipe_id": "manhattan",
+      "recipe_name": "Manhattan",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-f3a999f6-3337-4b60-8b33-04eb0957246c.png",
+      "source": {
+        "sha256": "76ff40121557291a88329dada76eef6e31b95d7095b7771b61b7c83f6dd74624",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990871,
+        "visual_dhash": "f296726fefefce87"
+      },
+      "original_archive": "manhattan.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified rich red-brown clear rye/vermouth cocktail, coupe, single submerged dark cherry, no ice, full glass and distinct image.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-manhattan",
+      "web": {
+        "path": "website/assets/recipes/manhattan.webp",
+        "sha256": "687c81155dd996651c9c6a99023d78d72bc1b9eb2875c058b19bb5d711d562f8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50832,
+        "visual_dhash": "f296f26eefefce87"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-manhattan.imageset/photo.jpg",
+        "sha256": "c656cfb7e9acc2dbe51cd85eec69e50cb6800deee0acaaea5aca4705ea674e94",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 95392,
+        "visual_dhash": "f296726fefefce87"
+      }
+    },
+    "margarita": {
+      "recipe_id": "margarita",
+      "recipe_name": "Margarita",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-595fa663-dc5a-42e1-92eb-e641f386ffc3.png",
+      "source": {
+        "sha256": "d734cbef2bcfb1ec07e84c049f893ee285230d4bddfeca3957f55e6e92874bc5",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2114999,
+        "visual_dhash": "f4b606969696b6b6"
+      },
+      "original_archive": "margarita.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified pale cloudy tequila/citrus liquid in rocks glass, ice, lime wedge and partial salt rim; unique, full glass.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-margarita",
+      "web": {
+        "path": "website/assets/recipes/margarita.webp",
+        "sha256": "c8bf3e87b2b7d0354bbf56d826cd0c67e72a9c9eb885f02e833c4d5a87ac6aa0",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 57042,
+        "visual_dhash": "f4b606969696b6b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-margarita.imageset/photo.jpg",
+        "sha256": "de4f3894273a2806c2ed23c7fe15ec1c6bb8a61019edcc2c5686e62ad18af529",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 105983,
+        "visual_dhash": "f4b606969696b6b6"
+      }
+    },
+    "daiquiri": {
+      "recipe_id": "daiquiri",
+      "recipe_name": "Daiquiri",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-8a312d59-8c52-4a89-82a4-cf4369d53a7e.png",
+      "source": {
+        "sha256": "110ccf19784deffecdf46d600c92bd0d2a4ebd7bbbe331b67031e835a8475f59",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1834819,
+        "visual_dhash": "e596cfcfefed4d0f"
+      },
+      "original_archive": "daiquiri.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified pale cloudy rum/lime cocktail served up in coupe with no garnish or ice; full glass, distinct appearance.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-daiquiri",
+      "web": {
+        "path": "website/assets/recipes/daiquiri.webp",
+        "sha256": "5819f3885f791c57b4ecdb7043531f6966357c202f22f2563daed422a99a2c6a",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 34824,
+        "visual_dhash": "e596cfcfefed4d0f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-daiquiri.imageset/photo.jpg",
+        "sha256": "91a12db68cd0ec0597e2d68f2b4231eb69d83b58b976b6b7da7dd64045e4f4fb",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 74269,
+        "visual_dhash": "e596cfceafed4d0f"
+      }
+    },
+    "mojito": {
+      "recipe_id": "mojito",
+      "recipe_name": "Mojito",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original generation 2026-12-28; exec-814fe977-1546-4e0f-82e8-bdaa7b40b599.png",
+      "source": {
+        "sha256": "fc64e23a86e8ade390fc44aa14c29e8c4217afb6a52d6809ae19d177d7475ad1",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2264282,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      },
+      "original_archive": "mojito.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually verified tall highball, clear pale citrus soda, realistic carbonation, crushed ice and muddled mint leaves, mint sprig only; full glass, distinctive.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mojito",
+      "web": {
+        "path": "website/assets/recipes/mojito.webp",
+        "sha256": "0be2f8997cc2f1a04d12a4985a885cdf57a1887d8274e9ccc43e3ac80e80a4fc",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 74960,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mojito.imageset/photo.jpg",
+        "sha256": "8316baf536db5def0bc7d954a22fe2cb3ac3f7b645f952a91aa317c5be1ff306",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 120559,
+        "visual_dhash": "edcd4d4d4dcdccc5"
+      }
+    },
+    "whiskey-sour": {
+      "recipe_id": "whiskey-sour",
+      "recipe_name": "Whiskey Sour",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-2f11ba95-5cdc-4ba1-92a9-ab8d9c400441.png",
+      "source": {
+        "sha256": "88cb59ea7c938abc26f51aa2b8313ec7d3f01daccbe232044b125b588db63669",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2265390,
+        "visual_dhash": "c99796069e9796b6"
+      },
+      "original_archive": "whiskey-sour.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed rocks glass, golden lemon/bourbon liquid over one large ice cube, pale optional egg-white foam, single cocktail cherry. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-whiskey-sour",
+      "web": {
+        "path": "website/assets/recipes/whiskey-sour.webp",
+        "sha256": "a3379f4b0d8491a1e66a79e94684e91a9cd383ead52c7b1fedb805a0a684bd50",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 65942,
+        "visual_dhash": "c99796069e9796b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-whiskey-sour.imageset/photo.jpg",
+        "sha256": "70050a85a33082f8823aa48c989a2a4f4c2cae0d87c5ffee306edf126be2f73f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 121832,
+        "visual_dhash": "c99796069e9796b6"
+      }
+    },
+    "cosmopolitan": {
+      "recipe_id": "cosmopolitan",
+      "recipe_name": "Cosmopolitan",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-3afb701f-3b87-4cd3-a7a9-3aec17577a17.png",
+      "source": {
+        "sha256": "9f520a91e43af09351eadfcc8777bbdccc5aece585332ff152b1124e68132260",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2117339,
+        "visual_dhash": "96974d8fefefcdee"
+      },
+      "original_archive": "cosmopolitan.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed translucent cranberry-pink citrus cocktail, v-shaped martini glass, no ice, one orange twist. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cosmopolitan",
+      "web": {
+        "path": "website/assets/recipes/cosmopolitan.webp",
+        "sha256": "99e9f88cb336463e2a37c76023fcf73b0cbcbc8199032a3b7357d785ce14ef79",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 60448,
+        "visual_dhash": "96974d8eefefcdee"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cosmopolitan.imageset/photo.jpg",
+        "sha256": "c343daa26ace825bdbf31a1d502692288e28a7c1cd6628b8716975b50bae3f33",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 111468,
+        "visual_dhash": "96974d8febefcfee"
+      }
+    },
+    "moscow-mule": {
+      "recipe_id": "moscow-mule",
+      "recipe_name": "Moscow Mule",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-829bf54a-9ec1-4468-8119-a4899b4b284e.png",
+      "source": {
+        "sha256": "1c2f590e2a51beff771fde9047154bd859db8875f5b0d2df6fd979f94edf86ae",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2461231,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      },
+      "original_archive": "moscow-mule.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed opaque hammered copper mug and handle, visible naturally iced ginger beer and single lime wedge, no invented garnish. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-moscow-mule",
+      "web": {
+        "path": "website/assets/recipes/moscow-mule.webp",
+        "sha256": "ed02bade9056ae0ba5560ccd9e4024c4ba941c20dda4779ecc7c033d6466fbfd",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 92562,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-moscow-mule.imageset/photo.jpg",
+        "sha256": "757ddcbd4977cdabb0eeb90fa426b31e7b52fea4a845503fe4729255cf08856e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 149747,
+        "visual_dhash": "cd8f8fb7a73cbcb1"
+      }
+    },
+    "aperol-spritz": {
+      "recipe_id": "aperol-spritz",
+      "recipe_name": "Aperol Spritz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-2f3a0f8d-9ba5-4ceb-ae6b-97064fd90414.png",
+      "source": {
+        "sha256": "b05079840d6a4b452f939e755e6f425887bb05588f1f98f6e041455769764bc3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2240005,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      },
+      "original_archive": "aperol-spritz.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed bright transparent orange spritz, visible ice and bubbles, large stemmed wine glass with one orange slice. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-aperol-spritz",
+      "web": {
+        "path": "website/assets/recipes/aperol-spritz.webp",
+        "sha256": "bbc7261ae6131bfaa19a264632f1dd19874159b28452735a2ddb1ba63b159d6b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 73830,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aperol-spritz.imageset/photo.jpg",
+        "sha256": "025eb28a3057d1146ef3f89ec593d1bf5834fdd8199c0aa59919626011d8ebff",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 125762,
+        "visual_dhash": "cfcdcfcfefff4f6f"
+      }
+    },
+    "espresso-martini": {
+      "recipe_id": "espresso-martini",
+      "recipe_name": "Espresso Martini",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-960467ad-5670-4ba4-aa06-ba5e0e150f61.png",
+      "source": {
+        "sha256": "52fd07418be364da6fd29b02e22f42db6d5c0cd187eaf32fd693ddeaca058c7d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2129492,
+        "visual_dhash": "0e9606f1cf6f0ec7"
+      },
+      "original_archive": "espresso-martini.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed very dark coffee cocktail in rounded coupe, pale espresso crema, exactly three roasted coffee beans and no ice. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-espresso-martini",
+      "web": {
+        "path": "website/assets/recipes/espresso-martini.webp",
+        "sha256": "796ad356d89615fc3c9ebd0870dbea228552454196f0b927230c138afda90aa8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 56504,
+        "visual_dhash": "0e9606f1cf6f0fc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-espresso-martini.imageset/photo.jpg",
+        "sha256": "a38a24bf015817d74e452ac0c6ddf2b082f2ab589642f3280120c629d6b22a7a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 110081,
+        "visual_dhash": "0e9606f1cf6f0fc7"
+      }
+    },
+    "sidecar": {
+      "recipe_id": "sidecar",
+      "recipe_name": "Sidecar",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; exec-711256fd-65ff-496e-9fd7-d131b629ea86.png",
+      "source": {
+        "sha256": "a59c36aff5f853dcb258011d202a4cd339c46c01cb8748bb45a40f223c714e84",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2164472,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      },
+      "original_archive": "sidecar.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually reviewed softly cloudy amber-gold cognac citrus cocktail in stemmed coupe, partial sugar rim, no ice or added garnish. Original distinct image, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-sidecar",
+      "web": {
+        "path": "website/assets/recipes/sidecar.webp",
+        "sha256": "21040ffe05575ab7f9bc7038a991b55f132d8933a38ffc0360f12ffe0e846961",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59320,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sidecar.imageset/photo.jpg",
+        "sha256": "ebcbf957b733efee96322a20ef0eeb4df4e910d3aeec38610bcadeb5da85ff4f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 112546,
+        "visual_dhash": "ce9e96cfef6f6fa5"
+      }
+    },
+    "boulevardier": {
+      "recipe_id": "boulevardier",
+      "recipe_name": "Boulevardier",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-9855a5c1-d2a5-4d70-9b39-e5fef9844068.png",
+      "source": {
+        "sha256": "712eb9f33e75a9dddb64f6ab80a14159b136eb68c2cc8dc947775258cdf461a8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2149952,
+        "visual_dhash": "d1a68ecdedb292f6"
+      },
+      "original_archive": "boulevardier.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Deep red amber liquid and one clear ice cube in a short rocks glass, orange twist only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-boulevardier",
+      "web": {
+        "path": "website/assets/recipes/boulevardier.webp",
+        "sha256": "1141c609087550691985a20282d6e660c39098a84055be1da2856de80757ad53",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 70504,
+        "visual_dhash": "d1a68eccedb292f6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-boulevardier.imageset/photo.jpg",
+        "sha256": "e679ccf95eb868dedb13f5208a995cd68e47f3d7616b1a792966da4620a5e9d6",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 119120,
+        "visual_dhash": "d1a68eccedb292f6"
+      }
+    },
+    "sazerac": {
+      "recipe_id": "sazerac",
+      "recipe_name": "Sazerac",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca9a29f3-d79c-4b9e-92a5-f2e84cdc27c6.png",
+      "source": {
+        "sha256": "a56397bb42dd10e330f24b6fae0905ba7436ce9732330ef16159451d33bc1b5a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2132500,
+        "visual_dhash": "deb6a6a6e6b6b6b6"
+      },
+      "original_archive": "sazerac.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Amber rye drink served neat in a short faceted old-fashioned glass, no ice, lemon peel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-sazerac",
+      "web": {
+        "path": "website/assets/recipes/sazerac.webp",
+        "sha256": "05a82ac28d477919e56a172adfe379015d05cbca37de36fc6bb397818ef7fd76",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 70322,
+        "visual_dhash": "deb6a6a6e6b6b6b6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sazerac.imageset/photo.jpg",
+        "sha256": "60e1e03e7131c077ab03ac658bdae14e3c224ff28b11a849d711f35a2eb30199",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 121421,
+        "visual_dhash": "dab6a6a6e6b6b6b6"
+      }
+    },
+    "french-75": {
+      "recipe_id": "french-75",
+      "recipe_name": "French 75",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-0d08ff31-d807-419a-ad61-d26e2c82e142.png",
+      "source": {
+        "sha256": "716bc11b299eebf115331e13419010cabdbc5eda54384d5dd10062b1e5bee303",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1790098,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      },
+      "original_archive": "french-75.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale straw sparkling drink in a tall stemmed flute, small bubbles and lemon twist only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-french-75",
+      "web": {
+        "path": "website/assets/recipes/french-75.webp",
+        "sha256": "bbd118b287246f9aab82a69c01959c2063ccf1f36c76cebd74eba3378c1fbdba",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30308,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-french-75.imageset/photo.jpg",
+        "sha256": "b4ced38f56e620f6a24c3e6d61cd1056b30ea14533f8f0d1bb1965de4574b676",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 66653,
+        "visual_dhash": "cd4d4d4d6f7b2fef"
+      }
+    },
+    "mai-tai": {
+      "recipe_id": "mai-tai",
+      "recipe_name": "Mai Tai",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7a05895c-b836-47a3-bdef-8d3277b27fe0.png",
+      "source": {
+        "sha256": "9397b6b5ca0f5c259e8a7bb47776e2503e2902bbfc79efb1ec20c9081dbbe9fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2134979,
+        "visual_dhash": "df9d9e969e9ff636"
+      },
+      "original_archive": "mai-tai.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Cloudy amber-gold rum cocktail over crushed ice, short rocks glass, lime shell and mint sprig only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mai-tai",
+      "web": {
+        "path": "website/assets/recipes/mai-tai.webp",
+        "sha256": "2e796bd24ddb045a31697aa5ba7edac6baa86d60d0af4af9af4cfbf16eaa3173",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 61344,
+        "visual_dhash": "df9d9e969e9ff636"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mai-tai.imageset/photo.jpg",
+        "sha256": "a6313ef47c56b60c68bcc3f32841b7627d53ec10eb89bdc4084f8880160c1d19",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107438,
+        "visual_dhash": "df9d9e969e9ff636"
+      }
+    },
+    "tom-collins": {
+      "recipe_id": "tom-collins",
+      "recipe_name": "Tom Collins",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-c71c4c3a-abba-4077-8ff5-6e3576b5e1b6.png",
+      "source": {
+        "sha256": "4cd8d619934c419d0fa2d3142d7f3d1ee053109541776daac3fdec9c93916970",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1993002,
+        "visual_dhash": "a7c7cd4d4d4c4f0f"
+      },
+      "original_archive": "tom-collins.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale cloudy citrus drink over ice in a tall Collins glass with lemon wheel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-tom-collins",
+      "web": {
+        "path": "website/assets/recipes/tom-collins.webp",
+        "sha256": "a37935340cfdfd692b795849b2f35325fde1525721e780f01d1310d1543fe0c4",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 44632,
+        "visual_dhash": "a7c7cd4d4d4c4f0f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-tom-collins.imageset/photo.jpg",
+        "sha256": "ad33e48260b18474446c58c7fe648e7725f94d2c36da6b1dbc9e70e5e43bc12d",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88265,
+        "visual_dhash": "a7c7cd4d4d4d4f0f"
+      }
+    },
+    "gimlet": {
+      "recipe_id": "gimlet",
+      "recipe_name": "Gimlet",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5b4c1846-9271-40af-9628-3abed0c85ec0.png",
+      "source": {
+        "sha256": "fde2d5e86776e32e913bb6612a121c1e28b373ca5b989e9e138fd0c789bcb72e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1995274,
+        "visual_dhash": "f6968ecdebebcded"
+      },
+      "original_archive": "gimlet.png",
+      "reviewer": "Dot",
+      "visual_review": "Manually inspected by Dot: Pale slightly greenish lime drink in stemmed coupe, no ice and lime wheel only; distinct photo.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-gimlet",
+      "web": {
+        "path": "website/assets/recipes/gimlet.webp",
+        "sha256": "34ea41d35c126bdef71c913fce643293cbb0ca77df1c0354586d78b5f268759f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37768,
+        "visual_dhash": "f6968ecdebefcded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-gimlet.imageset/photo.jpg",
+        "sha256": "f8a8517b051b2b8be81c19079cd5fd9420d09fc83a7386959d68d7232d1d7204",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 82913,
+        "visual_dhash": "f6968ecdebebcded"
+      }
+    },
+    "aviation": {
+      "recipe_id": "aviation",
+      "recipe_name": "Aviation",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7b35b4cc-c322-435a-83f1-4604b928b0c7.png",
+      "source": {
+        "sha256": "f641089fd589c7bb03d79c1ae80e5a3e0547679e921fc2367d2b7e98c4158cfa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1918151,
+        "visual_dhash": "182c0c981010303c"
+      },
+      "original_archive": "aviation.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Lavender-grey violette variation in stemmed coupe; dark cherry only, off-center vessel and distinct composition.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-aviation",
+      "web": {
+        "path": "website/assets/recipes/aviation.webp",
+        "sha256": "a86c0194349a7418c1e04c01f1f27d03e37f2683e88646fc2ae3b77d6b77a6a7",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39810,
+        "visual_dhash": "182c0c981010303c"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aviation.imageset/photo.jpg",
+        "sha256": "057261e700e1057fb133ae718da68695b994ebe705bc1493508561b49c2695c5",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84030,
+        "visual_dhash": "082d0c981010303c"
+      }
+    },
+    "paper-plane": {
+      "recipe_id": "paper-plane",
+      "recipe_name": "Paper Plane",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-7a8d9487-5595-4f8a-b1e3-ecacf9f55b52.png",
+      "source": {
+        "sha256": "9a7da09bcc46113afee74528b170f6b7dfc563d399dd9507846de778250f1542",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1909186,
+        "visual_dhash": "7f161f0fefefe7e7"
+      },
+      "original_archive": "paper-plane.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Copper-orange slightly cloudy Paper Plane from Aperol and bourbon in a coupe, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-paper-plane",
+      "web": {
+        "path": "website/assets/recipes/paper-plane.webp",
+        "sha256": "f0e4cd3e06786e6986aa15336bc9d7dfb111148ab6ffd6915e17c84fea671e9f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39430,
+        "visual_dhash": "7f161f0fefefe7e7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paper-plane.imageset/photo.jpg",
+        "sha256": "8d226cfcdea8515a6b0ad0b3a2dc71946cdf377d18ec91511a57ce959666bffc",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81706,
+        "visual_dhash": "7f161f0fefefe7e7"
+      }
+    },
+    "clover-club": {
+      "recipe_id": "clover-club",
+      "recipe_name": "Clover Club",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-5bcc7809-1f06-4554-a40c-dc6302cb0064.png",
+      "source": {
+        "sha256": "4806cedaf1c44ba8130f8a5839e4b88cb7b4a9dbcb9023e418bc7f46ac5c5212",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964256,
+        "visual_dhash": "96969ecdefefedc7"
+      },
+      "original_archive": "clover-club.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Pink raspberry drink in coupe with egg-white foam and exactly three raspberries.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-clover-club",
+      "web": {
+        "path": "website/assets/recipes/clover-club.webp",
+        "sha256": "c6cffa741d3ccd0206358aac85dc0840368cd5a8f639d1e439a5c249d7f733de",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41928,
+        "visual_dhash": "96969ecdefefedc5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-clover-club.imageset/photo.jpg",
+        "sha256": "f4d2264f98591709ec331d8716ac4b97e36b929d62dee636e65e642e1fe20981",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 87552,
+        "visual_dhash": "96969ecdefefedc7"
+      }
+    },
+    "dark-n-stormy": {
+      "recipe_id": "dark-n-stormy",
+      "recipe_name": "Dark 'n' Stormy",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-d310b3fe-a473-4539-b67b-b611ba7627d0.png",
+      "source": {
+        "sha256": "25b492c19a3a46f1ad97b56cac038d52c57d9eaff33cfecd203de6df2031218a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2021565,
+        "visual_dhash": "c5d5cdcdcdcdcdd7"
+      },
+      "original_archive": "dark-n-stormy.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Tall highball over ice with natural dark rum/ginger beer gradient, carbonation and one lime wedge.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-dark-n-stormy",
+      "web": {
+        "path": "website/assets/recipes/dark-n-stormy.webp",
+        "sha256": "7a2d7b328503a0bb5272cbd672d210f7f2c14c82b8b09c816c6fead177c9efe9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 60322,
+        "visual_dhash": "c5d5cdcdcdcdcdd7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-dark-n-stormy.imageset/photo.jpg",
+        "sha256": "e2ab17b59e921b9651f289b25dc2024216ddbc61c06624863c460be9b739c4d1",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 103935,
+        "visual_dhash": "c5d5cdcdcdcdcdd7"
+      }
+    },
+    "paloma": {
+      "recipe_id": "paloma",
+      "recipe_name": "Paloma",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ec4afaf3-a2b7-4476-9656-e944ec666b4e.png",
+      "source": {
+        "sha256": "7ee16e04b24a4bed25841649e9fa195eaec3b3dfa09b9298a7c67b0546311717",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2131312,
+        "visual_dhash": "c6cecdcdcdcd4d94"
+      },
+      "original_archive": "paloma.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Pale grapefruit-pink carbonated highball over ice with optional salt rim and lime wedge only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-paloma",
+      "web": {
+        "path": "website/assets/recipes/paloma.webp",
+        "sha256": "87a0913f10ef48771c0420881715e926e795d0d19817391df3ac5cf4a4e3109c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54752,
+        "visual_dhash": "c6cecdcdcdcd4d94"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-paloma.imageset/photo.jpg",
+        "sha256": "867d23bdaf15ceece96a04c5f72fdb43fa961fbd903dac9a5bde4b1c8d807324",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 105439,
+        "visual_dhash": "c6cecdcdcdcd4d94"
+      }
+    },
+    "bees-knees": {
+      "recipe_id": "bees-knees",
+      "recipe_name": "Bee's Knees",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-eb036c01-ef8a-4894-beab-2508ea3798db.png",
+      "source": {
+        "sha256": "180ff773b3f3f509e9e20307bc54fffc2e1403a0c4fe7985e85afd11a8a2358f",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1947981,
+        "visual_dhash": "f7960e4d0bcbcd07"
+      },
+      "original_archive": "bees-knees.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Golden honey-lemon cocktail in coupe with a distinctive carved stem and one lemon twist.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-bees-knees",
+      "web": {
+        "path": "website/assets/recipes/bees-knees.webp",
+        "sha256": "9719b848e440b85de97832b05ca968291f708f345639c3a0a9296787ff877d4a",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 43224,
+        "visual_dhash": "f7960e4d0bcbcd07"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bees-knees.imageset/photo.jpg",
+        "sha256": "6d25bc957123d6323eda3a824ff924066d79956891b5b2f27b2bde5748b4a551",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85404,
+        "visual_dhash": "f7960e4d0bcbcd07"
+      }
+    },
+    "corpse-reviver-2": {
+      "recipe_id": "corpse-reviver-2",
+      "recipe_name": "Corpse Reviver #2",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1d6ff7ef-3587-4bbc-ad33-7087fc201746.png",
+      "source": {
+        "sha256": "b6e6bd97f9042628374b38096a975ef940b2342cff5aaa80a440fbd9ad0ebe5a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1947773,
+        "visual_dhash": "f39696cdebefcfe7"
+      },
+      "original_archive": "corpse-reviver-2.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Pale straw/orange cloudy cocktail in coupe with one orange peel, distinct light background.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-corpse-reviver-2",
+      "web": {
+        "path": "website/assets/recipes/corpse-reviver-2.webp",
+        "sha256": "dba433aa8f6198c3f7d1360eae0454cbbebe8c027e842fbccab483f9f86817e9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40268,
+        "visual_dhash": "f39696cdebefcfe7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-corpse-reviver-2.imageset/photo.jpg",
+        "sha256": "0c3b5bd706add100681f68bb017d685e4fdc5b38173d7a57634380da72ba0882",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 82734,
+        "visual_dhash": "f39696cdebefcfe7"
+      }
+    },
+    "last-word": {
+      "recipe_id": "last-word",
+      "recipe_name": "Last Word",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-be3d9122-817d-467b-bded-ee3e715a4775.png",
+      "source": {
+        "sha256": "c28a098596b61f6b0e649abd194e91106a3ad54d3dc60ecf994111d5d48b8b34",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1928275,
+        "visual_dhash": "de968ecdefefc7e7"
+      },
+      "original_archive": "last-word.png",
+      "reviewer": "Dot",
+      "visual_review": "Individually visually inspected by Dot: Pale green Chartreuse-lime shaken drink in coupe with no garnish; separate source/composition and color.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-last-word",
+      "web": {
+        "path": "website/assets/recipes/last-word.webp",
+        "sha256": "0501348f489aa341e4d8affc1bf15abbd5e35fed0f0fee12e1e086a7f9bac9dd",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 35252,
+        "visual_dhash": "de968ecdefefc7e7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-last-word.imageset/photo.jpg",
+        "sha256": "918f4bf07a54333d6c9aecb76653c7dc901130bdd0f69ea8668ac9e07dd62c13",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 75495,
+        "visual_dhash": "de968ecdefefc7e7"
+      }
+    },
+    "mint-julep": {
+      "recipe_id": "mint-julep",
+      "recipe_name": "Mint Julep",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-0ce8b99d-300a-4613-8d7a-ee9b60b4209d.png",
+      "source": {
+        "sha256": "badb1fc1877a2c013345e54ca6f5ca250218d90f4ba667d9c7bf421d6feab43e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2264692,
+        "visual_dhash": "e7cf9f95159c9c9d"
+      },
+      "original_archive": "mint-julep.png",
+      "reviewer": "Dot",
+      "visual_review": "Frosted opaque silver julep cup, crushed ice mound and abundant mint bouquet, full vessel visible.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mint-julep",
+      "web": {
+        "path": "website/assets/recipes/mint-julep.webp",
+        "sha256": "f6dad4d38c3ed75e8e5ebc042ca086f7663bcf0dead93c6c99ded818bb8f66dc",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 75168,
+        "visual_dhash": "e7cf9f95959c9c9c"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mint-julep.imageset/photo.jpg",
+        "sha256": "56572713a4fb5dedfb90d0af9d5c90af5595565c47f96a306117e56ec345312f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 117559,
+        "visual_dhash": "e7cf9f95959c9c9c"
+      }
+    },
+    "amaretto-sour": {
+      "recipe_id": "amaretto-sour",
+      "recipe_name": "Amaretto Sour",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-b0c851de-2db0-4ee3-93c8-5005de032f25.png",
+      "source": {
+        "sha256": "40d6b0c23e34967cf37f56f1c9eb16a3e53cabd69512810c87e753ca48f3552a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2146505,
+        "visual_dhash": "ed96969e9ed6b636"
+      },
+      "original_archive": "amaretto-sour.png",
+      "reviewer": "Dot",
+      "visual_review": "Honey amber sour on ice in rocks glass with thin cream foam, cocktail cherry and lemon twist.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amaretto-sour",
+      "web": {
+        "path": "website/assets/recipes/amaretto-sour.webp",
+        "sha256": "399642de61536ce75aa147f9ae7c6826ac8017a03cbab0204391ed24426fcfff",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 58878,
+        "visual_dhash": "ed96969e9ed6b636"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaretto-sour.imageset/photo.jpg",
+        "sha256": "e5a2cf471f2130429a261bb22f86799c1a11c0bb387499a7fe084354a27fae6a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107489,
+        "visual_dhash": "ed96969e9ed6b636"
+      }
+    },
+    "hemingway-daiquiri": {
+      "recipe_id": "hemingway-daiquiri",
+      "recipe_name": "Hemingway Daiquiri",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-97eb16fd-ec12-4d84-8a28-c2d5fb977f64.png",
+      "source": {
+        "sha256": "3856e98b8072df16c473071e04720c91f4efe4678c263c3e46f299fc20617aa4",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1912134,
+        "visual_dhash": "ff9696cdebefefed"
+      },
+      "original_archive": "hemingway-daiquiri.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale cloudy grapefruit-ivory with light blush, clean stemmed coupe, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-hemingway-daiquiri",
+      "web": {
+        "path": "website/assets/recipes/hemingway-daiquiri.webp",
+        "sha256": "5b85fccf73d00d67384893c725902f2348fef5e43684c446902b7f953b2bfb05",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 38720,
+        "visual_dhash": "ff9696cdebefefed"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hemingway-daiquiri.imageset/photo.jpg",
+        "sha256": "227b18dac192a5502bfaed28d38f9a91dcb188326f09306720cc892bd301b88d",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 82958,
+        "visual_dhash": "ff9696cdebefefed"
+      }
+    },
+    "irish-coffee": {
+      "recipe_id": "irish-coffee",
+      "recipe_name": "Irish Coffee",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-de7089d7-a9fb-4c7d-b7cc-8fda4f210905.png",
+      "source": {
+        "sha256": "e19b1f1d18aec32826e1b26bc3ed6df554acfe5798de1c89507a3f629d33dd05",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1977223,
+        "visual_dhash": "cd9dd3f3b6cddd95"
+      },
+      "original_archive": "irish-coffee.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear handled stemmed glass, dark coffee body and ivory whipped cream float, no other garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-irish-coffee",
+      "web": {
+        "path": "website/assets/recipes/irish-coffee.webp",
+        "sha256": "63e8d1ed787c2585fc41fcd73335a724125f64aacd540dec17804504eda3c530",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41824,
+        "visual_dhash": "cd9dd3f3b6cddd95"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-irish-coffee.imageset/photo.jpg",
+        "sha256": "cdf6ce7f1d0dc90add2b1d7dc863a9a25114f707f58018146a79dba9f4e1a507",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85513,
+        "visual_dhash": "cd9dd3f3b6cfdd95"
+      }
+    },
+    "americano": {
+      "recipe_id": "americano",
+      "recipe_name": "Americano",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-11a13ebc-4be0-4c00-9193-f21a202bbe32.png",
+      "source": {
+        "sha256": "3e94a386c9a10790841f0f3c79f1e762b6a3958a89e952304948b325841bdf3d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2189857,
+        "visual_dhash": "f9e696960fa6b616"
+      },
+      "original_archive": "americano.png",
+      "reviewer": "Dot",
+      "visual_review": "Ruby orange soda-lightened liquid, fine carbonation, ice and orange slice in rocks vessel.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-americano",
+      "web": {
+        "path": "website/assets/recipes/americano.webp",
+        "sha256": "dcd5c1f26975b57ff8bca1d33a3c5c4d7fe77c44f0d7beaca9dc77eceda5e585",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 70478,
+        "visual_dhash": "f9e696960fa6b616"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-americano.imageset/photo.jpg",
+        "sha256": "e2151d1cf2d08b0974fd3a8cb39f74909d655dd2f88793aa8d2d1e18147d598a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 118580,
+        "visual_dhash": "f9e696960fa6b616"
+      }
+    },
+    "black-russian": {
+      "recipe_id": "black-russian",
+      "recipe_name": "Black Russian",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-bd0f4d93-e268-4f77-bed1-edfd6cf4c81c.png",
+      "source": {
+        "sha256": "548396b0c600569425757888ebdc362d9f4c4f86f9524d6f668d33859e159d96",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2147289,
+        "visual_dhash": "f7a786d6e9f2b6f6"
+      },
+      "original_archive": "black-russian.png",
+      "reviewer": "Dot",
+      "visual_review": "Dark coffee-brown clear liquid around three ice cubes in rocks glass, no foam or garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-black-russian",
+      "web": {
+        "path": "website/assets/recipes/black-russian.webp",
+        "sha256": "edf442157e724a8eb5af1f6a470641979a2982b10f357a3973dca1cce9f040eb",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 67752,
+        "visual_dhash": "f7a786d2e9f2b6f6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-black-russian.imageset/photo.jpg",
+        "sha256": "9076f3e065c161d2d3ba87c489e6c7dd0497750e57fed808be5304a16177ae3e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 117027,
+        "visual_dhash": "f7a786d2e9f2b6f6"
+      }
+    },
+    "white-russian": {
+      "recipe_id": "white-russian",
+      "recipe_name": "White Russian",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-02a70a69-2208-4a45-9ae4-eca468a2032f.png",
+      "source": {
+        "sha256": "469f1ce6bcfded2b8a1b2ec9fb587a958452b5438acde3deb0c0290ff2c9c5c1",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1960262,
+        "visual_dhash": "1f1f0686cfe59233"
+      },
+      "original_archive": "white-russian.png",
+      "reviewer": "Dot",
+      "visual_review": "Rich coffee-brown and cream swirls with ice in rocks glass, no extra decoration.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-white-russian",
+      "web": {
+        "path": "website/assets/recipes/white-russian.webp",
+        "sha256": "876f863db46cfce5a78b7c3bb26e7df531855fe9fe8473f30bf222236f3dffa8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 51122,
+        "visual_dhash": "1f1f0686cfe59233"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-white-russian.imageset/photo.jpg",
+        "sha256": "eea4b4f6dd1587627fc872377776d5c33de9bf5adbc09fae78019f2d71bd9294",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 99885,
+        "visual_dhash": "1f1f0686cfe59233"
+      }
+    },
+    "bellini": {
+      "recipe_id": "bellini",
+      "recipe_name": "Bellini",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-80a72bcd-99d2-475e-ad88-9fff810c4800.png",
+      "source": {
+        "sha256": "20c415a7b70e0d983854a007a604c1f8b1327da95f438f358925ffa6c17be86e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1804356,
+        "visual_dhash": "cdcdcccfee6befcd"
+      },
+      "original_archive": "bellini.png",
+      "reviewer": "Dot",
+      "visual_review": "Peach-colored cloudy sparkling liquid in slender flute; natural bubbles, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-bellini",
+      "web": {
+        "path": "website/assets/recipes/bellini.webp",
+        "sha256": "3a4872d5707ca1966f6ec6576f0e857649b8af2667dd85bf44e839d29f917baf",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 27668,
+        "visual_dhash": "cdcdcdcfee6befcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-bellini.imageset/photo.jpg",
+        "sha256": "ef88c924cbbb9f8a636708a34f3fd9ac3f9237f90bf9c0287f608fdf86c8989a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 63427,
+        "visual_dhash": "cdcdcdcfef6befcd"
+      }
+    },
+    "mimosa": {
+      "recipe_id": "mimosa",
+      "recipe_name": "Mimosa",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-73e66f3e-8adf-48be-bf90-df31918bcc68.png",
+      "source": {
+        "sha256": "1c8d769a63b3c2e16802c22a3500667df283dee94dd049f2ec5f722ad2a8be1f",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1793541,
+        "visual_dhash": "cfcdcd4d0f9fcfed"
+      },
+      "original_archive": "mimosa.png",
+      "reviewer": "Dot",
+      "visual_review": "Whole flute, opaque orange juice with fine champagne bubbles, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mimosa",
+      "web": {
+        "path": "website/assets/recipes/mimosa.webp",
+        "sha256": "9c737945d8bf0b7d5fca18e636c3d9d5b9d6892faac0ec4d0abca7e13ae13bf5",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 26064,
+        "visual_dhash": "cfcdcd4d0f1bcfed"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mimosa.imageset/photo.jpg",
+        "sha256": "f2dd0c3425081137145762cb15cc18479c8aee10d9eecfe8d7d27083a9ef52de",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 59801,
+        "visual_dhash": "cfcdcd4d0f1befed"
+      }
+    },
+    "cuba-libre": {
+      "recipe_id": "cuba-libre",
+      "recipe_name": "Cuba Libre",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-89535d7e-2542-4704-8ce0-e006ce99259c.png",
+      "source": {
+        "sha256": "a3e93704f28d69999cf67a5aad87a2098000186372d31a7193fff237b65f8c73",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2089593,
+        "visual_dhash": "e5cdcdccf3f3d5d4"
+      },
+      "original_archive": "cuba-libre.png",
+      "reviewer": "Dot",
+      "visual_review": "Tall highball with cola-brown fizz and clear ice, single lime wedge.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cuba-libre",
+      "web": {
+        "path": "website/assets/recipes/cuba-libre.webp",
+        "sha256": "2ba55354e7f4c4f51588c948ffd0217d9e474f15ead17830fc2f1eb474c00e4f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 65376,
+        "visual_dhash": "e5cdcdccf3f3d5d4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cuba-libre.imageset/photo.jpg",
+        "sha256": "5b31f0f0443ae4af9934c13e4a676300d0c8412bef2534c2d6c87f4734a3b6bf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 111121,
+        "visual_dhash": "e5cdcc8cd3f3d5d4"
+      }
+    },
+    "gin-and-tonic": {
+      "recipe_id": "gin-and-tonic",
+      "recipe_name": "Gin and Tonic",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1436ea86-cca7-4971-ba90-af15eae310f7.png",
+      "source": {
+        "sha256": "474d38ab62445638cf50fe115426360f6528c813af982e81d8cf680ff2679dbe",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2179884,
+        "visual_dhash": "e5cdcd4d4dcd4717"
+      },
+      "original_archive": "gin-and-tonic.png",
+      "reviewer": "Dot",
+      "visual_review": "Tall highball containing transparent tonic, small bubbles, clear ice and one lime wedge.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-gin-and-tonic",
+      "web": {
+        "path": "website/assets/recipes/gin-and-tonic.webp",
+        "sha256": "f7a02daca0896779fb10f50dfc8c62dac5bdaf1c540b9a5bb07e9bb24d9ebe91",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 66534,
+        "visual_dhash": "e5cdcd4d4dcd4717"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-gin-and-tonic.imageset/photo.jpg",
+        "sha256": "fd6bb37309c4159e10bbd13cc1e2d29bb69fb24a0c198497a1645791a6a3d8a4",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 111176,
+        "visual_dhash": "e5cdcd4d4dcd4717"
+      }
+    },
+    "french-connection": {
+      "recipe_id": "french-connection",
+      "recipe_name": "French Connection",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-cb6481a6-d845-4b7c-8d4a-5c2e898d3484.png",
+      "source": {
+        "sha256": "ec8c3b581ae97a2bfe28c1a5cdf1cc4cc39106c051f5a851f708e3152611f94d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2179264,
+        "visual_dhash": "96b28e8fefb6b6b2"
+      },
+      "original_archive": "french-connection.png",
+      "reviewer": "Dot",
+      "visual_review": "Amber cognac-amaretto in a low rocks glass with one large clear cube, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-french-connection",
+      "web": {
+        "path": "website/assets/recipes/french-connection.webp",
+        "sha256": "ba43a58c68201a3127bbc6a2f020ae6ebb8254a5024c604e0d4f1e2fab2663dc",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 66630,
+        "visual_dhash": "96b28e8fefb6b6b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-french-connection.imageset/photo.jpg",
+        "sha256": "b20452d119fd853765bc21dd0942a47576b89388249a8099ad833297030c9236",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 116912,
+        "visual_dhash": "96b28e8fefb6b6b2"
+      }
+    },
+    "godfather": {
+      "recipe_id": "godfather",
+      "recipe_name": "Godfather",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-1d4caa4c-c867-430f-bf7d-e18467bfba39.png",
+      "source": {
+        "sha256": "e3a113da33ea8fd55bdd7066cad8914004ce474681b930f37cfd1ff36e3ac5cf",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1975356,
+        "visual_dhash": "deb69e9686aeb636"
+      },
+      "original_archive": "godfather.png",
+      "reviewer": "Dot",
+      "visual_review": "Distinct squared rocks glass, copper whisky-amaretto color, three ice pieces, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-godfather",
+      "web": {
+        "path": "website/assets/recipes/godfather.webp",
+        "sha256": "5ba69b62b80ff3a538a2ae1984a8ccc6c937e67372b03142c9ffe48690d74b38",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54358,
+        "visual_dhash": "deb69e9686aeb636"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-godfather.imageset/photo.jpg",
+        "sha256": "97859bc3b993e5de2d23cf8885c2e83bf183c5af76bd2ac2068b0a7869f323c3",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 97643,
+        "visual_dhash": "deb69e9686aeb636"
+      }
+    },
+    "rusty-nail": {
+      "recipe_id": "rusty-nail",
+      "recipe_name": "Rusty Nail",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-fe2e89b4-20ee-4e23-a6d9-797a644100df.png",
+      "source": {
+        "sha256": "acb4fada2294e995ec4bdca6a4a3373769d28085530b8d592d92804652e57af1",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2059726,
+        "visual_dhash": "3fb79796e796e676"
+      },
+      "original_archive": "rusty-nail.png",
+      "reviewer": "Dot",
+      "visual_review": "Low round rocks vessel, amber whisky-Drambuie, clear ice and lemon peel twist only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-rusty-nail",
+      "web": {
+        "path": "website/assets/recipes/rusty-nail.webp",
+        "sha256": "336ae9558d05e304eec78676765c544e59a3f3028e262c360d223fb1fbb27d94",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 52470,
+        "visual_dhash": "3fb79696e796e676"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-rusty-nail.imageset/photo.jpg",
+        "sha256": "94bbb77d433d3442f9692a4a0c9dba8816239c5e1ebc552b228a94798a4862cd",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 102651,
+        "visual_dhash": "3fb79797e796e636"
+      }
+    },
+    "kir-royale": {
+      "recipe_id": "kir-royale",
+      "recipe_name": "Kir Royale",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-6ddbfbab-68c3-4a40-979a-cef963a29ba9.png",
+      "source": {
+        "sha256": "4a367b722100398de16e8af082cb3969c88c45642801271b5783dac168bd607e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1783663,
+        "visual_dhash": "cdcde7efafebefcd"
+      },
+      "original_archive": "kir-royale.png",
+      "reviewer": "Dot",
+      "visual_review": "Whole flute of transparent red cassis champagne with bubbles, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-kir-royale",
+      "web": {
+        "path": "website/assets/recipes/kir-royale.webp",
+        "sha256": "90430d399cbc09b270ae237f08c681bab89e4ca7b187ef856bafb7a141653fba",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 35366,
+        "visual_dhash": "cdcde7efafebefcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-kir-royale.imageset/photo.jpg",
+        "sha256": "a267c33b74a60334ef66e1869f2403b1d076b4bd18ded9a8d87a2710614532e7",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 74497,
+        "visual_dhash": "cdcde7efafebcfcd"
+      }
+    },
+    "sea-breeze": {
+      "recipe_id": "sea-breeze",
+      "recipe_name": "Sea Breeze",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-24536e54-7586-43d2-9507-2d80eff0d3cf.png",
+      "source": {
+        "sha256": "7a9cac07c88aa536f079694f27e4589dd336e614eea44561e92fa63dc992f34e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2090140,
+        "visual_dhash": "c6c6cdcdcfcfd4d5"
+      },
+      "original_archive": "sea-breeze.png",
+      "reviewer": "Dot",
+      "visual_review": "Cranberry-grapefruit pink-red highball over ice, one lime wedge.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-sea-breeze",
+      "web": {
+        "path": "website/assets/recipes/sea-breeze.webp",
+        "sha256": "92964e4c3a0aeed6c45680cbd59369a326c7a8c5991197fdb56188b558d3e307",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 55624,
+        "visual_dhash": "c6c6cdcdcfcfd5d5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-sea-breeze.imageset/photo.jpg",
+        "sha256": "d903d1cb6761ea8fbe5fb0840edc48a4f5ee0558ad28a4d67aae944d627bcf04",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 103005,
+        "visual_dhash": "c6c6cdcdcfcfd4d5"
+      }
+    },
+    "cape-codder": {
+      "recipe_id": "cape-codder",
+      "recipe_name": "Cape Codder",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ded55324-ed3e-4824-9e47-fdc6bd1127b6.png",
+      "source": {
+        "sha256": "634dadae62ab02e0d455d045605ffd105386fb04e316cd1f05331813c09366b8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2055311,
+        "visual_dhash": "c6c6d547e7f3c5c5"
+      },
+      "original_archive": "cape-codder.png",
+      "reviewer": "Dot",
+      "visual_review": "Deep ruby cranberry highball, ice, lime wedge only; visibly distinct from pink Sea Breeze.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cape-codder",
+      "web": {
+        "path": "website/assets/recipes/cape-codder.webp",
+        "sha256": "e97f7973b0f04fc4507e5d0043782487d3008190e6545d3fa99a9ce27b237949",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 52672,
+        "visual_dhash": "c4c6d547e7f3c5c5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cape-codder.imageset/photo.jpg",
+        "sha256": "5afd272391b66bf382b1131a86062d1743d03d1407ff367d5d708f336abb8c7c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 97572,
+        "visual_dhash": "c6c6d547e7f3c5c5"
+      }
+    },
+    "greyhound": {
+      "recipe_id": "greyhound",
+      "recipe_name": "Greyhound",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-05c35ae6-e053-43b9-b3a2-829f105219d4.png",
+      "source": {
+        "sha256": "b787f714cd64e66910fda9ed477e529a1a99c4a900cbb9a416deffe060a162cd",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1900965,
+        "visual_dhash": "e5cf4d4d4d4dcd65"
+      },
+      "original_archive": "greyhound.png",
+      "reviewer": "Dot",
+      "visual_review": "Tall highball of cloudy salmon grapefruit juice with ice and one grapefruit half-slice, no salt rim.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-greyhound",
+      "web": {
+        "path": "website/assets/recipes/greyhound.webp",
+        "sha256": "5d3d4d335ece00becd7a38511a2fec684ea469d33b32708fa2e7b5f6c6e4fe6b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 33324,
+        "visual_dhash": "e5cf4d4d4d4dcd65"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-greyhound.imageset/photo.jpg",
+        "sha256": "0356d06a12898a5d9911b5baa18462252eeb065140bc1e64a975bdc13f5171a5",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 75193,
+        "visual_dhash": "e5cfcd4d4d4dcd65"
+      }
+    },
+    "screwdriver": {
+      "recipe_id": "screwdriver",
+      "recipe_name": "Screwdriver",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-0ea87e13-7087-4655-a2b4-005d541ab576.png",
+      "source": {
+        "sha256": "5a157215ddd5aa206fbbdfc772d5f55e5c9ada9c53601e42319c8b8c25041f96",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1895008,
+        "visual_dhash": "254f4d4dcdcfcdf4"
+      },
+      "original_archive": "screwdriver.png",
+      "reviewer": "Dot",
+      "visual_review": "Uniform opaque orange juice in highball, ice, single orange slice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-screwdriver",
+      "web": {
+        "path": "website/assets/recipes/screwdriver.webp",
+        "sha256": "2eaeb06b19e18893653faa52ce6f81483cdee5d5a6f25553e524cd2f9ea009b7",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 35290,
+        "visual_dhash": "254f4d4dcdcfcdf4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-screwdriver.imageset/photo.jpg",
+        "sha256": "b06361407755b99c6f131f64b7670e0e2cd897da67a3ee877e05e2f173333168",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 76659,
+        "visual_dhash": "254f4d4dcdcfcdf4"
+      }
+    },
+    "tequila-sunrise": {
+      "recipe_id": "tequila-sunrise",
+      "recipe_name": "Tequila Sunrise",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ad8e866d-9930-4db8-84a1-a4980a27aa64.png",
+      "source": {
+        "sha256": "fc4c0e638cfdf2b2d54d979c0e4f0b0bc46c504a789a6dbc5b200d14eeec4bd1",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1913098,
+        "visual_dhash": "e5cecf4dcdcfd5df"
+      },
+      "original_archive": "tequila-sunrise.png",
+      "reviewer": "Dot",
+      "visual_review": "Orange highball naturally blending into settling red grenadine at bottom, ice and orange slice only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-tequila-sunrise",
+      "web": {
+        "path": "website/assets/recipes/tequila-sunrise.webp",
+        "sha256": "dd56a7edc28c7e8de107972c70ff8ef6d6af0ef80a3fa52d5b9574a9c67a0600",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39818,
+        "visual_dhash": "e5cecf4dcdcf55df"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-tequila-sunrise.imageset/photo.jpg",
+        "sha256": "265434f48cdb822eac9b525f30cca95511c58fa5d69e001cdadf505450a43c7a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81313,
+        "visual_dhash": "e5cecf4dcdcfd5df"
+      }
+    },
+    "shirley-temple": {
+      "recipe_id": "shirley-temple",
+      "recipe_name": "Shirley Temple",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-897c0482-456e-4993-834f-4f83bdeaf156.png",
+      "source": {
+        "sha256": "12d1b8cc4d2d61d5c1e3229f47643c5762839438b1238c1d752a41a4d84e37ef",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2142626,
+        "visual_dhash": "efcdcdcdcdefe575"
+      },
+      "original_archive": "shirley-temple.png",
+      "reviewer": "Dot",
+      "visual_review": "Sparkling translucent pink-red ginger ale over ice, one cherry, no other garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-shirley-temple",
+      "web": {
+        "path": "website/assets/recipes/shirley-temple.webp",
+        "sha256": "972e47d2359dab39c656e80cc6a386ad5d43313564ca260537d6eda0b015e8aa",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 63180,
+        "visual_dhash": "efcdcdcdcdefe5f5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-shirley-temple.imageset/photo.jpg",
+        "sha256": "e5c4bd26e836bfe342368755bf014d56526a8a2ed1bc00baca85972ee8b17cb1",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 109665,
+        "visual_dhash": "efcdcdcdcdefe575"
+      }
+    },
+    "roy-rogers": {
+      "recipe_id": "roy-rogers",
+      "recipe_name": "Roy Rogers",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e606b54f-f7ec-4b01-802b-29899e2ddd2f.png",
+      "source": {
+        "sha256": "dd6188f270f8435118a835cc3b046b69ffd13a80fb05187a2688a1c9cf911fef",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2100931,
+        "visual_dhash": "f5cdcd8597b3f5d4"
+      },
+      "original_archive": "roy-rogers.png",
+      "reviewer": "Dot",
+      "visual_review": "Dark bubbly cola with ruby highlights over ice, one cherry only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-roy-rogers",
+      "web": {
+        "path": "website/assets/recipes/roy-rogers.webp",
+        "sha256": "985c81809ca01d34500bae7c1885f2ed6b678385e7dbd4312cf338940104f893",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 65404,
+        "visual_dhash": "f5cdcd8597b3f5d4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-roy-rogers.imageset/photo.jpg",
+        "sha256": "2b03d7456bf58d74f192627515b1d56abae5c9f80bf02db022112f17982019d4",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 108496,
+        "visual_dhash": "f5cdcd8597b3f5d4"
+      }
+    },
+    "cucumber-lime-cooler": {
+      "recipe_id": "cucumber-lime-cooler",
+      "recipe_name": "Cucumber Lime Cooler",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-af6b1776-665b-41a4-9cf7-854ab425b8e8.png",
+      "source": {
+        "sha256": "8355bc71d1094b7e3c4d4ee1f579954f33d5cbbc8b01f1e9537b9e720e7d0983",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2172391,
+        "visual_dhash": "c6cecd4d4dcdcdd5"
+      },
+      "original_archive": "cucumber-lime-cooler.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale green carbonated highball with cucumber slices, ice and cucumber rim garnish, no mint.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cucumber-lime-cooler",
+      "web": {
+        "path": "website/assets/recipes/cucumber-lime-cooler.webp",
+        "sha256": "c9a9efc0908df4e53315c67eb90944684859e7633809e7e680eb26490a2533a4",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 55366,
+        "visual_dhash": "c6cecd4d4dcdcdd5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cucumber-lime-cooler.imageset/photo.jpg",
+        "sha256": "05624ac18ecd05ad954a237c2ccb9b8a76cb58ee3cba949e41efa2e06ebac1a2",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 102995,
+        "visual_dhash": "c6cecd4d4dcdcdd5"
+      }
+    },
+    "pineapple-coconut-cooler": {
+      "recipe_id": "pineapple-coconut-cooler",
+      "recipe_name": "Pineapple Coconut Cooler",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-388a277f-c703-40f2-aff3-c6f9ac30e5f7.png",
+      "source": {
+        "sha256": "f7a29759eda59ecd88014f4c81f274f453179b10565aadda4f62123f57d696d4",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1950168,
+        "visual_dhash": "e7cfcd4d4d4dcc75"
+      },
+      "original_archive": "pineapple-coconut-cooler.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale opaque creamy pineapple highball with natural foam and a single pineapple wedge.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-pineapple-coconut-cooler",
+      "web": {
+        "path": "website/assets/recipes/pineapple-coconut-cooler.webp",
+        "sha256": "80a5272aa6592c2c6529fd2a53ae30162b4a5377c30dcdd5f506f07a289fc493",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30896,
+        "visual_dhash": "e7cfcd4d4d4dcc75"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-pineapple-coconut-cooler.imageset/photo.jpg",
+        "sha256": "2e7532ef1005278abd66d96b77cc3dcfcbf33d8ffdd97ea0a2595e1602d6c388",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 72823,
+        "visual_dhash": "e7cfcd4d4d4dcc75"
+      }
+    },
+    "grapefruit-rosemary-fizz": {
+      "recipe_id": "grapefruit-rosemary-fizz",
+      "recipe_name": "Grapefruit Rosemary Fizz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-875e0af7-4537-4ddd-ab88-76fbf4293b8c.png",
+      "source": {
+        "sha256": "f4258c1e1c690387235d09de8265b9ff9719e1a44ea2feef9409c363de0397e0",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2054718,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      },
+      "original_archive": "grapefruit-rosemary-fizz.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale pink grapefruit fizz with natural small bubbles and ice in full highball, rosemary sprig only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-grapefruit-rosemary-fizz",
+      "web": {
+        "path": "website/assets/recipes/grapefruit-rosemary-fizz.webp",
+        "sha256": "805c9b027309278df504596dc71210a571e53739893a9f89d8332756847a509e",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49732,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-grapefruit-rosemary-fizz.imageset/photo.jpg",
+        "sha256": "49fb38e49c3e9c67272ff625366dcddb084b7bc2fcede2a5c91d597f3bfc3741",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 95242,
+        "visual_dhash": "e7cdcd4dcdcdcddc"
+      }
+    },
+    "cranberry-orange-sparkler": {
+      "recipe_id": "cranberry-orange-sparkler",
+      "recipe_name": "Cranberry Orange Sparkler",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca19f1e3-0d43-4be8-9d12-5fa5b8c365cf.png",
+      "source": {
+        "sha256": "0247cdc83a33cfb5204c238f4d9f8be6e4e547a182cc4d5b8bae8d8dfe4745ba",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2023766,
+        "visual_dhash": "e6c65d4dceffcfcd"
+      },
+      "original_archive": "cranberry-orange-sparkler.png",
+      "reviewer": "Dot",
+      "visual_review": "Red-orange sparkling cranberry citrus in a stemmed wine glass; orange segment slice only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cranberry-orange-sparkler",
+      "web": {
+        "path": "website/assets/recipes/cranberry-orange-sparkler.webp",
+        "sha256": "9131cb4098407d0593c76a9c77524af757420dbd5a550ba173917f55482397cb",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 45988,
+        "visual_dhash": "e6c65d4dceffcfcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cranberry-orange-sparkler.imageset/photo.jpg",
+        "sha256": "360a8aeddf4d64fc9b1250ff1c5ed58a104db218dc1707c17762aedc0bc15e7e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 89984,
+        "visual_dhash": "e6c65d4dcef7cfcd"
+      }
+    },
+    "mint-apple-fizz": {
+      "recipe_id": "mint-apple-fizz",
+      "recipe_name": "Mint Apple Fizz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-8cd25a21-98aa-4dfc-9fb1-143b1d7c8ca8.png",
+      "source": {
+        "sha256": "63626fd560ee9acc1187c115f2876fa2ea82c24847f898df394eee96a8c15448",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2029104,
+        "visual_dhash": "2d4dcd4dcdcd4d96"
+      },
+      "original_archive": "mint-apple-fizz.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale golden apple-lime soda fizz, highball ice, listed mint leaves and mint sprig.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mint-apple-fizz",
+      "web": {
+        "path": "website/assets/recipes/mint-apple-fizz.webp",
+        "sha256": "f3e2144164040a55995655d92bf7b5a9a8584f7cce6d9c7249478de03c1711b6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 51386,
+        "visual_dhash": "2dcdcd4dcdcd4d96"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mint-apple-fizz.imageset/photo.jpg",
+        "sha256": "94472d29be0bfbd20d1237207dca90c5c94bd109a79e9732944e89b3c6eb7400",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 92507,
+        "visual_dhash": "2dcdcd4dcdcd4d96"
+      }
+    },
+    "peach-iced-tea": {
+      "recipe_id": "peach-iced-tea",
+      "recipe_name": "Peach Iced Tea",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-f6e43f8f-df26-46dd-9b6a-0636f76bbe9b.png",
+      "source": {
+        "sha256": "6065b6bb8821435a05ef3fe8558b08ce780b1cc54818048168f72bfce8775b18",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964407,
+        "visual_dhash": "e6c6cdcd4d4cddd4"
+      },
+      "original_archive": "peach-iced-tea.png",
+      "reviewer": "Dot",
+      "visual_review": "Amber peach tea with slight fruit opacity over ice in a highball, lemon wheel only.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-peach-iced-tea",
+      "web": {
+        "path": "website/assets/recipes/peach-iced-tea.webp",
+        "sha256": "ef77f36dac7f095bb7a6c545d22d15407c7d8f4da6267cc3d9d2a8ddfd09cf9c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40440,
+        "visual_dhash": "e6c6cdcd8d4dddd4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-peach-iced-tea.imageset/photo.jpg",
+        "sha256": "06e5ebae292316195dc5c7a3adf5e6b3bbfb24692f2151c1fae1d1ec6a6b7500",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81616,
+        "visual_dhash": "e6c6cdcd4d4cddd4"
+      }
+    },
+    "honey-lemon-iced-tea": {
+      "recipe_id": "honey-lemon-iced-tea",
+      "recipe_name": "Honey Lemon Iced Tea",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-9e42a153-8692-4159-9775-297e3c63dab8.png",
+      "source": {
+        "sha256": "c59d651a2cfbbea03e6bf826e650409bc82c59c90005eba9a045ebb886007d2b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2013470,
+        "visual_dhash": "e6c6cdcccdddccc4"
+      },
+      "original_archive": "honey-lemon-iced-tea.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear honey-colored amber tea over ice in highball, single lemon wheel.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-honey-lemon-iced-tea",
+      "web": {
+        "path": "website/assets/recipes/honey-lemon-iced-tea.webp",
+        "sha256": "1fb7f4a371f4098155b9b5ee7dd017c529ab97248a5309eb1fab773a966d7bc9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40828,
+        "visual_dhash": "e6c6cdcdcdddccc4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-honey-lemon-iced-tea.imageset/photo.jpg",
+        "sha256": "14907845e4128a91b0e11d8eb708a8f4d66951a7da3f425e373dc8299c8d0772",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84469,
+        "visual_dhash": "e6c6cdcdcdddcdc5"
+      }
+    },
+    "orange-cold-brew-tonic": {
+      "recipe_id": "orange-cold-brew-tonic",
+      "recipe_name": "Orange Cold Brew Tonic",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-25de9efb-80bf-4c56-a596-47a5e15c8b37.png",
+      "source": {
+        "sha256": "c977a3b01d7533f9914db1d84b3751f17e6f8d30fbb8de4600aa535b2b1f16fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2039598,
+        "visual_dhash": "cdddddddcdcdcdd5"
+      },
+      "original_archive": "orange-cold-brew-tonic.png",
+      "reviewer": "Dot",
+      "visual_review": "Dark coffee and orange tonic gradients naturally mixing over ice in highball, small bubbles and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-orange-cold-brew-tonic",
+      "web": {
+        "path": "website/assets/recipes/orange-cold-brew-tonic.webp",
+        "sha256": "7a8aa65e9584c808b2b2e0a7fa3626fde77c3818a59eb6291b2151f34477bab7",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50872,
+        "visual_dhash": "cddddddd4dcdcdd5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-orange-cold-brew-tonic.imageset/photo.jpg",
+        "sha256": "a0f9b711aaac29e89a18d3de6e6981261c03b59985ba260a3974750300a6beb0",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 94398,
+        "visual_dhash": "cddddddd4dcdcdd5"
+      }
+    },
+    "maple-iced-latte": {
+      "recipe_id": "maple-iced-latte",
+      "recipe_name": "Maple Iced Latte",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-dad11dd6-9236-44b1-b4e1-3031f0d2a007.png",
+      "source": {
+        "sha256": "ad854c7595c26dfe8e32820780cb93a59776e5b5752311b065ef4aba543da91e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1940147,
+        "visual_dhash": "cdcdde5e5ddddcd7"
+      },
+      "original_archive": "maple-iced-latte.png",
+      "reviewer": "Dot",
+      "visual_review": "Creamy tan espresso milk with natural mixing swirls and ice in highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-maple-iced-latte",
+      "web": {
+        "path": "website/assets/recipes/maple-iced-latte.webp",
+        "sha256": "d0d241b607e2a954dfd550bf3848d053c8408b1c068091f0114939e71f7535c9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37090,
+        "visual_dhash": "cdcdde5e5edddcd6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-maple-iced-latte.imageset/photo.jpg",
+        "sha256": "8b6878e5359bda769bfce99854d27efdd9e87fbf9ffd8759139f2c7a3afdf45a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 79613,
+        "visual_dhash": "cdcdde5e5ddddcd6"
+      }
+    },
+    "cinnamon-hot-cocoa": {
+      "recipe_id": "cinnamon-hot-cocoa",
+      "recipe_name": "Cinnamon Hot Cocoa",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-707ed7a3-f25c-49be-844a-c903905b1df5.png",
+      "source": {
+        "sha256": "eec696fd95695db69dca9de051d7c7fcd21ad101addd5460459e62be1dcc2f0a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2160625,
+        "visual_dhash": "cdc6979db1b4b4ba"
+      },
+      "original_archive": "cinnamon-hot-cocoa.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque brown ceramic mug of cocoa with fine cinnamon/cocoa flecks, no added garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-cinnamon-hot-cocoa",
+      "web": {
+        "path": "website/assets/recipes/cinnamon-hot-cocoa.webp",
+        "sha256": "ab8ededba60b56e3443e9935eaa68c091a7cc6a63b88ad9fb5dd763961a0a7d3",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54680,
+        "visual_dhash": "cdc6979db1b4b4b9"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-cinnamon-hot-cocoa.imageset/photo.jpg",
+        "sha256": "5cd5550784eae866a358d597a25f603733f1fcb7ca93ec6c14b307991a18ff7d",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 104265,
+        "visual_dhash": "cdc6979db1b4b4ba"
+      }
+    },
+    "mango-yogurt-smoothie": {
+      "recipe_id": "mango-yogurt-smoothie",
+      "recipe_name": "Mango Yogurt Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-fe64f20b-bbdd-4413-a8cb-a4e011656f28.png",
+      "source": {
+        "sha256": "9c6624da5796cd4cc68e9f3a0e3f24d4c3625cc61f63283948e2795bb4c167f8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2001954,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "original_archive": "mango-yogurt-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque golden mango yogurt blend with realistic thick surface and highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-mango-yogurt-smoothie",
+      "web": {
+        "path": "website/assets/recipes/mango-yogurt-smoothie.webp",
+        "sha256": "106c18fac5d8a1c9f0aab3de3417dc657433b3bfab241c1881f60c7386d94836",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41396,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-mango-yogurt-smoothie.imageset/photo.jpg",
+        "sha256": "a7a141591bd0b15c8cd3c0dbaf2381ba6b9473013106916c998b175d5531db02",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 86408,
+        "visual_dhash": "cdcd1d1dcdcf4cb4"
+      }
+    },
+    "banana-cocoa-shake": {
+      "recipe_id": "banana-cocoa-shake",
+      "recipe_name": "Banana Cocoa Shake",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-e038ac20-280b-48e8-9994-3659ad551b8f.png",
+      "source": {
+        "sha256": "1460e4d71e664b4d2dcbffc54f352f95198918815e66272f10cf49c3b11ef462",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990596,
+        "visual_dhash": "cdcddfdddedfcde4"
+      },
+      "original_archive": "banana-cocoa-shake.png",
+      "reviewer": "Dot",
+      "visual_review": "Cocoa-brown opaque banana milk blend with fine blended foam, highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-banana-cocoa-shake",
+      "web": {
+        "path": "website/assets/recipes/banana-cocoa-shake.webp",
+        "sha256": "95eaa8aacf157217ce6ac0ce72e7b823f2e0de91cc51e3d2c599524c33134607",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42648,
+        "visual_dhash": "cdcddfdddddfcde4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-banana-cocoa-shake.imageset/photo.jpg",
+        "sha256": "41ff9704ee165408afcfa09fba5651cccb8bdb2adbe2b507f6d5cbed0f484957",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90411,
+        "visual_dhash": "cdcddfdddddfcde4"
+      }
+    },
+    "berry-oat-smoothie": {
+      "recipe_id": "berry-oat-smoothie",
+      "recipe_name": "Berry Oat Smoothie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-30e75e81-2585-403b-a28a-105365529379.png",
+      "source": {
+        "sha256": "75c354858e334b315fb8c233551fd9c8b370c4049b70cc79cc6863f8c3fe9aad",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1964731,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      },
+      "original_archive": "berry-oat-smoothie.png",
+      "reviewer": "Dot",
+      "visual_review": "Creamy pink-purple blended berry/oat texture with berry flecks, highball and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-berry-oat-smoothie",
+      "web": {
+        "path": "website/assets/recipes/berry-oat-smoothie.webp",
+        "sha256": "0e77e2c3a0a7c7d67d0201d8e8df1811be401636c98b1125d7c30bbe4b92d969",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42240,
+        "visual_dhash": "cfccdc5cdddbdcf4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-berry-oat-smoothie.imageset/photo.jpg",
+        "sha256": "a12dffad15ea0e38b68a481f5eb4afd71a509c1e1bc395f6d47a4b22c4e13598",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88530,
+        "visual_dhash": "cfccdd5ddedbdcf4"
+      }
+    },
+    "hibiscus-berry-punch": {
+      "recipe_id": "hibiscus-berry-punch",
+      "recipe_name": "Hibiscus Berry Punch",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-99de5a44-021c-4fd5-83bf-06a319a0d3d9.png",
+      "source": {
+        "sha256": "971d9378d2df7c60119717059da0be4768a3cf07c34bc1ce42c190cdde8767e9",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2092963,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "original_archive": "hibiscus-berry-punch.png",
+      "reviewer": "Dot",
+      "visual_review": "Ruby hibiscus-cranberry fizz over ice with fresh berry garnish only, full highball.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-hibiscus-berry-punch",
+      "web": {
+        "path": "website/assets/recipes/hibiscus-berry-punch.webp",
+        "sha256": "9eda05e5237729be78ede8ad490f57d2058afbe7457c453befec235367592247",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 62538,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-hibiscus-berry-punch.imageset/photo.jpg",
+        "sha256": "49989069773b27bed0e5425941963cd0fe76026bd79665e40a1580d9d9ba147c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 106073,
+        "visual_dhash": "dfdfdf5fd7f77727"
+      }
+    },
+    "100-year-old-cigar": {
+      "recipe_id": "100-year-old-cigar",
+      "recipe_name": "100 Year Old Cigar",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-4be443a2-c6b6-463e-b1bc-e8792fb74cf8.png",
+      "source": {
+        "sha256": "bedd841335ddc4f37f3ded0615b59884e8b424d0402ca537d251373ef69140fc",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949434,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      },
+      "original_archive": "100-year-old-cigar.png",
+      "reviewer": "Dot",
+      "visual_review": "Transparent dark amber stirred spirits in full shallow coupe, no garnish nor visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-100-year-old-cigar",
+      "web": {
+        "path": "website/assets/recipes/100-year-old-cigar.webp",
+        "sha256": "7852a108e0d64187ab1d215cf825bc8043c6f3897897ebf93ced179bbe45bd89",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36758,
+        "visual_dhash": "d7b6b6ededefcfc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-100-year-old-cigar.imageset/photo.jpg",
+        "sha256": "61a0e8afdf13dcb2901263e8831494a4437df1ccc444bd8a6329c5af08d07caf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77828,
+        "visual_dhash": "d7b6b7ededefcfc7"
+      }
+    },
+    "1934-cosmo": {
+      "recipe_id": "1934-cosmo",
+      "recipe_name": "1934 Cosmo",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-ca714817-f199-4bb6-a6d8-b9eaab272b49.png",
+      "source": {
+        "sha256": "32a39371a3a9e9cd1a952812556df2e1ba1111f8b8f0552c8718e47be5052016",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2028222,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "original_archive": "1934-cosmo.png",
+      "reviewer": "Dot",
+      "visual_review": "Pink raspberry citrus shaken drink in coupe, no garnish or extra decoration.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-1934-cosmo",
+      "web": {
+        "path": "website/assets/recipes/1934-cosmo.webp",
+        "sha256": "ba50b32802b2ad20c69095c039c34dd8ff7ae2a8861bfebf0212a8f5e425a085",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 45020,
+        "visual_dhash": "dd96874debefcded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-1934-cosmo.imageset/photo.jpg",
+        "sha256": "e9827e7c3eb2e362973d5271e5c2bd3cc86528e628237b0019e3f34ee721465e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90543,
+        "visual_dhash": "dd96874debefcded"
+      }
+    },
+    "20th-century": {
+      "recipe_id": "20th-century",
+      "recipe_name": "20th Century",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-28; generation artifact exec-d769246d-8df2-4a4c-984c-8a76cfcf89e8.png",
+      "source": {
+        "sha256": "cad447e72486f523fa291d68e7c9be353dc910d3db26d9a66b172ab9a342d268",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1949516,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "original_archive": "20th-century.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale straw citrus haze in full tulip-shaped Nick and Nora glass, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-20th-century",
+      "web": {
+        "path": "website/assets/recipes/20th-century.webp",
+        "sha256": "e16cb4422d41e3141202347f7f242790b8263718c21babe241816ebcd1c00b4f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36280,
+        "visual_dhash": "cf86cdcdebefcfcd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-20th-century.imageset/photo.jpg",
+        "sha256": "f09508544dbbfee15defbe72653a9d962886f8928f52eb1ca1b24b9260c926bc",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 78866,
+        "visual_dhash": "cf86cdcdebefcecd"
+      }
+    },
+    "212": {
+      "recipe_id": "212",
+      "recipe_name": "212",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-91dc829e-e651-4ea0-9fe5-11833831bd75.png",
+      "source": {
+        "sha256": "66d4e5b86b6e90f300a841f092471017603b7abc5708874834900d013e1d46bf",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2127498,
+        "visual_dhash": "cdcdcdcdcdccc4d6"
+      },
+      "original_archive": "212.png",
+      "reviewer": "Dot",
+      "visual_review": "Orange-pink grapefruit Aperol highball, plausible ice and gentle carbonation, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-212",
+      "web": {
+        "path": "website/assets/recipes/212.webp",
+        "sha256": "aeaf8b2abf098ceae90168c843b8fa6cd2ed3e331094e2a7b666e2b8cc43e6d8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59178,
+        "visual_dhash": "cfcdcdcdcdccc4d6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-212.imageset/photo.jpg",
+        "sha256": "252a831de5b5c09cf7ea9bffb7d4a1a150068e5b7bee26f58393af9aa160503f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 106013,
+        "visual_dhash": "cdcdcdcdcdccc4d6"
+      }
+    },
+    "2-to-2": {
+      "recipe_id": "2-to-2",
+      "recipe_name": "2 to 2",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2b480a37-3680-435e-b97f-90167897ece8.png",
+      "source": {
+        "sha256": "8ccd4f246de913f9c9d5439bc7420aae9551849201c5326bec85593f829c395a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2060181,
+        "visual_dhash": "d796cdcfefebede5"
+      },
+      "original_archive": "2-to-2.png",
+      "reviewer": "Dot",
+      "visual_review": "Corrected classic straight-sided V-shaped stemmed cocktail glass, red-orange shaken citrus drink, no garnish or ice; explicit shape pilot passes.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-2-to-2",
+      "web": {
+        "path": "website/assets/recipes/2-to-2.webp",
+        "sha256": "c3ffd89295376b3ec089998d4ce0365c0c702665c7da0c8fe7cc28220884f65b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50208,
+        "visual_dhash": "d796cdcfefebede5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-2-to-2.imageset/photo.jpg",
+        "sha256": "6bbaf8d75c621f0a139e7072cc1eb25cebacfa1fa7d51f17e4a8735ce396bb08",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 96324,
+        "visual_dhash": "d796cdefefebede5"
+      }
+    },
+    "21st-and-1-4-century": {
+      "recipe_id": "21st-and-1-4-century",
+      "recipe_name": "21st and 1/4 Century",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2678b08a-dee7-40ff-83fc-c857732f70ec.png",
+      "source": {
+        "sha256": "a5d5ae30d92bd5a499f2be86caa6975410a6113b3eb580cdbc2d91dd81a6cb5e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1990859,
+        "visual_dhash": "9f968ecde8eeccc4"
+      },
+      "original_archive": "21st-and-1-4-century.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale citrus-yellow shaken drink in shallow round coupe, no garnish or added ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-21st-and-1-4-century",
+      "web": {
+        "path": "website/assets/recipes/21st-and-1-4-century.webp",
+        "sha256": "5646ce1ebe58e057eaef4628eeceb0ec71a70fd635b6ee4cbc798e5c36a5a5d2",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42100,
+        "visual_dhash": "9f968ecde8eeccc4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-21st-and-1-4-century.imageset/photo.jpg",
+        "sha256": "4bacc1c3851a3a8e69fdbe394ade84b7f0f6ada7750397a0ab805db686cc5b1b",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 87180,
+        "visual_dhash": "9f968ecde8eeccc4"
+      }
+    },
+    "7-long-years": {
+      "recipe_id": "7-long-years",
+      "recipe_name": "7 Long Years",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-a3b9c7bb-e6d2-43da-93e9-9d3e6a113124.png",
+      "source": {
+        "sha256": "85297cac0cd799cc9cb71c448e01868afba7c71efaec545519372f71dcfe2181",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1917876,
+        "visual_dhash": "d89696968686f636"
+      },
+      "original_archive": "7-long-years.png",
+      "reviewer": "Dot",
+      "visual_review": "Golden opaque pineapple-lime shaken drink with light foam in low rocks tumbler, no invented garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-7-long-years",
+      "web": {
+        "path": "website/assets/recipes/7-long-years.webp",
+        "sha256": "99a6577e2d1eededaeefe3186f354aef1a4d3a7f3ca8427c9f9e6af839409fa1",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39948,
+        "visual_dhash": "d99696968686f636"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-7-long-years.imageset/photo.jpg",
+        "sha256": "5232b5ddb2070c9669da2663ea5edacd68c4a0e9baaeb376f0aa996c17edacdb",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84231,
+        "visual_dhash": "d89696968686f636"
+      }
+    },
+    "8-amaro-sazerac": {
+      "recipe_id": "8-amaro-sazerac",
+      "recipe_name": "8 Amaro Sazerac",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-428e86b2-47bf-4110-ad2d-6cf4291c13d5.png",
+      "source": {
+        "sha256": "9e0fa5517504892a28c5f1c4ad54a62fbb8f11a9dfcc0ab0ff6f3b1fdb13715b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1895462,
+        "visual_dhash": "c69696b2b3f6b7bf"
+      },
+      "original_archive": "8-amaro-sazerac.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear dark red-brown stirred amaro blend in short rocks glass, no garnish or visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-8-amaro-sazerac",
+      "web": {
+        "path": "website/assets/recipes/8-amaro-sazerac.webp",
+        "sha256": "952f16ad3ae7b07953adffbfba77e70f02b4b4aeeeab3b5c7058623f43348e91",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 47762,
+        "visual_dhash": "ca9696b2b3f6b7bf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-8-amaro-sazerac.imageset/photo.jpg",
+        "sha256": "71fae60c743a4ef59dabf301d55bc2f426dbce7f7c3d8515b8c8e4f216a980f6",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 90803,
+        "visual_dhash": "c69696b2b3f6b7bf"
+      }
+    },
+    "a-serious-man": {
+      "recipe_id": "a-serious-man",
+      "recipe_name": "A Serious Man",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-639d51db-66f4-4e60-b8ea-95db4787b96b.png",
+      "source": {
+        "sha256": "871c04b4de408530571018d34f014d58bd9efefe4840874372fb4e4ac3c8253f",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1815671,
+        "visual_dhash": "ddd29696969696f0"
+      },
+      "original_archive": "a-serious-man.png",
+      "reviewer": "Dot",
+      "visual_review": "Translucent golden herb/spirit blend in low rocks tumbler, no garnish or visible ice; color plausible rather than asserted exact.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-a-serious-man",
+      "web": {
+        "path": "website/assets/recipes/a-serious-man.webp",
+        "sha256": "857cf7159d1fae58a1416029bc30782dea723564e09bdf3736966b6e1d2e32dc",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 34686,
+        "visual_dhash": "ddd29696969696f0"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-a-serious-man.imageset/photo.jpg",
+        "sha256": "b21a2338b26f772143534ef8fe9ffbf0bb92b5820ca8ecbf08a1e72326f63437",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 78203,
+        "visual_dhash": "ddd29696969696f0"
+      }
+    },
+    "absent-stars": {
+      "recipe_id": "absent-stars",
+      "recipe_name": "Absent Stars",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-7fe1e7bf-d89e-4798-b28a-1fa185a40a79.png",
+      "source": {
+        "sha256": "2f6163da5dabbeb25b4e1f808225a6462468f37fa563fadb4be290a39a6e227e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2106469,
+        "visual_dhash": "f79696969797b393"
+      },
+      "original_archive": "absent-stars.png",
+      "reviewer": "Dot",
+      "visual_review": "Red-orange Campari citrus drink in rocks glass with plausible ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-absent-stars",
+      "web": {
+        "path": "website/assets/recipes/absent-stars.webp",
+        "sha256": "8cee3b95d0c255dd7c13a51642aea43d66e976530f731b7e441e5e9f341fcb85",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 57680,
+        "visual_dhash": "f79696969797b393"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absent-stars.imageset/photo.jpg",
+        "sha256": "d9a8055a17103b09640e9e2b343d0347a458bdbd9d3e468285821a350636f485",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 104066,
+        "visual_dhash": "779696969797b392"
+      }
+    },
+    "absinthe-colada": {
+      "recipe_id": "absinthe-colada",
+      "recipe_name": "Absinthe Colada",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-51132360-6dba-4f90-b103-579f17fb123a.png",
+      "source": {
+        "sha256": "a316aa7e55f190fa0fa24c9a17006cc14405d5a2172c883d2cd1339fb147a99a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1842535,
+        "visual_dhash": "cccccccccccccccd"
+      },
+      "original_archive": "absinthe-colada.png",
+      "reviewer": "Dot",
+      "visual_review": "Opaque golden pineapple-coconut shaken mixture in curved footed hurricane glass, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-absinthe-colada",
+      "web": {
+        "path": "website/assets/recipes/absinthe-colada.webp",
+        "sha256": "b33932a9a80a6b6c867a30b183bc93762e008654d35ee57e81de1d6e1ab71f17",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 32888,
+        "visual_dhash": "cdcdcccccccccccd"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-colada.imageset/photo.jpg",
+        "sha256": "3d290178064200a8d09980b201545dd684eda31f81b1103bca65dbaa9ba1ebb3",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 74896,
+        "visual_dhash": "cccccccccccccecd"
+      }
+    },
+    "absinthe-frappe": {
+      "recipe_id": "absinthe-frappe",
+      "recipe_name": "Absinthe Frappé",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fb65b225-1dc0-4dc4-9108-e33b2ff44893.png",
+      "source": {
+        "sha256": "9edceb41c1fd50392dcd1e79736f66d018d521632d8c65fe0d2814c076e0f144",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2069623,
+        "visual_dhash": "0dcdcfcdcdcd4d55"
+      },
+      "original_archive": "absinthe-frappe.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale cloudy absinthe soda with plausible louche, ice and bubbles in highball; no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-absinthe-frappe",
+      "web": {
+        "path": "website/assets/recipes/absinthe-frappe.webp",
+        "sha256": "dc734a4a54af705f0e86ffc108de023d8fa4c6672b82cc9fe247f96eb67d9b07",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54818,
+        "visual_dhash": "0dcdcfcdcdcd4d55"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-frappe.imageset/photo.jpg",
+        "sha256": "a06eadd395ca7443f7c7b1a62fd1e20594529f24fc224af6d93c6c49131c4ce9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 100863,
+        "visual_dhash": "0dcdcdcdcdcd4d55"
+      }
+    },
+    "absinthe-old-fashioned": {
+      "recipe_id": "absinthe-old-fashioned",
+      "recipe_name": "Absinthe Old Fashioned",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-5fab62c8-d80e-40fd-806f-5a395b35d1dc.png",
+      "source": {
+        "sha256": "fafb666133e7a8eb8b02cce6e04f539523714286d264225bfaa53976e147f5c3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1874747,
+        "visual_dhash": "dfb69696969696f2"
+      },
+      "original_archive": "absinthe-old-fashioned.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear green-gold absinthe and cordial blend, short rocks glass, no garnish; color plausible rather than asserted exact.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-absinthe-old-fashioned",
+      "web": {
+        "path": "website/assets/recipes/absinthe-old-fashioned.webp",
+        "sha256": "c2e2354cde94df4029eb61a689aa56a41219a905c2501059714182d1f92ff439",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41504,
+        "visual_dhash": "dfb69696969696b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-absinthe-old-fashioned.imageset/photo.jpg",
+        "sha256": "15dd2aaca0f5f50fb7594398c3678cc168a6191f4cf4e000e45b7af378358cf5",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 87750,
+        "visual_dhash": "dfb69696969696f2"
+      }
+    },
+    "adonis": {
+      "recipe_id": "adonis",
+      "recipe_name": "Adonis",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ab4b9fd2-57e0-4a37-a89a-536ecfb27db0.png",
+      "source": {
+        "sha256": "5bf167f27d295bac8cc63241a1bd346054658c4b5ef4073ed9af696d3266cf38",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1870107,
+        "visual_dhash": "ffb6b6edeeee0ecc"
+      },
+      "original_archive": "adonis.png",
+      "reviewer": "Dot",
+      "visual_review": "Clear amber-red fortified wine blend in shallow coupe, no garnish or visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-adonis",
+      "web": {
+        "path": "website/assets/recipes/adonis.webp",
+        "sha256": "e2c2decabe7016488fbceaffd77b10f5bdb56448b67d39bd1911ed1c92276448",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30538,
+        "visual_dhash": "ffb6b6edeeee0ecc"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-adonis.imageset/photo.jpg",
+        "sha256": "ab3b6123c180203ef5d341fb5aee540bfbb4b1f7889a7c7cb0c329934d7b4ad8",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 73597,
+        "visual_dhash": "ffb6b7edeeee0ecc"
+      }
+    },
+    "affinity": {
+      "recipe_id": "affinity",
+      "recipe_name": "Affinity",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-76cba62d-fdc5-4001-b2a3-0304359b1dd3.png",
+      "source": {
+        "sha256": "0914868ac8bbfc1b039a281e1d05f61fb4f394a883f6b884d899f5d623439c55",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1796927,
+        "visual_dhash": "d6f7f5cd0cebedc4"
+      },
+      "original_archive": "affinity.png",
+      "reviewer": "Dot",
+      "visual_review": "Amber red-brown stirred whisky/vermouth blend in explicit straight-sided V cocktail glass, no garnish or ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-affinity",
+      "web": {
+        "path": "website/assets/recipes/affinity.webp",
+        "sha256": "f16a5fccb053018d79c23174abb75277f6a52c74eb623d71e425195ab0b5bfed",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 31694,
+        "visual_dhash": "d6f7f5cd0cebedc4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-affinity.imageset/photo.jpg",
+        "sha256": "5bba1db45bd222d24d099ddaf15a1daa4a9f12f3382df70d1e02735b5a37986e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 69865,
+        "visual_dhash": "d6f7f5cd0cebecc4"
+      }
+    },
+    "after-all-imperial": {
+      "recipe_id": "after-all-imperial",
+      "recipe_name": "After All Imperial",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-9580b219-daa3-4c70-b21b-470c3ae5b046.png",
+      "source": {
+        "sha256": "535360e97427242bd0684eed4e9b7cda6c74114dbef855a1f7e97ac1c418ccad",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1937107,
+        "visual_dhash": "cfcdcdcdcdcfecf4"
+      },
+      "original_archive": "after-all-imperial.png",
+      "reviewer": "Dot",
+      "visual_review": "Warm gold champagne and apple-brandy citrus with natural carbonation in highball, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-after-all-imperial",
+      "web": {
+        "path": "website/assets/recipes/after-all-imperial.webp",
+        "sha256": "9e752922e9d7de086343495508df4f18f977e4ea6932d194638da64a316b3d4d",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37946,
+        "visual_dhash": "cfcdcdcdcdcfecf4"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-after-all-imperial.imageset/photo.jpg",
+        "sha256": "65fb164dc1370be6981fe1a3ea3d4dbac319294b5cfba4efb8cfc112747f386f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83400,
+        "visual_dhash": "cfcdcdcdcdcfecf4"
+      }
+    },
+    "airbag-cocktail": {
+      "recipe_id": "airbag-cocktail",
+      "recipe_name": "Airbag Cocktail",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ee097bd0-2dee-48c0-842b-93f7571acbb0.png",
+      "source": {
+        "sha256": "96b0ff3b8aec2fb4f254293d5d760a6d173dbf09f39f540b2465a5e80111f694",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1895695,
+        "visual_dhash": "e7b7b3efefebc5ed"
+      },
+      "original_archive": "airbag-cocktail.png",
+      "reviewer": "Dot",
+      "visual_review": "Deep brown-red stirred vermouth and spirit mixture in coupe, no garnish or visible ice.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-airbag-cocktail",
+      "web": {
+        "path": "website/assets/recipes/airbag-cocktail.webp",
+        "sha256": "d32f15f5a7f864afcc307f8d8720da381c7b2137e659201c082e8b3a83cbb405",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 41402,
+        "visual_dhash": "e7b7b3efefebc5ed"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airbag-cocktail.imageset/photo.jpg",
+        "sha256": "276736f8386035d4383ec5a8d98b1cf838e81c1a91a078f567fdbf49f7b414de",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 82797,
+        "visual_dhash": "e7b7b3efefebc7ed"
+      }
+    },
+    "airmail": {
+      "recipe_id": "airmail",
+      "recipe_name": "Airmail",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-f8435d5f-fa28-4734-a86a-4b4e362db87c.png",
+      "source": {
+        "sha256": "568957859c8eb5f3ca7b03205a4944c4ad691018ac70d97a42b1d20ae01868a7",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1788016,
+        "visual_dhash": "9696cdcd0febed25"
+      },
+      "original_archive": "airmail.png",
+      "reviewer": "Dot",
+      "visual_review": "Pale golden rum honey lime and sparkling wine in explicit V-shaped stemmed cocktail vessel, natural bubbles, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-airmail",
+      "web": {
+        "path": "website/assets/recipes/airmail.webp",
+        "sha256": "b9447cb3cb75c5ceafc0caf0b16f96e834438e59ff1dbe6358d9deed481cee7f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 32676,
+        "visual_dhash": "9696cdcd0febed25"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-airmail.imageset/photo.jpg",
+        "sha256": "fcc6554a3a457e7b0dda60392a6ddf2fd056169ee90f045060b4ccc0508ab14c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 69982,
+        "visual_dhash": "9696cdcd0febed25"
+      }
+    },
+    "alabama-slammer": {
+      "recipe_id": "alabama-slammer",
+      "recipe_name": "Alabama Slammer",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-f47ca56d-208f-4466-b6a4-c739d3efeff1.png",
+      "source": {
+        "sha256": "f7e49d1f93d47cefcd8768b052478a7d75ef4980fbb1619afc44b572521742d3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1930695,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      },
+      "original_archive": "alabama-slammer.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted highball, orange-red juice and sloe/gin grenadine tone, ice and no garnish; separated framing and cool light.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alabama-slammer",
+      "web": {
+        "path": "website/assets/recipes/alabama-slammer.webp",
+        "sha256": "69ce8c0dbb213579d2ef03e65c58dd8a3fc757214446decd8fb716cfef109187",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39240,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alabama-slammer.imageset/photo.jpg",
+        "sha256": "db9196a29a701b42cf82c9940afef46f42aaf1444307593671bf44ecbd60026a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83690,
+        "visual_dhash": "ffffcdcdeffff8fc"
+      }
+    },
+    "alabazam": {
+      "recipe_id": "alabazam",
+      "recipe_name": "Alabazam",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-44ddde40-31f9-4c65-9699-cdbf9f0c2068.png",
+      "source": {
+        "sha256": "3bbf92c31de6b7f4781549ce3f762a56ec29b78c9587b9a9c19d7a6a6b251748",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2096099,
+        "visual_dhash": "cfcfcccce9eceded"
+      },
+      "original_archive": "alabazam.png",
+      "reviewer": "Dot",
+      "visual_review": "Nick and Nora curved stemmed bowl, amber cognac/citrus and shaken texture, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alabazam",
+      "web": {
+        "path": "website/assets/recipes/alabazam.webp",
+        "sha256": "7bcddb4ca5d2be00f57d28e20a41b55e3d8a0efdcd1b3185c4977aaa1a30bb6e",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49920,
+        "visual_dhash": "cfcfcccce9eceded"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alabazam.imageset/photo.jpg",
+        "sha256": "0721e629e1e8cff1186b7d40b195d4c8e5dad610899f1448af41b373a3ede16b",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 98623,
+        "visual_dhash": "cfcfcccce9eceded"
+      }
+    },
+    "alaska": {
+      "recipe_id": "alaska",
+      "recipe_name": "Alaska",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b7b2b515-750e-4315-88c6-61a0cec2bf77.png",
+      "source": {
+        "sha256": "ac851b72d6251d57d81343729e94a87873361fa6a05354f50bfc6c4df6d4a310",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1995721,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      },
+      "original_archive": "alaska.png",
+      "reviewer": "Dot",
+      "visual_review": "Nick and Nora stemmed glass, pale golden clear gin/Chartreuse and no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alaska",
+      "web": {
+        "path": "website/assets/recipes/alaska.webp",
+        "sha256": "531a71339ad3eb80aa0948d54380fc3d85ec90936963d9a989d060f5a2c82121",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 39714,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alaska.imageset/photo.jpg",
+        "sha256": "063ef43d02911cf1ca1d347f4046222fa28ded617cdb5dcc5c35131d4e5f1edf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81844,
+        "visual_dhash": "d7d6c5efefebcfcf"
+      }
+    },
+    "alchemystique": {
+      "recipe_id": "alchemystique",
+      "recipe_name": "Alchemystique",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-51627076-5cd6-4404-bc51-3ffca28e52d1.png",
+      "source": {
+        "sha256": "8fe977990cd286ae249380c7fbdeb91298b2a978d4eb815bf0c4f2203b9def97",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1886271,
+        "visual_dhash": "ffb6b6b6b3b696d6"
+      },
+      "original_archive": "alchemystique.png",
+      "reviewer": "Dot",
+      "visual_review": "Rocks vessel, dark amber Scotch/amaro and translucent coconut water, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alchemystique",
+      "web": {
+        "path": "website/assets/recipes/alchemystique.webp",
+        "sha256": "da38cdcde7936594a5c8370e3951adce34ccee5da03fc86683e4ced31df16b99",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42418,
+        "visual_dhash": "ffb6b6b6b3b696d2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alchemystique.imageset/photo.jpg",
+        "sha256": "c071182b4465f21d51a4f3d92ea03d1b5a0fd7b4019288305745e76365dccaf7",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85244,
+        "visual_dhash": "ffb6b6b6b3b696d6"
+      }
+    },
+    "alexander": {
+      "recipe_id": "alexander",
+      "recipe_name": "Alexander",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-20b81749-287e-447e-9acd-cbf369cbebff.png",
+      "source": {
+        "sha256": "7223fc0ba1273c81085df33d9ffcaa6a2916bc90f2a3b5bc77dd63bdb2a12d62",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1986293,
+        "visual_dhash": "ce9696cdefefc7cf"
+      },
+      "original_archive": "alexander.png",
+      "reviewer": "Dot",
+      "visual_review": "Shallow coupe, creamy pale brown cacao and cognac, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-alexander",
+      "web": {
+        "path": "website/assets/recipes/alexander.webp",
+        "sha256": "6f710feba06a71dd1fc1d29492a1d03505cf3c543b801b138570877eda053634",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 38188,
+        "visual_dhash": "ce9696cdefeec7cf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-alexander.imageset/photo.jpg",
+        "sha256": "598d2b7d68871ff78e31e735252200e570f70379456dea903caa19e0347c5dfd",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 83262,
+        "visual_dhash": "ce9696cdefefc7cf"
+      }
+    },
+    "algonquin": {
+      "recipe_id": "algonquin",
+      "recipe_name": "Algonquin",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bf0167f0-3d7f-4c42-90ff-83d244134a75.png",
+      "source": {
+        "sha256": "f45cd4446b5f4097bbc9f1da69bb4a486939ac16a987082864d0ba8a1df08292",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1968999,
+        "visual_dhash": "9696cd6d6be9ec84"
+      },
+      "original_archive": "algonquin.png",
+      "reviewer": "Dot",
+      "visual_review": "Straight-sided V-shaped cocktail glass, golden amber rye and pineapple, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-algonquin",
+      "web": {
+        "path": "website/assets/recipes/algonquin.webp",
+        "sha256": "653f252c2c24c21b62c414df26ec04121a5cbf9d3941bc8d3380e600baf06277",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40520,
+        "visual_dhash": "9696cd6d6be9ec84"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-algonquin.imageset/photo.jpg",
+        "sha256": "55ada8adebbac97814cfb6a45eca2ab8002b93aded1c7aa60e5014be1aad4faf",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 81157,
+        "visual_dhash": "9696cd6d6bc9ec84"
+      }
+    },
+    "amalfi-frappe": {
+      "recipe_id": "amalfi-frappe",
+      "recipe_name": "Amalfi Frappe",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ed9d07d4-2a78-4a53-b50b-0f4d1eb42625.png",
+      "source": {
+        "sha256": "84e4f516c6fbf269fff75b7b5da1d3b17fefc387bdb9c2a80a06ca78006409fb",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1873860,
+        "visual_dhash": "d6cccdcdcdcdcde5"
+      },
+      "original_archive": "amalfi-frappe.png",
+      "reviewer": "Dot",
+      "visual_review": "Highball, pale yellow citrus and liqueurs, ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amalfi-frappe",
+      "web": {
+        "path": "website/assets/recipes/amalfi-frappe.webp",
+        "sha256": "8eb12210caa335d9fe151e22a2a4c7b32df299d227476d6b30f1d6128ea5c08c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 34288,
+        "visual_dhash": "d6cdcdcdcdcdcde5"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amalfi-frappe.imageset/photo.jpg",
+        "sha256": "9f529d3287b983bb834fe3849484f1cca657673e5fddeea328a41e617d961b70",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 75833,
+        "visual_dhash": "d6cccdcdcdcdcde5"
+      }
+    },
+    "amaretto-sour-jeffrey-morgenthaler": {
+      "recipe_id": "amaretto-sour-jeffrey-morgenthaler",
+      "recipe_name": "Amaretto Sour (Jeffrey Morgenthaler)",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-283d2eb9-cdfd-4392-861f-6a3214f1c946.png",
+      "source": {
+        "sha256": "9f5d539b4cf5a4fa48f95282ad2d1e1002d5477b7f5d9691dec3e3e44a89b369",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2110717,
+        "visual_dhash": "cd968686c68696b2"
+      },
+      "original_archive": "amaretto-sour-jeffrey-morgenthaler.png",
+      "reviewer": "Dot",
+      "visual_review": "Rocks, pale tan amaretto/whiskey and optional egg-white foam, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amaretto-sour-jeffrey-morgenthaler",
+      "web": {
+        "path": "website/assets/recipes/amaretto-sour-jeffrey-morgenthaler.webp",
+        "sha256": "ed75498675da22fad1bbcc2ef98fde8f3f1868d2425fdf10628fc2eff6f72412",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49702,
+        "visual_dhash": "cd968686c68696b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaretto-sour-jeffrey-morgenthaler.imageset/photo.jpg",
+        "sha256": "82578678dcac1246647dd1e3b486e7ac08ed4df7c8097979cf7678d8c12d758f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 99526,
+        "visual_dhash": "cc968686c68696b2"
+      }
+    },
+    "amari-palmer": {
+      "recipe_id": "amari-palmer",
+      "recipe_name": "Amari Palmer",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2d5b49da-98cc-4fb7-9bf5-f372d3839b75.png",
+      "source": {
+        "sha256": "94cf60ed5bbf6bc9dac937716ae111b2a79abad097e0a889d72660c73e759b2d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1968460,
+        "visual_dhash": "0f4d4ccc84d45d5d"
+      },
+      "original_archive": "amari-palmer.png",
+      "reviewer": "Dot",
+      "visual_review": "Plain highball, deep tea-like amber amaro and soda bubbles over ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amari-palmer",
+      "web": {
+        "path": "website/assets/recipes/amari-palmer.webp",
+        "sha256": "30c973b128f9ab1d7debbda09c0b48b56c8ec6a42c4a765e5206604c398b72cf",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 46134,
+        "visual_dhash": "0f4d4ccc84d45d5d"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amari-palmer.imageset/photo.jpg",
+        "sha256": "ca1a185e78de165dc026732c658c391bb8b0ca61b0971f4198fdbc3a4446d0ab",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 91923,
+        "visual_dhash": "0f0d4ccc84d45d5d"
+      }
+    },
+    "amaro-highball": {
+      "recipe_id": "amaro-highball",
+      "recipe_name": "Amaro Highball",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b374102e-24f7-40bf-b920-0a6799ff52c1.png",
+      "source": {
+        "sha256": "01eeb581796365b00279f86975f53fa030d251faaa337720abe15131f5f0b4a8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2045843,
+        "visual_dhash": "cfcdcdcdcfdfe4b7"
+      },
+      "original_archive": "amaro-highball.png",
+      "reviewer": "Dot",
+      "visual_review": "Ridged highball, amber citrus amaro and mezcal, carbonation and ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amaro-highball",
+      "web": {
+        "path": "website/assets/recipes/amaro-highball.webp",
+        "sha256": "bb3c61e319eb0e8ba3cef4899a9ff77a3d4d716eb6d2d3740b125ae2534c19e1",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 47738,
+        "visual_dhash": "cfcdcdcdcfdfe4b7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amaro-highball.imageset/photo.jpg",
+        "sha256": "4d056c47651307e831d5c7d8a3b46b29038d57639f51afe4eb7be919b3f0160a",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 92524,
+        "visual_dhash": "cdcdcdcdcfdfe4b7"
+      }
+    },
+    "amoxicillin": {
+      "recipe_id": "amoxicillin",
+      "recipe_name": "Amoxicillin",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-0e4d3c52-460a-4518-a865-deaf94f9bb8e.png",
+      "source": {
+        "sha256": "d83feae1fa6102506b854198b742affb758a077bae6d148322b3d3d16d43eb02",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2042919,
+        "visual_dhash": "f08e9696969e9606"
+      },
+      "original_archive": "amoxicillin.png",
+      "reviewer": "Dot",
+      "visual_review": "Faceted rocks glass, cloudy golden Scotch Chartreuse ginger lemon, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-amoxicillin",
+      "web": {
+        "path": "website/assets/recipes/amoxicillin.webp",
+        "sha256": "d13052abe4698279f4148232d247d068cee38afbf1200b92afd487bf353a5d2d",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 53516,
+        "visual_dhash": "f08e9696969e9602"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-amoxicillin.imageset/photo.jpg",
+        "sha256": "57ba57fddd3663cba554f897cc11d19d7aedf3d8790bea860a70171d84b04c67",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 101784,
+        "visual_dhash": "f08e9696969e9606"
+      }
+    },
+    "ancho-problem": {
+      "recipe_id": "ancho-problem",
+      "recipe_name": "Ancho Problem",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fb47166c-e17c-4ab7-940c-e9e2d829267e.png",
+      "source": {
+        "sha256": "b4ecf4da58aaea688bc1af75ce26d4c6d2fa2a0e10576498009fdba86ac9cdce",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2010109,
+        "visual_dhash": "c7969eccefefefc6"
+      },
+      "original_archive": "ancho-problem.png",
+      "reviewer": "Dot",
+      "visual_review": "Shallow coupe, amber-orange ancho liqueur and lime, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-ancho-problem",
+      "web": {
+        "path": "website/assets/recipes/ancho-problem.webp",
+        "sha256": "be69793514fffdd487df72da43b308bb68046cee94084b8a2592e31458eaa973",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 53680,
+        "visual_dhash": "d7969eccefefefc6"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-ancho-problem.imageset/photo.jpg",
+        "sha256": "421c013d317b64b6236787700a1a5c703eb0cf8b60942e0fc29cb04923a0baf9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 100125,
+        "visual_dhash": "c7969eccefefefc6"
+      }
+    },
+    "andalusian-buck": {
+      "recipe_id": "andalusian-buck",
+      "recipe_name": "Andalusian Buck",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-7e7655d1-8faf-4296-a6df-e9c71b0121b0.png",
+      "source": {
+        "sha256": "e8c9673e4b1dda1fcf044ef5fe7a6b5f49b7c73e6d5a06cb646d35de82c07c5e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2128129,
+        "visual_dhash": "dfcdcd4dcdcdcdc7"
+      },
+      "original_archive": "andalusian-buck.png",
+      "reviewer": "Dot",
+      "visual_review": "Tapered highball, pale sherry ginger beer tone, bubbles and ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-andalusian-buck",
+      "web": {
+        "path": "website/assets/recipes/andalusian-buck.webp",
+        "sha256": "b6765d3c5f51a74db949de94d7b16a5beaf0020a5d14f6d78b205d964ddece5b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59174,
+        "visual_dhash": "cfcdcd4dcdcdcdd7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-andalusian-buck.imageset/photo.jpg",
+        "sha256": "882bfb8b4bf706348033cacca600ee9ef0fba5f7ad80aefdc2416ff75b4c920e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 107513,
+        "visual_dhash": "dfcdcd4dcdcdcdc7"
+      }
+    },
+    "angel-face": {
+      "recipe_id": "angel-face",
+      "recipe_name": "Angel Face",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-0110fcc6-c085-4bfe-9d64-1b82c6a9f3be.png",
+      "source": {
+        "sha256": "b221089aa11799c45f5fb9e7e19a1182fe59f7650e8f76422655353c93da4d03",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1795742,
+        "visual_dhash": "fbd7c5edebebcdef"
+      },
+      "original_archive": "angel-face.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded Nick and Nora, clear amber apple/apricot brandy and gin, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-angel-face",
+      "web": {
+        "path": "website/assets/recipes/angel-face.webp",
+        "sha256": "8056cc1dce9caf9de0a47fa444888f107d95d987528972117478128ed424e861",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 26806,
+        "visual_dhash": "fbd7c5edebebcdef"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-angel-face.imageset/photo.jpg",
+        "sha256": "74eca4d11644229fd5a6e50bfef3bccfcd9ee9dbc84f667df43e223f15af9e57",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 64492,
+        "visual_dhash": "fbd7c5edebebcdef"
+      }
+    },
+    "angie": {
+      "recipe_id": "angie",
+      "recipe_name": "Angie",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-d6d89655-9c50-44f0-ae78-f1a4d031f39e.png",
+      "source": {
+        "sha256": "f5ed4adb9a601bccb33cdaba0bb18f0999c36a26a117fc9e8ef1217805639586",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1805959,
+        "visual_dhash": "e7cfcdcdef6f6f4f"
+      },
+      "original_archive": "angie.png",
+      "reviewer": "Dot",
+      "visual_review": "Small rounded Nick and Nora, cloudy yellow passionfruit and lemon, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-angie",
+      "web": {
+        "path": "website/assets/recipes/angie.webp",
+        "sha256": "62d8f3542043ffa0fdcfd7b515dca2611e02cd1cb49c444c1cf2b3d600d9bdd2",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30748,
+        "visual_dhash": "e7cfcdcdef6f6f4f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-angie.imageset/photo.jpg",
+        "sha256": "975dc9cdbaadb1ba765d3a4016e9c0ec980f4769bd573b0ae9311e9db638e0fe",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 67582,
+        "visual_dhash": "a7cfcdcdef6f6f4d"
+      }
+    },
+    "annas-revenge": {
+      "recipe_id": "annas-revenge",
+      "recipe_name": "Anna’s Revenge",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ba159526-4494-4077-8325-6ad66b3d872f.png",
+      "source": {
+        "sha256": "47de222c50a76aa9bff9c0f040f85861c9c068a41cf87e0c279b28db25d10f3a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1919413,
+        "visual_dhash": "4086968c08080808"
+      },
+      "original_archive": "annas-revenge.png",
+      "reviewer": "Dot",
+      "visual_review": "Broad rounded coupe, golden citrus amaro and Strega, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-annas-revenge",
+      "web": {
+        "path": "website/assets/recipes/annas-revenge.webp",
+        "sha256": "41b79e986e5a6dd898e8ef89362ef45a34dcf31163736db3c8d8b82f01bd2f24",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40520,
+        "visual_dhash": "4086968c08080808"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-annas-revenge.imageset/photo.jpg",
+        "sha256": "fc2e9da81b40039e8d1baf1c79412cb2519d8d04b0565587c90c791d70f58494",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 84715,
+        "visual_dhash": "4086968c08080808"
+      }
+    },
+    "apapacho-cafe": {
+      "recipe_id": "apapacho-cafe",
+      "recipe_name": "Apapacho Café",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-2f62b0a4-ae5e-4309-9307-131de7d8192d.png",
+      "source": {
+        "sha256": "c178d08dbbd463ff18330c47e1d9166c615391005f697b2e6f0a2f1b11275fc3",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2027332,
+        "visual_dhash": "9c2c8cc890909098"
+      },
+      "original_archive": "apapacho-cafe.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded shallow coupe, opaque coffee and cream, no garnish, full glass.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apapacho-cafe",
+      "web": {
+        "path": "website/assets/recipes/apapacho-cafe.webp",
+        "sha256": "89c6b0da85f15b8bbe5d75f09e74a653882aa6143dc8bbf7c25646502409f0b1",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 43712,
+        "visual_dhash": "9c2c8cc8d0909098"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apapacho-cafe.imageset/photo.jpg",
+        "sha256": "237e7c14d21b96bf30664156a108280b0f3a2857af7db60a5f1a52f0f793f32f",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 93527,
+        "visual_dhash": "9c2c8cc890909098"
+      }
+    },
+    "apb-melrose-gin-tonic": {
+      "recipe_id": "apb-melrose-gin-tonic",
+      "recipe_name": "APB Melrose Gin & Tonic",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-739409ff-f550-4afd-a482-e9fb9558d6eb.png",
+      "source": {
+        "sha256": "2f11181bf124dd92656473dd9392256670d411ce1580631f3cd89c85f8a3e70e",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1976379,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      },
+      "original_archive": "apb-melrose-gin-tonic.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted highball, pale cloudy citrus, tonic bubbles/ice, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apb-melrose-gin-tonic",
+      "web": {
+        "path": "website/assets/recipes/apb-melrose-gin-tonic.webp",
+        "sha256": "5cfc1521f7b4edfbaa11d6bf3db56d2d464f17cce50f58ac48d4aff8ae514ef6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 42872,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apb-melrose-gin-tonic.imageset/photo.jpg",
+        "sha256": "96429dbd854894432fd1d0596563f51de5d829525167c09b07bfb5fd7cab5074",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 85938,
+        "visual_dhash": "7f4d4c4c4c4c4d57"
+      }
+    },
+    "apero-spritz": {
+      "recipe_id": "apero-spritz",
+      "recipe_name": "Apèro Spritz",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-c948c223-963a-4a1f-9644-451842c35dae.png",
+      "source": {
+        "sha256": "8281d31d131d411a016b494bea92db5c349db946e310d05717f11643ced2d21a",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1940856,
+        "visual_dhash": "4416060c08604848"
+      },
+      "original_archive": "apero-spritz.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded wine glass, orange-red bubbly mixed Aperol/prosecco, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apero-spritz",
+      "web": {
+        "path": "website/assets/recipes/apero-spritz.webp",
+        "sha256": "f99c4e5e1363bc851c7834812ad0cf2a3186c8dcd3686026929566e4cfc80c6b",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 44732,
+        "visual_dhash": "4416060c08604848"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apero-spritz.imageset/photo.jpg",
+        "sha256": "bf51bdaf9ea7166354550a8eef8c984c46775b0119501d0a48ac1814eb74b0ec",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 88234,
+        "visual_dhash": "4416060c08c0c848"
+      }
+    },
+    "appetizer-a-litalienne": {
+      "recipe_id": "appetizer-a-litalienne",
+      "recipe_name": "Appetizer à l’Italienne",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-04c9b28a-b5db-47c4-aabb-bd5506b70d9c.png",
+      "source": {
+        "sha256": "286df8bb80439e51b06f31d2e91e1d38fc807a886fe4bd55d24c7e637968ed05",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1904722,
+        "visual_dhash": "e8cbdba5e5762626"
+      },
+      "original_archive": "appetizer-a-litalienne.png",
+      "reviewer": "Dot",
+      "visual_review": "Small Nick & Nora, translucent deep vermouth/Fernet brown, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-appetizer-a-litalienne",
+      "web": {
+        "path": "website/assets/recipes/appetizer-a-litalienne.webp",
+        "sha256": "64c4bf34f2c6fa66a7141d86cf5ab37a4adbf66ee86b5ca4352b7ed1486a11e3",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 37922,
+        "visual_dhash": "e8cbdbe7e5762626"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-appetizer-a-litalienne.imageset/photo.jpg",
+        "sha256": "1c4c972e9f8945cfd11240830edfc1a9e7d1326717a115e23550579155736b0e",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77551,
+        "visual_dhash": "e8cbdae5e5762626"
+      }
+    },
+    "apple-amaretto-sour": {
+      "recipe_id": "apple-amaretto-sour",
+      "recipe_name": "Apple Amaretto Sour",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-d9e654de-c2c2-41ed-8421-f767b4dd169a.png",
+      "source": {
+        "sha256": "9df892e3a46724e7f0b82398be58b328cff0a5c311ae0eae10d57546b12bf404",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2180604,
+        "visual_dhash": "efce968616960e2d"
+      },
+      "original_archive": "apple-amaretto-sour.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded faceted rocks, pale amber citrus with optional egg-white foam, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-amaretto-sour",
+      "web": {
+        "path": "website/assets/recipes/apple-amaretto-sour.webp",
+        "sha256": "ed451466088873618c9d40ae354b2c24a4939a8ad01ba982feb4691a1859ba01",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 59926,
+        "visual_dhash": "efce968616960e2d"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-amaretto-sour.imageset/photo.jpg",
+        "sha256": "47e04805d573acbe2d5e13139e7bdc92ae3d0153734dd20aea1c714e417ff7e9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 113133,
+        "visual_dhash": "efce968616960e2d"
+      }
+    },
+    "apple-kickin": {
+      "recipe_id": "apple-kickin",
+      "recipe_name": "Apple Kickin'",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-b30d6792-7681-4f10-b891-abc58c2e2a49.png",
+      "source": {
+        "sha256": "d29eb1a37fbc3a7b86cb3c691ad11cb050265439f5fe879d2ed126e64f26f2f8",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2008473,
+        "visual_dhash": "b7b7af8ff7e36633"
+      },
+      "original_archive": "apple-kickin.png",
+      "reviewer": "Dot",
+      "visual_review": "Smooth broad rocks, clear amber-brown whisky/brandy, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-kickin",
+      "web": {
+        "path": "website/assets/recipes/apple-kickin.webp",
+        "sha256": "d9f3af42f44999e15dd9b31539236f5cde75229c0e8ababa37c0947a7a2726c6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 54316,
+        "visual_dhash": "b7b7af8ef7e36633"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-kickin.imageset/photo.jpg",
+        "sha256": "ec6ad1781332c216c6d97b9939f4b529471f65c4ec571616b5c1593cdda7e4de",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 102850,
+        "visual_dhash": "b7b7af8ff7e36633"
+      }
+    },
+    "apple-pop": {
+      "recipe_id": "apple-pop",
+      "recipe_name": "Apple Pop",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bee44972-bf57-4d8b-8167-d3f0a09765cb.png",
+      "source": {
+        "sha256": "3d8bbd4e5fe9c0e7fd9fda86a427d16febe8c3e5528c137cd69e59693731b6fa",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2103149,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      },
+      "original_archive": "apple-pop.png",
+      "reviewer": "Dot",
+      "visual_review": "Straight tall highball, light gold carbonated apple-celery drink, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apple-pop",
+      "web": {
+        "path": "website/assets/recipes/apple-pop.webp",
+        "sha256": "5369bf1ea982c4099d0509e37d31ba097c49f62426ff200e30877ebe223c7873",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 50976,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apple-pop.imageset/photo.jpg",
+        "sha256": "67fa2161a6b7554aef336d2e4cfd760d549f0b717f21392fa86472fbb46e4d84",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 96247,
+        "visual_dhash": "ebe7e6e6e626a68a"
+      }
+    },
+    "apples-all-the-way-down": {
+      "recipe_id": "apples-all-the-way-down",
+      "recipe_name": "Apples All the Way Down",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-173b2bf5-645e-4857-a8ba-809142ba4484.png",
+      "source": {
+        "sha256": "a6cc09cab5dca6203fac2fcc897dae825bc2f673b66894f2aad014995713a6e5",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2038631,
+        "visual_dhash": "cccd4f4f5f574514"
+      },
+      "original_archive": "apples-all-the-way-down.png",
+      "reviewer": "Dot",
+      "visual_review": "Faceted highball, mixed red-amber cider/grenadine, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apples-all-the-way-down",
+      "web": {
+        "path": "website/assets/recipes/apples-all-the-way-down.webp",
+        "sha256": "6f6afe751ca80491c412ff2ce5804a04a470fbfaeaee12bf03b85e3a94c18cef",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 43536,
+        "visual_dhash": "cecc4f4fdf574554"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apples-all-the-way-down.imageset/photo.jpg",
+        "sha256": "dcd9e30fe85b0317af369c75f91de9954a512bd7b7ed1944f9433c0db810b2d7",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 89900,
+        "visual_dhash": "cccd4d4f5f574514"
+      }
+    },
+    "apricot-and-coffee-highball": {
+      "recipe_id": "apricot-and-coffee-highball",
+      "recipe_name": "Apricot and Coffee Highball",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bf826bd2-6666-4d59-a30f-f897ad582d2d.png",
+      "source": {
+        "sha256": "8e23525c311b39fcd198104be3aefdc9d86dd226433ca7fa32df82139ff0f651",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2210834,
+        "visual_dhash": "131311e5c64e1b1b"
+      },
+      "original_archive": "apricot-and-coffee-highball.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted highball, dark amber whisky and coffee with bubbles, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-apricot-and-coffee-highball",
+      "web": {
+        "path": "website/assets/recipes/apricot-and-coffee-highball.webp",
+        "sha256": "31ddf36e97032ea59f289459c107134513d7bc32db40dd6ee95665d85cc7e359",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 74994,
+        "visual_dhash": "131311e5c64e1b1b"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-apricot-and-coffee-highball.imageset/photo.jpg",
+        "sha256": "96189f984573d8ec8d5bb1f8fbecbf08cad524383e78d96c97c9a7cfd4d0d892",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 126448,
+        "visual_dhash": "131311e5c64f1b1b"
+      }
+    },
+    "army-navy": {
+      "recipe_id": "army-navy",
+      "recipe_name": "Army & Navy",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-56b53b08-0818-4223-abad-002a2703eebf.png",
+      "source": {
+        "sha256": "69de0aa94f13b1a6340f01f2528377ba7b1728be27b455a8b5731648ae3f7838",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1925391,
+        "visual_dhash": "8806460420444c80"
+      },
+      "original_archive": "army-navy.png",
+      "reviewer": "Dot",
+      "visual_review": "Shallow coupe, cloudy pale citrus and orgeat, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-army-navy",
+      "web": {
+        "path": "website/assets/recipes/army-navy.webp",
+        "sha256": "40be1ac107da42efd8339de155558bf3d5d6b109dc260cec2811702f237e58e8",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 33486,
+        "visual_dhash": "8806460420444c80"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-army-navy.imageset/photo.jpg",
+        "sha256": "829cdbcac1e1471512b30ef6202e3a2b1c3312309174e86cb7e4b981dd972c95",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 77371,
+        "visual_dhash": "8806460420444c80"
+      }
+    },
+    "arsenic-and-old-lace": {
+      "recipe_id": "arsenic-and-old-lace",
+      "recipe_name": "Arsenic and Old Lace",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-187fd6c7-8998-4862-9ee2-14749d05d516.png",
+      "source": {
+        "sha256": "42d1de2f2c9db52143b9c54d805be1a274593f972cddaa8f7698678e55d2b48b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1893703,
+        "visual_dhash": "0810960c08080808"
+      },
+      "original_archive": "arsenic-and-old-lace.png",
+      "reviewer": "Dot",
+      "visual_review": "Rounded coupe with pale violet drink matching crème de violette, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-arsenic-and-old-lace",
+      "web": {
+        "path": "website/assets/recipes/arsenic-and-old-lace.webp",
+        "sha256": "893397af32a4c81e5f2241fd48488670b3506bdcf12a4589b1d40f4bb3d115d6",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 30536,
+        "visual_dhash": "0014960c08080808"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-arsenic-and-old-lace.imageset/photo.jpg",
+        "sha256": "5dfd7ad41c11cf72dc4959175c997b757d97d768d16831f77524eee34d9ad395",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 71128,
+        "visual_dhash": "0014960c08080808"
+      }
+    },
+    "art-of-choke": {
+      "recipe_id": "art-of-choke",
+      "recipe_name": "Art of Choke",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-bfe6a24b-d0de-4913-951a-dcd171e0017c.png",
+      "source": {
+        "sha256": "2979248027812b117909c81b84e370c07fc1bee588987a6f2688ccc6a1351a9b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2006019,
+        "visual_dhash": "0717137971f6f6bf"
+      },
+      "original_archive": "art-of-choke.png",
+      "reviewer": "Dot",
+      "visual_review": "Faceted rocks, dark olive brown liquid and muddled mint fragments consistent with method, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-art-of-choke",
+      "web": {
+        "path": "website/assets/recipes/art-of-choke.webp",
+        "sha256": "3fcd2051221e9f95a48a279e3ad84a7299a18efab7371da1390e4c1e8d92329c",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49604,
+        "visual_dhash": "0717137971f6f69f"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-art-of-choke.imageset/photo.jpg",
+        "sha256": "f1b387df622908b33fa201f033e6a41da732f12b4dfad12c562909e54d8bb5b0",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 98067,
+        "visual_dhash": "0717127971f6f6bf"
+      }
+    },
+    "artichoke-hold": {
+      "recipe_id": "artichoke-hold",
+      "recipe_name": "Artichoke Hold",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-fbf70251-eab3-4f56-897d-e28fad168d79.png",
+      "source": {
+        "sha256": "c548d93bb51206e970499a35b6e9b77b1e7777aeca089b204ed762fdc8b4b82b",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1886922,
+        "visual_dhash": "001296969e92b2b2"
+      },
+      "original_archive": "artichoke-hold.png",
+      "reviewer": "Dot",
+      "visual_review": "Broad smooth rocks, cloudy tawny citrus and Cynar, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-artichoke-hold",
+      "web": {
+        "path": "website/assets/recipes/artichoke-hold.webp",
+        "sha256": "742478d6d16befabee423cf5d5bee38324e8c22faa5de68c8113d1c723745177",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 36412,
+        "visual_dhash": "801296969e92b2b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-artichoke-hold.imageset/photo.jpg",
+        "sha256": "d4d86e88e49664b1cf7b58976e2236fee19d76aaa71122e7e63b9c2420e4d35b",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 80212,
+        "visual_dhash": "001296969e92b2b2"
+      }
+    },
+    "aspen-crud": {
+      "recipe_id": "aspen-crud",
+      "recipe_name": "Aspen Crud",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-eb99f8a3-c856-49cc-a5d3-b78c7fdda8fb.png",
+      "source": {
+        "sha256": "45ad27e466c75d409878f9a73baf515bdc4e7f90d8ea8ab0413807d8c5303a80",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2007391,
+        "visual_dhash": "fccbcfcfcfcbdbdf"
+      },
+      "original_archive": "aspen-crud.png",
+      "reviewer": "Dot",
+      "visual_review": "Fluted rocks, opaque blended ice cream texture and pale cream color, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-aspen-crud",
+      "web": {
+        "path": "website/assets/recipes/aspen-crud.webp",
+        "sha256": "58c96ab5445d983f480dffb54589a142b74f77dff0cb77f06f77e4edb9cf8e93",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 49266,
+        "visual_dhash": "fdcbcfcfcfcbdbdf"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-aspen-crud.imageset/photo.jpg",
+        "sha256": "5da5d6e00c9a263022981dea5cc0aec4203e79fb7d7c8d965d06a8223773b678",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 95152,
+        "visual_dhash": "fccbcfcfcfcbdbdf"
+      }
+    },
+    "assunta": {
+      "recipe_id": "assunta",
+      "recipe_name": "Assunta",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-59f48e7f-8e16-4679-9561-c2776e949a59.png",
+      "source": {
+        "sha256": "c6ca7696f7cb424155ec53da9fed31d0d4ba3a5bca092813be06c891bb0a3aa4",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2080181,
+        "visual_dhash": "cdcd4d4dcdcd4c16"
+      },
+      "original_archive": "assunta.png",
+      "reviewer": "Dot",
+      "visual_review": "Tall clear highball, hazy amber citrus and ginger beer, no garnish.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-assunta",
+      "web": {
+        "path": "website/assets/recipes/assunta.webp",
+        "sha256": "7312d950f86c6144e342b7ac045f5e595ac5bca13c70fae0b6b9c4978b06e0a0",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 55944,
+        "visual_dhash": "cdcd4d4dcdcd4c16"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-assunta.imageset/photo.jpg",
+        "sha256": "41d9abbc2cbab3354b81f91cfab51ebc713c2e35d26d94fe307eeb3a3367c063",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 102207,
+        "visual_dhash": "cdcd4d4dcdcd4c16"
+      }
+    },
+    "archangel": {
+      "recipe_id": "archangel",
+      "recipe_name": "Archangel",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-886cffe7-d651-454c-a509-cd974f5cabb6.png",
+      "source": {
+        "sha256": "55881fbcc1bfa5cd159cf7ffcf53194fc9878e4bfa0efed73e927c6a0de2ab5d",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1818215,
+        "visual_dhash": "0414100000000008"
+      },
+      "original_archive": "archangel.png",
+      "reviewer": "Dot",
+      "visual_review": "Original reviewed: translucent orange in a wine glass with full stem, no visible cucumber or unsupported garnish or ice; unique cool side lighting.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-archangel",
+      "web": {
+        "path": "website/assets/recipes/archangel.webp",
+        "sha256": "0ad2471e4baaaf1c2e7a1d9a2dca765c2adcc9892cf3a3792dad20c326352cd9",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 31478,
+        "visual_dhash": "0414100000000008"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-archangel.imageset/photo.jpg",
+        "sha256": "045ddfbaf18eaf6f678edccb3f5d46e15108b54ac6962f318e8ef1b4ce276232",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 71154,
+        "visual_dhash": "0414100000000008"
+      }
+    },
+    "augie-march": {
+      "recipe_id": "augie-march",
+      "recipe_name": "Augie March",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-ce3f12a9-a714-44ce-8b1b-d9009b352f05.png",
+      "source": {
+        "sha256": "53e41cf32e7f49fbb245c916b91ca6438f7353d373fb681b860815f989a6feda",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2021662,
+        "visual_dhash": "96b2b6c808080e0c"
+      },
+      "original_archive": "augie-march.png",
+      "reviewer": "Dot",
+      "visual_review": "Original reviewed: dark red-brown translucent stirred drink, full shallow coupe, served up without garnish; distinct warm wood lighting and low angle.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-augie-march",
+      "web": {
+        "path": "website/assets/recipes/augie-march.webp",
+        "sha256": "de07873f592527a5b99cbe464703b4805e9a7d762ae6df585e32ab20fc9acb0f",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 66152,
+        "visual_dhash": "96b2b6c808080e0c"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-augie-march.imageset/photo.jpg",
+        "sha256": "60ae3d5bfb8bb4e10fb45dab34079c4ba9c6ca0b1a8fde3f9fe5ce231bed01f9",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 120014,
+        "visual_dhash": "96b2b6c808080e0c"
+      }
+    },
+    "autoretrato": {
+      "recipe_id": "autoretrato",
+      "recipe_name": "Autoretrato",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-a283af01-e51a-4fcc-99fb-a33565e28236.png",
+      "source": {
+        "sha256": "c2eeb8c2fa4934b1c3911d6660f789ab2acc79d0294cd97527ba927c4a9cc070",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 2011171,
+        "visual_dhash": "8e969e4c6d4b4fc7"
+      },
+      "original_archive": "autoretrato.png",
+      "reviewer": "Dot",
+      "visual_review": "Original reviewed: golden pale opaque shaken drink with modest white foam, full rounded coupe, no garnish or ice; distinct frontal warm backdrop.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-autoretrato",
+      "web": {
+        "path": "website/assets/recipes/autoretrato.webp",
+        "sha256": "827175393791fd6c1656453d66cdacfe4d33589691818a742184cad101a73545",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 48034,
+        "visual_dhash": "8e969e4c6c4b4fc7"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autoretrato.imageset/photo.jpg",
+        "sha256": "9c10ad8f0bfa73349754e2b47a0cfffaef04ed41b36a7e33d3c7289030134421",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 98974,
+        "visual_dhash": "8e969e4c6d4b4fc7"
+      }
+    },
+    "autumn-leaves": {
+      "recipe_id": "autumn-leaves",
+      "recipe_name": "Autumn Leaves",
+      "rights": "openai_imagegen_original",
+      "original_reference": "OpenAI original image generation 2026-12-29; generation artifact exec-7fcfd46e-1fbd-45c7-90c3-d104a15dd9f7.png",
+      "source": {
+        "sha256": "6bcd877bf4577757486e21bd44fcfabd6d48f1ebd8462b7b50bc61340e60e7ae",
+        "format": "PNG",
+        "width": 1448,
+        "height": 1086,
+        "bytes": 1892809,
+        "visual_dhash": "01103070713838b2"
+      },
+      "original_archive": "autumn-leaves.png",
+      "reviewer": "Dot",
+      "visual_review": "Original reviewed: translucent amber/brown drink in full straight-sided rocks glass, no garnish or invented ice; distinct thick base and three-quarter gray studio lighting.",
+      "unique_visual_verified": true,
+      "native_asset": "RecipePhotography/recipe-autumn-leaves",
+      "web": {
+        "path": "website/assets/recipes/autumn-leaves.webp",
+        "sha256": "1c7f98c885e6a882933656630d82a36d660a83c904dec40565db8cc54fe38a74",
+        "format": "WEBP",
+        "width": 960,
+        "height": 720,
+        "bytes": 40822,
+        "visual_dhash": "01103070713938b2"
+      },
+      "native": {
+        "path": "PourSTL/Assets.xcassets/RecipePhotography/recipe-autumn-leaves.imageset/photo.jpg",
+        "sha256": "010ba1cba78e00ba2115d873df2a8032f57de44c28572794fda3d10abbd4e99c",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 768,
+        "bytes": 86480,
+        "visual_dhash": "01103070713938b2"
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ enum SiteLinks {
     static let home = URL(string: "https://pourstl.com")!
     static let privacy = URL(string: "https://pourstl.com/privacy")!
     static let support = URL(string: "https://pourstl.com/support")!
+    static let supportEmail = "aturnbough93-1djw53@mail.grokbot.com"
+    static let supportMailto = URL(string: "mailto:\(supportEmail)")!
 }
 
 struct SettingsView: View {
@@ -12,6 +14,11 @@ struct SettingsView: View {
     @Environment(ProEntitlementStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(PourAccountStore.self) private var account
+    @Environment(BarCloudSync.self) private var sync
+    @Environment(\.personalBarAccess) private var access
+    @Environment(\.barSyncActions) private var syncActions
+    @State private var confirmLegacyImport = false
     @State private var showVenue = false
     @State private var showAssistant = false
     @State private var showPro = false
@@ -25,6 +32,20 @@ struct SettingsView: View {
     private var proAccessibilityLabel: String {
         guard pro.hasResolvedEntitlements else { return "PourSTL Pro, checking subscription" }
         return pro.isPro ? "PourSTL Pro, active" : "PourSTL Pro upgrade"
+    }
+
+    private var syncIsBusy: Bool { sync.status == .syncing || sync.status == .importing }
+
+    private var syncStatus: String {
+        switch sync.status {
+        case .idle: return "Waiting"
+        case .syncing: return "Syncing"
+        case .synced: return "Up to date"
+        case .syncedWithConflict: return "Updated from another device"
+        case .failed: return "Couldn’t sync"
+        case .recordsRejected: return "Some changes couldn’t sync"
+        case .importing: return "Importing"
+        }
     }
 
     private var appVersion: String {
@@ -43,10 +64,42 @@ struct SettingsView: View {
         .accessibilityIdentifier(url.absoluteString)
     }
 
+    private func emailSupportLink() -> some View {
+        Link(destination: SiteLinks.supportMailto) {
+            Label("Email support", systemImage: "envelope")
+                .foregroundStyle(PourColor.textPrimary)
+        }
+        .accessibilityLabel("Email support")
+        .accessibilityHint("Opens Mail to write to \(SiteLinks.supportEmail)")
+        .accessibilityIdentifier(SiteLinks.supportMailto.absoluteString)
+    }
+
     var body: some View {
         @Bindable var settings = settings
         NavigationStack {
             Form {
+                Section("Account") {
+                    NavigationLink {
+                        AccountSettingsView(accountStore: account)
+                    } label: {
+                        Label(account.account == nil ? "Create an account or sign in" : "Manage account",
+                              systemImage: "person.crop.circle")
+                    }
+                    if account.account != nil {
+                        LabeledContent("Cloud sync", value: syncStatus)
+                        Button("Sync now") { Task { await syncActions.syncNow() } }
+                            .disabled(syncIsBusy)
+                        if syncActions.hasLegacyData() {
+                            Button("Import data from this iPhone") { confirmLegacyImport = true }
+                                .disabled(syncIsBusy)
+                        } else if let retry = syncActions.retryLegacyStore {
+                            Text("PourSTL couldn’t open data saved by an earlier install.")
+                            Button("Retry opening previous data", action: retry)
+                                .disabled(syncIsBusy)
+                        }
+                    }
+                }
+
                 Section("Appearance") {
                     AdaptiveSegmentedPicker(
                         title: "Appearance",
@@ -73,13 +126,13 @@ struct SettingsView: View {
                             .foregroundStyle(PourColor.textPrimary)
                     }
                     .accessibilityLabel("Bar Assistant")
-                    .accessibilityHint("Offline recipe helper using recipes and My Bar on this device")
+                    .accessibilityHint("Recipe helper using the recipes and My Bar data available on this iPhone")
                     .accessibilityAddTraits(.isButton)
                 }
 
                 Section("Bar") {
                     Button {
-                        showVenue = true
+                        access.save { showVenue = true }
                     } label: {
                         Label("Venue check-in", systemImage: "mappin.and.ellipse")
                             .foregroundStyle(PourColor.textPrimary)
@@ -112,6 +165,7 @@ struct SettingsView: View {
 
                 Section("Support") {
                     siteLink("Get support", systemImage: "questionmark.bubble", url: SiteLinks.support)
+                    emailSupportLink()
                     siteLink("Privacy policy", systemImage: "hand.raised", url: SiteLinks.privacy)
                     siteLink("PourSTL website", systemImage: "safari", url: SiteLinks.home)
                     Button {
@@ -131,7 +185,14 @@ struct SettingsView: View {
                         Text(appVersion).foregroundStyle(PourColor.textSecondary)
                     }
                     .accessibilityLabel("Version \(appVersion)")
-                    Text("Your recipes and bar inventory are stored on this device. PourSTL works offline. Sharing a recipe or contacting support sends only what you choose to share.")
+                    DisclosureGroup("Catalog credits and license") {
+                        Text("Factual catalog specifications adapted from Bar Assistant Public Data (MIT), revision 5bad994720ebd6815b740d396a40885455ab115e. No external photographs or recipe text are included.")
+                            .font(.caption)
+                        Text(SeedData.importedCatalogLicense)
+                            .font(.caption)
+                            .textSelection(.enabled)
+                    }
+                    Text("Your account syncs custom recipes, My Bar inventory, favorites, and shopping lists. The Bar Assistant runs on this iPhone.")
                         .font(.caption)
                         .foregroundStyle(PourColor.textTertiary)
                 }
@@ -150,9 +211,17 @@ struct SettingsView: View {
             .sheet(isPresented: $showVenue) { VenueSheet() }
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showPro) { ProUpsellView() }
-            .confirmationDialog("Replay onboarding on next launch?", isPresented: $showResetConfirm) {
+            .confirmationDialog("Import saved bar data?", isPresented: $confirmLegacyImport) {
+                Button("Import into this account") {
+                    Task { await syncActions.importLegacy() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Import recipes, favorites, inventory, shopping items, and costing preferences from your previous PourSTL install.")
+            }
+            .confirmationDialog("Replay onboarding now?", isPresented: $showResetConfirm) {
                 Button("Replay onboarding") {
-                    settings.hasCompletedOnboarding = false
+                    settings.shouldReplayOnboarding = true
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}

@@ -45,7 +45,12 @@ The Release artifact does not carry Xcode's local StoreKit session. Subscription
 
 The **PourSTLQA** scheme uses the same local configuration. Debug UI tests use explicit Free and Pro fixtures, isolated from StoreKit transaction history. They cover dismissing the upgrade sheet without buying, the Free gate on **Costing & Batch Prep**, and the Pro price editor and batch controls. They do not exercise a purchase. StoreKit tests exercise simulated local transactions separately. Release builds use normal StoreKit entitlement checks and ignore the UI test fixtures.
 
-Reproduce CI on a Mac with Xcode:
+Reproduce CI on a Mac with Xcode and Python 3. Fetch the candidate branch and
+use a clean checkout or detached worktree at the commit under review. Record
+`git rev-parse HEAD` with the results. Use a simulator dedicated to PourSTL QA
+because the UI script installs the app and changes its simulator permissions.
+These scripts run without a Devin session, TestFlight credentials, or a
+GitHub Actions runner.
 
 ```bash
 bash scripts/test_ios.sh
@@ -73,9 +78,9 @@ Record the commit from `build-manifest.json` or Xcode, device model, OS version,
 - Make a variation of a classic, save it, and confirm the original is unchanged. Create/edit a custom recipe and confirm it persists.
 - Open **More features → Bar Assistant** and try the starter questions with the device offline. The iPhone assistant uses on-device rules and does not call the separate Worker. Verify responses against the recipe; it does not assess allergies or alcohol safety.
 - Change appearance and preferred units. Try larger text and VoiceOver, and verify controls remain usable.
-- In Settings → Support, confirm that **Get support**, **Privacy policy**, and **PourSTL website** open [support](https://pourstl.com/support), [privacy](https://pourstl.com/privacy), and the [canonical home page](https://pourstl.com) in the browser. If the store-recovery screen appears, its **Get help** should open the same support page.
+- In Settings → Support, confirm that **Get support**, **Privacy policy**, and **PourSTL website** open [support](https://pourstl.com/support), [privacy](https://pourstl.com/privacy), and the [canonical home page](https://pourstl.com) in the browser, and that **Email support** opens Mail to `aturnbough93-1djw53@mail.grokbot.com`. If the store-recovery screen appears, its **Get help** should open the same support page.
 - On a physical iPhone, test the camera permission prompt, allow/deny/Settings return, known and unknown barcodes, ambiguous eight-digit codes, duplicate prevention, cancel-and-rescan, torch, rotation, and background/foreground. Manual barcode entry is available when camera access is unavailable.
-- On a physical iPhone, try airplane mode and timer behavior while backgrounded; simulator navigation tests do not establish camera or real device lifecycle behavior.
+- On a physical iPhone, try airplane mode and timer behavior while backgrounded; simulator navigation tests do not establish camera or real device lifecycle behavior. Start a recipe timer, lock the iPhone, and confirm a local alert fires when it finishes if notifications are allowed. Decline notifications and confirm the timer still completes while PourSTL is open.
 - In a local StoreKit session or established Apple sandbox, verify purchase cancellation, purchase, restore, revocation/expiration, and continued access to free features. Check that Pro stays active through a billing grace period in a local StoreKit session (step 4 above), or in the sandbox only if Billing Grace Period is on in App Store Connect. Do not use live billing for personal QA.
 
-Voice search, cloud sync, and App Store distribution are not delivered by the simulator build. The QA report explicitly marks physical-device work still required; a green simulator workflow does not imply launch or App Store approval.
+On a physical iPhone, open Home → More features → Voice search, allow microphone and speech access, say a drink name, and confirm Home search updates. Deny access and confirm the typed fallback still works. Cloud sync and App Store distribution are not delivered by the simulator build. The QA report explicitly marks physical-device work still required; a green simulator workflow does not imply launch or App Store approval.

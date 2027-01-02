@@ -11,10 +11,15 @@ project; deployment hashes and branch prefixes are removed from its
 Other projects keep their own *.pages.dev origin. Source metadata uses
 https://pourstl.com; the build rewrites that origin when the selected origin
 differs.
+
+APPLE_TEAM_ID is optional. When set, the build publishes the Apple app site
+association file, so iPhones open shared recipe links in PourSTL and offer to
+save PourSTL passwords. Without it, the file is left out.
 """
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import os
 import re
@@ -30,10 +35,13 @@ OLD_ORIGIN = "https://pourstl.com"
 # must not become the canonical URL.
 CANONICAL_ORIGINS = {"pourstl.pages.dev": "https://pourstl.com"}
 EXTENSIONLESS_PAGES = ("privacy", "try", "support")
+APP_BUNDLE_ID = "bar.pourstl.app"
+ASSOCIATION_PATH = ".well-known/apple-app-site-association"
 MARKER = ".pourstl-generated-site"
 MARKER_CONTENT = "PourSTL static website build v1\n"
 LEGACY_MARKER = ".pour-generated-site"
 LEGACY_MARKER_CONTENT = "Pour static website build v1\n"
+TEAM_ID = re.compile(r"[A-Z0-9]{10}\Z")
 DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 TAG = re.compile(r"<(?:link|meta)\b[^>]*>", re.IGNORECASE)
 ATTRIBUTE = re.compile(r'''([\w:-]+)\s*=\s*(["'])(.*?)\2''', re.DOTALL)
@@ -137,9 +145,23 @@ def rewrite_metadata(html, origin):
     return TAG.sub(rewrite_tag, html)
 
 
-def build_site(source, output, origin, preview=False):
+def apple_app_association(team_id):
+    """Link the website to the app. Only shared recipe links open the app."""
+    if not TEAM_ID.match(team_id):
+        raise ValueError("APPLE_TEAM_ID must be the 10-character Team ID from the Apple Developer account")
+    app = f"{team_id}.{APP_BUNDLE_ID}"
+    return json.dumps({
+        "applinks": {"details": [
+            {"appIDs": [app], "components": [{"/": "/try", "?": {"recipe": "?*"}}]},
+        ]},
+        "webcredentials": {"apps": [app]},
+    }, indent=2) + "\n"
+
+
+def build_site(source, output, origin, preview=False, apple_team_id=""):
     """Create a complete site in a staging directory; never overwrite user files."""
     origin = validate_origin(origin)
+    association = apple_app_association(apple_team_id) if apple_team_id else None
     source = Path(source).resolve(strict=True)
     requested_output = Path(output)
     if requested_output.is_symlink():
@@ -186,6 +208,13 @@ def build_site(source, output, origin, preview=False):
                 lines.append("/*")
             lines.insert(lines.index("/*") + 1, "  X-Robots-Tag: noindex, nofollow")
             headers.write_text("\n".join(lines) + "\n")
+        if association:
+            association_file = stage / ASSOCIATION_PATH
+            association_file.parent.mkdir(exist_ok=True)
+            association_file.write_text(association)
+            # The file has no extension, so its content type must be stated.
+            with (stage / "_headers").open("a") as headers:
+                headers.write(f"\n/{ASSOCIATION_PATH}\n  Content-Type: application/json\n")
         worker = stage / "web-app-worker.js"
         if worker.is_file():
             digest = hashlib.sha256()
@@ -212,7 +241,8 @@ def main():
     args = parser.parse_args()
     try:
         origin, preview = deployment_settings(os.environ)
-        output = build_site(REPOSITORY / "website", args.output, origin, preview)
+        output = build_site(REPOSITORY / "website", args.output, origin, preview,
+                            os.environ.get("APPLE_TEAM_ID", ""))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Website build failed: {error}\n")
     print(f"Built {output}: canonical origin {origin}; {'preview (noindex)' if preview else 'production'}")

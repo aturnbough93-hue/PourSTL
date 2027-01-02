@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppSettings.self) private var settings
     @Environment(DeepLinkRouter.self) private var router
+    @Environment(\.personalBarAccess) private var access
     @State private var tab: AppTab = .home
     @State private var showSeedError = false
 
@@ -13,15 +14,24 @@ struct ContentView: View {
             HomeView()
                 .tabItem { Label("Home", systemImage: "house") }
                 .tag(AppTab.home)
-            MyBarView()
-                .tabItem { Label("My Bar", systemImage: "square.stack.3d.up") }
-                .tag(AppTab.bar)
-            ShoppingListView()
-                .tabItem { Label("Shopping", systemImage: "cart") }
-                .tag(AppTab.shopping)
-            FavoritesView()
-                .tabItem { Label("Favorites", systemImage: "heart") }
-                .tag(AppTab.favorites)
+            personalTab("My Bar", symbol: "square.stack.3d.up",
+                        message: "Sign in to save your bottles and see what you can make.") {
+                MyBarView()
+            }
+            .tabItem { Label("My Bar", systemImage: "square.stack.3d.up") }
+            .tag(AppTab.bar)
+            personalTab("Shopping", symbol: "cart",
+                        message: "Sign in to save a shopping list across your iPhones.") {
+                ShoppingListView()
+            }
+            .tabItem { Label("Shopping", systemImage: "cart") }
+            .tag(AppTab.shopping)
+            personalTab("Favorites", symbol: "heart",
+                        message: "Sign in to keep your favorite cocktails in one place.") {
+                FavoritesView()
+            }
+            .tabItem { Label("Favorites", systemImage: "heart") }
+            .tag(AppTab.favorites)
         }
         .tint(PourColor.accent)
         .task {
@@ -53,6 +63,13 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private func personalTab<Content: View>(_ title: String, symbol: String, message: String,
+                                            @ViewBuilder content: () -> Content) -> some View {
+        if access.canSave { content() }
+        else { PersonalBarSignInPrompt(title: title, symbol: symbol, message: message) }
+    }
+
     private func seedLibrary() {
         do { try SeedData.seedIfNeeded(in: modelContext) }
         catch { showSeedError = true }
@@ -72,12 +89,26 @@ struct FavoritesView: View {
     @Query private var inventory: [InventoryItem]
     @Environment(DeepLinkRouter.self) private var router
 
-    private var favorites: [Recipe] { recipes.filter { $0.isFavorite }.sorted { $0.name < $1.name } }
+    @State private var favoritesCache = FavoritesDerivedCache()
+
+    private var favoritesKey: FavoritesDerivedCache.Key {
+        FavoritesDerivedCache.Key(
+            recipes: FavoriteLibrarySnapshot(recipes),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
+    }
+
+    private func resolvedFavorites() -> FavoritesDerivedCache {
+        let key = favoritesKey
+        if favoritesCache.key == key { return favoritesCache }
+        return FavoritesDerivedCache.make(key: key, recipes: recipes, inventory: inventory)
+    }
 
     var body: some View {
+        let derived = resolvedFavorites()
         NavigationStack {
             Group {
-                if favorites.isEmpty {
+                if derived.favorites.isEmpty {
                     EmptyStateView(
                         symbol: "heart",
                         title: "No favorites yet",
@@ -86,7 +117,11 @@ struct FavoritesView: View {
                     .frame(maxHeight: .infinity)
                 } else {
                     ScrollView {
-                        DrinkCardGrid(recipes: favorites, inventory: inventory)
+                        DrinkCardGrid(
+                            recipes: derived.favorites,
+                            inventory: inventory,
+                            matches: derived.matchesByID
+                        )
                             .padding()
                     }
                 }
@@ -98,5 +133,29 @@ struct FavoritesView: View {
             }
         }
         .background(PourColor.background)
+        .onChange(of: favoritesKey, initial: true) { _, key in
+            guard favoritesCache.key != key else { return }
+            favoritesCache = FavoritesDerivedCache.make(key: key, recipes: recipes, inventory: inventory)
+        }
+    }
+}
+
+private struct FavoritesDerivedCache {
+    struct Key: Equatable {
+        var recipes: FavoriteLibrarySnapshot
+        var inventory: InventoryMatchSnapshot
+    }
+
+    var key: Key?
+    var favorites: [Recipe] = []
+    var matchesByID: [PersistentIdentifier: RecipeMatch] = [:]
+
+    static func make(key: Key, recipes: [Recipe], inventory: [InventoryItem]) -> FavoritesDerivedCache {
+        let favorites = recipes.filter(\.isFavorite).sorted { $0.name < $1.name }
+        return FavoritesDerivedCache(
+            key: key,
+            favorites: favorites,
+            matchesByID: RecipeEngine.matchesByID(recipes: favorites, inventory: inventory)
+        )
     }
 }

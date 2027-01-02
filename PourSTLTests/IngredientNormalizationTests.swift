@@ -81,6 +81,28 @@ final class IngredientNormalizationTests: XCTestCase {
         XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Orange Twist"), "orange")
     }
 
+    func testExpandedCatalogNamesCountAsTheSameBottle() {
+        let names = [
+            "Angostura aromatic bitters": "angostura bitters", "Bourbon Whiskey": "bourbon",
+            "Scotch whiskey": "scotch", "Blended Scotch Whisky": "scotch", "Tequila reposado": "tequila",
+            "Brown Rum": "aged rum", "Grenadine Syrup": "grenadine", "Orgeat Syrup": "orgeat",
+            "Vermouth Bianco": "blanc vermouth", "Cocchi Aperitivo Americano": "lillet blanc",
+            "Amaro Averna": "amaro", "Amaro Montenegro": "amaro", "Amaro Ramazzotti": "amaro",
+            "Baileys Irish Cream": "irish cream", "Crème de cacao (white)": "creme de cacao",
+            "Crème de cacao (dark)": "creme de cacao", "Fino": "sherry", "Manzanilla Sherry": "sherry",
+            "Silver Rum": "white rum", "Rosso Vermouth": "sweet vermouth", "Rich Simple Syrup": "simple syrup",
+            "Tawny port": "port", "Pimm's #1": "pimms", "Passionfruit puree": "passion fruit puree",
+        ]
+        for (name, canonical) in names {
+            XCTAssertEqual(IngredientNormalizer.canonicalName(for: name), canonical, name)
+        }
+    }
+
+    func testHotSauceIsNotWorcestershire() {
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Tabasco"), "hot sauce")
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Worcestershire Sauce"), "worcestershire sauce")
+    }
+
     func testAssumedAvailable() {
         XCTAssertTrue(IngredientNormalizer.assumedAvailable.contains("ice"))
         XCTAssertTrue(IngredientNormalizer.assumedAvailable.contains("water"))
@@ -89,6 +111,20 @@ final class IngredientNormalizationTests: XCTestCase {
     func testUnknownNamesNormalizeThemselves() {
         XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Dragonfruit Soda"), "dragonfruit soda")
         XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Smoked Sea Salt"), "smoked sea salt")
+    }
+
+    @MainActor
+    func testCanonicalNameCacheReturnsTheSameAliasOnRepeatReads() {
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Beefeater"), "gin")
+        XCTAssertEqual(IngredientNormalizer.canonicalName(for: "Beefeater"), "gin")
+        let line = IngredientLine(name: "London Dry Gin")
+        XCTAssertEqual(line.canonicalName, "gin")
+        line.name = "Campari"
+        XCTAssertEqual(line.canonicalName, "campari")
+        let item = InventoryItem(name: "Cointreau", category: .liqueurs)
+        XCTAssertEqual(item.canonicalName, "orange liqueur")
+        item.name = "Hendrick's"
+        XCTAssertEqual(item.canonicalName, "gin")
     }
 
     func testCategoryForCanonical() {

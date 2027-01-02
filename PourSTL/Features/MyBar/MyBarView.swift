@@ -17,38 +17,35 @@ struct MyBarView: View {
     @State private var showReorder = false
     @State private var showReorderUpsell = false
     @State private var editingItem: InventoryItem? = nil
+    @State private var derivedCache = MyBarDerivedCache()
 
     enum StockFilter: String, CaseIterable {
         case all = "All", inStock = "In stock", out = "Out", low = "Low"
     }
 
-    private var filtered: [InventoryItem] {
-        let q = IngredientNormalizer.normalize(searchText)
-        return items.filter { item in
-            let matchesQuery = q.isEmpty
-                || IngredientNormalizer.normalize(item.name).contains(q)
-                || item.canonicalName.contains(q)
-            let matchesFilter: Bool = {
-                switch filter {
-                case .all: return true
-                case .inStock: return item.isAvailable
-                case .out: return !item.isAvailable
-                case .low: return showsLowStock(for: item)
-                }
-            }()
-            return matchesQuery && matchesFilter
-        }
+    private var derivedKey: MyBarDerivedCache.Key {
+        MyBarDerivedCache.Key(
+            items: InventoryListSnapshot(items),
+            searchText: searchText,
+            filter: filter,
+            isPro: pro.isPro
+        )
     }
 
-    private var grouped: [(InventoryCategory, [InventoryItem])] {
-        var groups: [InventoryCategory: [InventoryItem]] = [:]
-        for item in filtered { groups[item.inventoryCategory, default: []].append(item) }
-        return InventoryCategory.allCases
-            .filter { !(groups[$0] ?? []).isEmpty }
-            .map { ($0, groups[$0]!.sorted { $0.name < $1.name }) }
+    private func resolvedDerived() -> MyBarDerivedCache {
+        let key = derivedKey
+        if derivedCache.key == key { return derivedCache }
+        return MyBarDerivedCache.make(
+            key: key,
+            items: items,
+            searchText: searchText,
+            filter: filter,
+            isPro: pro.isPro
+        )
     }
 
     var body: some View {
+        let derived = resolvedDerived()
         NavigationStack {
             Group {
                 if items.isEmpty {
@@ -60,15 +57,15 @@ struct MyBarView: View {
                     ) {
                         showAdd = true
                     }
-                } else if filtered.isEmpty {
+                } else if derived.filtered.isEmpty {
                     EmptyStateView(symbol: "magnifyingglass", title: "No ingredients found", message: "Try another name or stock filter.", actionTitle: "Clear filters") {
                         searchText = ""
                         filter = .all
                     }
                 } else {
                     List {
-                        inventoryOperationsSection
-                        ForEach(grouped, id: \.0) { category, categoryItems in
+                        inventoryOperationsSection(derived)
+                        ForEach(derived.grouped, id: \.0) { category, categoryItems in
                             Section {
                                 ForEach(categoryItems) { item in
                                     inventoryRow(item)
@@ -140,6 +137,16 @@ struct MyBarView: View {
                 Text("Check available device storage and try again.")
             }
         }
+        .onChange(of: derivedKey, initial: true) { _, key in
+            guard derivedCache.key != key else { return }
+            derivedCache = MyBarDerivedCache.make(
+                key: key,
+                items: items,
+                searchText: searchText,
+                filter: filter,
+                isPro: pro.isPro
+            )
+        }
     }
 
     private var filterChips: some View {
@@ -178,30 +185,27 @@ struct MyBarView: View {
         }
     }
 
-    private var inventoryOperationsSection: some View {
-        let lowCount = items.filter { $0.isAvailable && showsLowStock(for: $0) }.count
-        let outCount = items.filter { !$0.isAvailable }.count
-        let valuation = InventoryOperations.valuation(items: items)
-        return Group {
-            if pro.isPro && (valuation != nil || lowCount > 0 || outCount > 0) {
+    private func inventoryOperationsSection(_ derived: MyBarDerivedCache) -> some View {
+        Group {
+            if pro.isPro && (derived.valuation != nil || derived.lowCount > 0 || derived.outCount > 0) {
                 Section {
-                    if let valuation {
+                    if let valuation = derived.valuation {
                         LabeledContent("Bar value at cost", value: moneyText(valuation))
                             .accessibilityIdentifier("inventory-valuation")
                             .listRowBackground(PourColor.card)
                     }
-                    if lowCount > 0 {
-                        LabeledContent("Low stock", value: String(lowCount))
+                    if derived.lowCount > 0 {
+                        LabeledContent("Low stock", value: String(derived.lowCount))
                             .listRowBackground(PourColor.card)
                     }
-                    if outCount > 0 {
-                        LabeledContent("Out of stock", value: String(outCount))
+                    if derived.outCount > 0 {
+                        LabeledContent("Out of stock", value: String(derived.outCount))
                             .listRowBackground(PourColor.card)
                     }
                 } header: {
                     Text("Inventory operations")
                 } footer: {
-                    if valuation != nil {
+                    if derived.valuation != nil {
                         Text("Value counts in-stock items with a saved bottle cost. Bottles on hand count as one when no quantity is recorded.")
                     }
                 }
@@ -240,8 +244,6 @@ struct MyBarView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     lowStockButton(item)
                         .labelStyle(.titleAndIcon)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -275,7 +277,7 @@ struct MyBarView: View {
     }
 
     private func showsLowStock(for item: InventoryItem) -> Bool {
-        item.isLowStock || (pro.isPro && item.isAvailable && InventoryOperations.isEffectivelyLow(item))
+        MyBarDerivedCache.showsLowStock(for: item, isPro: pro.isPro)
     }
 
     @ViewBuilder
@@ -307,6 +309,64 @@ struct MyBarView: View {
             showSaveError = true
             return false
         }
+    }
+}
+
+/// Cached My Bar filter/group pass. Rebuild when inventory, search, stock filter, or Pro access changes.
+private struct MyBarDerivedCache {
+    struct Key: Equatable {
+        var items: InventoryListSnapshot
+        var searchText: String
+        var filter: MyBarView.StockFilter
+        var isPro: Bool
+    }
+
+    var key: Key?
+    var filtered: [InventoryItem] = []
+    var grouped: [(InventoryCategory, [InventoryItem])] = []
+    var lowCount = 0
+    var outCount = 0
+    var valuation: Decimal?
+
+    static func showsLowStock(for item: InventoryItem, isPro: Bool) -> Bool {
+        item.isLowStock || (isPro && item.isAvailable && InventoryOperations.isEffectivelyLow(item))
+    }
+
+    static func make(
+        key: Key,
+        items: [InventoryItem],
+        searchText: String,
+        filter: MyBarView.StockFilter,
+        isPro: Bool
+    ) -> MyBarDerivedCache {
+        let q = IngredientNormalizer.normalize(searchText)
+        let filtered = items.filter { item in
+            let matchesQuery = q.isEmpty
+                || IngredientNormalizer.normalize(item.name).contains(q)
+                || item.canonicalName.contains(q)
+            let matchesFilter: Bool = {
+                switch filter {
+                case .all: return true
+                case .inStock: return item.isAvailable
+                case .out: return !item.isAvailable
+                case .low: return showsLowStock(for: item, isPro: isPro)
+                }
+            }()
+            return matchesQuery && matchesFilter
+        }
+        var groups: [InventoryCategory: [InventoryItem]] = [:]
+        for item in filtered { groups[item.inventoryCategory, default: []].append(item) }
+        let grouped = InventoryCategory.allCases
+            .filter { !(groups[$0] ?? []).isEmpty }
+            .map { ($0, groups[$0]!.sorted { $0.name < $1.name }) }
+        return MyBarDerivedCache(
+            key: key,
+            filtered: filtered,
+            grouped: grouped,
+            lowCount: items.filter { $0.isAvailable && showsLowStock(for: $0, isPro: isPro) }.count,
+            outCount: items.filter { !$0.isAvailable }.count,
+            valuation: InventoryOperations.valuation(items: items)
+        )
     }
 }
 
@@ -387,6 +447,8 @@ struct InventoryEditSheet: View {
     @State private var showInvalidAmounts = false
     @State private var showPro = false
     @FocusState private var focusedField: Field?
+    @State private var suggestedCache: [String] = []
+    @State private var suggestedKey: SuggestedMissingKey?
 
     private enum Field: Hashable {
         case name
@@ -429,8 +491,21 @@ struct InventoryEditSheet: View {
         }
     }
 
+    private var suggestedMissingKey: SuggestedMissingKey {
+        SuggestedMissingKey(
+            recipes: RecipeMatchSnapshot(recipes),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
+    }
+
     /// Canonical ingredients required by recipes but not in inventory — one-tap add.
     private var suggestedMissing: [String] {
+        guard item == nil else { return [] }
+        if suggestedKey == suggestedMissingKey { return suggestedCache }
+        return Self.missingSuggestions(recipes: recipes, inventory: inventory)
+    }
+
+    private static func missingSuggestions(recipes: [Recipe], inventory: [InventoryItem]) -> [String] {
         var missing: [String] = []
         var seen = Set<String>()
         for match in RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory) {
@@ -539,7 +614,7 @@ struct InventoryEditSheet: View {
                             .speechSpellsOutCharacters()
                     }
                 }
-                if !suggestedMissing.isEmpty && item == nil {
+                if item == nil && !suggestedMissing.isEmpty {
                     Section("Missing from recipes") {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
@@ -555,6 +630,7 @@ struct InventoryEditSheet: View {
                                             .padding(.vertical, 7)
                                             .background(PourColor.surface, in: Capsule())
                                     }
+                                    .buttonStyle(.borderless)
                                     .accessibilityLabel("Add \(suggestion)")
                                     .accessibilityAddTraits(.isButton)
                                 }
@@ -582,6 +658,11 @@ struct InventoryEditSheet: View {
                 }
             }
             .onAppear(perform: loadInitialAmounts)
+            .onChange(of: suggestedMissingKey, initial: true) { _, key in
+                guard item == nil, suggestedKey != key else { return }
+                suggestedKey = key
+                suggestedCache = Self.missingSuggestions(recipes: recipes, inventory: inventory)
+            }
             .sheet(isPresented: $showPro) { ProUpsellView() }
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -782,4 +863,9 @@ struct InventoryEditSheet: View {
             dismiss()
         }
     }
+}
+
+private struct SuggestedMissingKey: Equatable {
+    var recipes: RecipeMatchSnapshot
+    var inventory: InventoryMatchSnapshot
 }

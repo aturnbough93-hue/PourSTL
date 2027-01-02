@@ -18,6 +18,45 @@ test('catalog has the native specs and all required ingredients exist in invento
   assert.equal(Demo.recipes.find(recipe => recipe.id === 'daiquiri').ingredients[2].amount, 0.75);
 });
 
+
+test('expanded catalog stays searchable and zero-proof drinks work with inventory', () => {
+  assert.equal(Demo.recipes.length, 708);
+  const names = new Set(Demo.recipes.map(recipe => recipe.id));
+  assert.equal(names.size, 708);
+  const state = Demo.defaults();
+  const zeroProof = Demo.searchRecipes('zero proof', 'all', state);
+  assert.equal(zeroProof.length, 16);
+  const cooler = Demo.recipes.find(recipe => recipe.id === 'cucumber-lime-cooler');
+  assert.ok(cooler);
+  const required = cooler.ingredients.filter(line => !line.optional).map(line => line.id);
+  assert.equal(Demo.matchRecipe(cooler, required).canMake, true);
+  assert.equal(Demo.matchRecipe(cooler, required.slice(1)).canMake, false);
+  assert.ok(Demo.searchRecipes('coffee', 'all', state).some(recipe => recipe.id === 'maple-iced-latte'));
+});
+
+test('licensed factual catalog remains searchable, scaled and conservatively described', () => {
+  const imported = Demo.recipes.filter(recipe => recipe.tags.includes('catalog'));
+  assert.equal(imported.length, 645);
+  const approvals = require('../docs/RECIPE_PHOTOGRAPHY_APPROVALS.json').approved;
+  assert.ok(imported.every(recipe => recipe.garnish === null &&
+    recipe.image === (approvals[recipe.id]?.web.path.replace('website/', '') || null)));
+  for (const recipe of imported) {
+    assert.match(recipe.instructions, /Detailed mixing sequence, garnish, and variations are not included/);
+    assert.ok(!recipe.tags.includes('zero proof'));
+    for (const line of recipe.ingredients) {
+      assert.ok(Demo.units.includes(line.unit));
+      assert.ok(line.amount > 0 || ['topUp', 'rinse'].includes(line.unit));
+      assert.notEqual(Demo.formatMeasure(line.amount, line.unit, 2, 'ml'), '—');
+    }
+    const required = recipe.ingredients.filter(line => !line.optional).map(line => line.id);
+    assert.equal(Demo.matchRecipe(recipe, required).canMake, true);
+  }
+  assert.equal(Demo.formatMeasure(1, 'drop', 2, 'ml'), '2 drops');
+  assert.equal(Demo.formatMeasure(1, 'tsp', 2, 'oz'), '2 tsp');
+  assert.equal(Demo.formatMeasure(1, 'wheel', 2, 'ml'), '2 wheels');
+  assert.equal(Demo.formatMeasure(0, 'topUp', 2, 'ml'), 'to top');
+});
+
 test('new bars start empty and the starter bar can make a Negroni without garnish', () => {
   const first = Demo.defaults();
   const second = Demo.defaults();
@@ -27,7 +66,7 @@ test('new bars start empty and the starter bar can make a Negroni without garnis
   const match = Demo.matchRecipe('negroni', Demo.starterInventory);
   assert.equal(match.canMake, true);
   assert.deepEqual(match.missing, []);
-  assert.deepEqual(match.optionalMissing.map(item => item.id), ['orange-twist']);
+  assert.deepEqual(match.optionalMissing.map(item => item.id), ['orange']);
 });
 
 test('shopping text groups pending items and retains multiple source recipes without duplicate entries', () => {
@@ -150,9 +189,89 @@ test('saved Rye in My Bar survives reloading as rye whiskey', () => {
   assert.deepEqual(Demo.addMissing(reloaded, 'manhattan').shopping, []);
 });
 
+test('an ordinary home bar can make the classics whatever name a recipe gives the bottle', () => {
+  let bar = Demo.defaults();
+  for (const name of ['Gin', 'Bourbon', 'White Rum', 'Tequila', 'Triple Sec', 'Sweet Vermouth', 'Dry Vermouth', 'Lime Juice',
+    'Lemon Juice', 'Simple Syrup', 'Soda Water', 'Tonic Water', 'Angostura Bitters', 'Grenadine', 'Orgeat', 'Sugar']) {
+    bar = Demo.addIngredient(bar, name, 'inventory');
+  }
+  for (const id of ['margarita', 'old-fashioned', 'gin-tonic', 'john-collins', 'bacardi-cocktail', 'gin-fizz', 'tom-collins']) {
+    const recipe = Demo.resolveRecipe(id);
+    assert.ok(recipe, id);
+    assert.deepEqual(Demo.matchRecipe(recipe, bar.inventory).missing.map(line => line.name), [], id);
+  }
+});
+
+test('My Bar lists a bottle once, under a plain name, and finds it by its other names', () => {
+  const listed = Demo.listIngredients(Demo.defaults());
+  const named = id => listed.find(item => item.id === id)?.name;
+  for (const [id, name] of [['orange-liqueur', 'Orange Liqueur'], ['angostura-bitters', 'Angostura Bitters'], ['bourbon', 'Bourbon'],
+    ['lime-juice', 'Lime Juice'], ['elderflower-liqueur', 'Elderflower Liqueur'], ['aged-rum', 'Aged Rum'],
+    ['creme-de-cacao', 'Crème de Cacao'], ['pimms', 'Pimm’s']]) assert.equal(named(id), name);
+  for (const duplicate of ['bourbon-whiskey', 'club-soda', 'tonic', 'triple-sec', 'cointreau', 'angostura-aromatic-bitters', 'grenadine-syrup',
+    'orgeat-syrup', 'maraschino', 'light-rum', 'tequila-blanco', 'scotch-whiskey']) assert.equal(named(duplicate), undefined, duplicate);
+  const find = query => listed.filter(item => Demo.matchesIngredient(item, query)).map(item => item.id);
+  assert.deepEqual(find('Cointreau'), ['orange-liqueur']);
+  assert.deepEqual(find('st. germain'), ['elderflower-liqueur']);
+  assert.ok(find('campari').includes('campari'));
+  assert.equal(find('  ').length, listed.length);
+  assert.deepEqual(find('nothing like this'), []);
+  assert.equal(Demo.otherIngredientName(listed.find(item => item.id === 'orange-liqueur'), 'cointreau'), 'Cointreau');
+  assert.equal(Demo.otherIngredientName(listed.find(item => item.id === 'orange-liqueur'), 'orange'), null);
+});
+
+test('brands and spellings people type count as the bottle recipes ask for', () => {
+  let bar = Demo.defaults();
+  for (const name of ["Hendrick's", 'Kahlúa', 'fresh lime juice', "Maker's Mark", 'club soda']) bar = Demo.addIngredient(bar, name, 'inventory');
+  assert.deepEqual(bar.inventory, ['gin', 'coffee-liqueur', 'lime-juice', 'bourbon', 'soda-water']);
+  assert.deepEqual(bar.ingredientNames, []);
+  assert.deepEqual(Demo.addIngredient(Demo.defaults(), 'Tabasco', 'inventory').inventory, ['hot-sauce']);
+});
+
+test('every curated stand-in uses the name My Bar uses', () => {
+  for (const id of Object.entries(Assistant.STAND_INS).flat(2)) assert.equal(Demo.ingredientID(id), id);
+  const reply = Assistant.answer('What can I substitute for Cointreau?', { ...Demo.defaults(), inventory: ['orange-liqueur'] });
+  assert.match(reply.text, /Cointreau already counts as Orange Liqueur in your bar\./);
+  assert.match(reply.text, /Cointreau is in your bar\./);
+});
+
+test('ice and water never count as missing', () => {
+  for (const name of ['Ice', 'Crushed Ice', 'Water', 'Hot water']) {
+    const recipe = { ingredients: [{ id: Demo.ingredientID(name), name, optional: false }] };
+    assert.equal(Demo.matchRecipe(recipe, []).canMake, true, name);
+  }
+});
+
+test('bars and lists saved under the old names keep their bottles and the recipes they are for', () => {
+  const saved = Demo.validateState({
+    ...Demo.defaults(), inventory: ['club-soda', 'cointreau', 'triple-sec', 'fresh-lime-juice'], ingredientNames: ['Fresh lime juice'],
+    shopping: ['bourbon-whiskey', 'grenadine-syrup'],
+    shoppingRecipes: { 'bourbon-whiskey': ['Gold Rush'], bourbon: ['Old Fashioned'], 'grenadine-syrup': ['Jack Rose'] },
+  });
+  assert.deepEqual(saved.inventory, ['soda-water', 'orange-liqueur', 'lime-juice']);
+  assert.deepEqual(saved.shopping, ['bourbon', 'grenadine']);
+  assert.deepEqual(saved.shoppingRecipes, { bourbon: ['Gold Rush', 'Old Fashioned'], grenadine: ['Jack Rose'] });
+  for (const bad of [null, 'text', ['list'], { bourbon: 'text' }, { __proto__: ['x'] }]) {
+    assert.deepEqual(Demo.validateState({ ...Demo.defaults(), shopping: ['bourbon'], shoppingRecipes: bad }).shoppingRecipes, {});
+  }
+});
+
+test('measures are rounded the way the iPhone app rounds them', () => {
+  for (const [amount, unit, preference, shown] of [
+    [50, 'ml', 'oz', '1.75 oz'], [15, 'ml', 'oz', '0.5 oz'], [60, 'ml', 'oz', '2 oz'], [0.74, 'oz', 'oz', '0.75 oz'],
+    [2.5, 'ml', 'oz', '0.08 oz'], [7.4, 'ml', 'ml', '7.5 ml'], [45, 'ml', 'ml', '45 ml'], [2, 'oz', 'ml', '59 ml'],
+  ]) assert.equal(Demo.formatMeasure(amount, unit, 1, preference), shown);
+  for (const line of Demo.recipes.flatMap(recipe => recipe.ingredients).filter(item => ['oz', 'ml'].includes(item.unit))) {
+    assert.match(Demo.formatMeasure(line.amount, line.unit, 1, 'oz'), /^(?:\d+(?:\.25|\.5|\.75)?|0\.\d\d?) oz$/);
+    assert.match(Demo.formatMeasure(line.amount, line.unit, 1, 'ml'), /^(?:\d+|\d\.5) ml$/);
+  }
+  const scaled = Assistant.answer('Scale the Negroni for 3', { ...Demo.defaults(), unit: 'ml' });
+  assert.match(scaled.text, /89 ml Gin/);
+});
+
 test('scaling and conversion retain small/countable native units', () => {
-  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59.147 ml');
-  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '66.54 ml');
+  assert.equal(Demo.formatMeasure(2, 'oz', 1, 'ml'), '59 ml');
+  assert.equal(Demo.formatMeasure(0.75, 'oz', 3, 'ml'), '67 ml');
   assert.equal(Demo.formatMeasure(2.5, 'oz', 2, 'oz'), '5 oz');
   assert.equal(Demo.formatMeasure(29.5735, 'ml', 1, 'oz'), '1 oz');
   assert.equal(Demo.formatMeasure(3, 'dash', 2, 'ml'), '6 dashes');
@@ -166,7 +285,7 @@ test('scaling and conversion retain small/countable native units', () => {
 test('copied recipe text includes selected quantities, optional items, and full instructions', () => {
   const text = Demo.recipeText('old-fashioned', 2, 'ml');
   assert.match(text, /Old Fashioned — 2 servings/);
-  assert.match(text, /118\.294 ml Bourbon/);
+  assert.match(text, /118 ml Bourbon/);
   assert.match(text, /6 dashes Angostura Bitters/);
   assert.match(text, /2 twists Orange Twist \(optional\)/);
   assert.match(text, /Muddle until dissolved/);
@@ -204,14 +323,14 @@ test('manual shopping supports restocking and preserves previous browser data', 
   let state = Demo.validateState({ version: 1, inventory: ['gin'], shopping: ['dry-vermouth'], selected: 'martini' });
   state = Demo.addIngredient(state, 'Gin', 'shopping');
   state = Demo.addIngredient(state, 'Agave nectar', 'inventory');
-  assert.deepEqual(state.inventory, ['gin', 'agave-nectar']);
+  assert.deepEqual(state.inventory, ['gin', 'agave-syrup']);
   assert.deepEqual(state.shopping, ['dry-vermouth', 'gin']);
   assert.equal(state.selected, 'martini');
   assert.deepEqual(Demo.purchase(state, 'gin').inventory, state.inventory);
   assert.equal(Demo.addIngredient(state, '  ', 'inventory'), state);
 });
 
-function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, visibilityState = 'visible' } = {}) {
+function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, execCommandResult = false, initialState, beacon, fetchMock, secureContext = Boolean(clipboardWrite), visibilityState = 'visible', search = '' } = {}) {
   const siteDir = path.join(__dirname, '..', 'website');
   const html = fs.readFileSync(path.join(siteDir, 'try.html'), 'utf8');
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
@@ -236,6 +355,8 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
       this.checked = false;
       this.value = '';
       this.textContent = '';
+      this.scrollTop = 0;
+      this.scrollHeight = 0;
       this.children = [];
       this.parentNode = null;
       this.dataset = {};
@@ -312,6 +433,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     }
     select() { this.selected = true; this.focus(); }
     scrollIntoView() {}
+    getBoundingClientRect() { return { top: 0 }; }
     querySelector(selector) {
       const classMatch = /^\.([a-z0-9-]+)$/i.exec(selector);
       const recipeMatch = /^\[data-recipe="([^"]+)"\]$/.exec(selector);
@@ -328,7 +450,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   const byId = new Map();
   for (const id of ids) {
     const el = new FakeElement('div', id);
-    if (id === 'workspace' || id === 'manual-copy') el.hidden = true;
+    if (id === 'workspace' || id === 'manual-copy' || id === 'assistant-online-option' || id === 'assistant-challenge-notice' || id === 'assistant-challenge-widget' || id === 'assistant-agent-option' || id === 'assistant-stop') el.hidden = true;
     byId.set(id, el);
   }
   const barPanel = new FakeElement('section', '', 'panel bar-panel');
@@ -343,6 +465,7 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
   root.append(byId.get('workspace'));
 
   doc.body = root;
+  doc.head = new FakeElement('head');
   doc.getElementById = id => byId.get(id) || null;
   doc.querySelector = selector => root.querySelector(selector);
   doc.createElement = tag => new FakeElement(tag);
@@ -376,7 +499,11 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     document: doc,
     navigator,
     Blob: globalThis.Blob,
-    isSecureContext: Boolean(clipboardWrite),
+    isSecureContext: secureContext,
+    AbortController: globalThis.AbortController,
+    TextDecoder: globalThis.TextDecoder,
+    TextEncoder: globalThis.TextEncoder,
+    structuredClone: globalThis.structuredClone,
     localStorage: {
       getItem: key => (storage.has(key) ? storage.get(key) : null),
       setItem: (key, value) => storage.set(key, String(value)),
@@ -399,14 +526,16 @@ function bootTryPage({ compact = false, singleColumn = false, clipboardWrite, ex
     confirm: () => true,
     crypto: globalThis.crypto,
     fetch: fetchMock,
+    location: { pathname: '/try', search },
+    URLSearchParams,
   };
   win.window = win;
 
   const context = vm.createContext(win);
-  for (const file of ['recipe-catalog.js', 'demo-core.js', 'bar-assistant.js', 'feature-analytics.js', 'try.js']) {
+  for (const file of ['recipe-catalog.js', 'ingredient-names.js', 'demo-core.js', 'bar-assistant.js', 'bar-agent-tools.js', 'bar-agent.js', 'feature-analytics.js', 'try.js']) {
     vm.runInContext(fs.readFileSync(path.join(siteDir, file), 'utf8'), context, { filename: file });
   }
-  return { byId, doc, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners };
+  return { byId, doc, win, barPanel, recipesPanel, detailPanel, mediaQueries, timeouts, windowListeners, documentListeners, storage };
 }
 
 test('/try starts cleanly and orders panels for desktop and single-column viewports', () => {
@@ -658,6 +787,55 @@ test('blocked recipe copy keeps the selected manual-copy flow and close focus re
   assert.equal(page.doc.activeElement, copy);
 });
 
+test('reviewed per-recipe photo is mapped uniquely; missing photos are explicitly pending', () => {
+  const approved = require('../docs/RECIPE_PHOTOGRAPHY_APPROVALS.json').approved;
+  const martini = Demo.recipes.find(r => r.id === 'martini');
+  assert.equal(martini.image, 'assets/recipes/martini.webp');
+  assert.equal(approved.martini.native_asset, 'RecipePhotography/recipe-martini');
+  assert.equal(new Set(Object.values(approved).map(row => row.web.sha256)).size, Object.keys(approved).length);
+  const page = bootTryPage();
+  const media = page.byId.get('recipe-media');
+  const select = id => page.byId.get('recipes').children.find(button => button.dataset.recipe === id).listeners.get('click')[0]();
+  select('martini');
+  assert.equal(media.children[0].src, martini.image);
+  assert.equal(media.children[0].alt, 'Martini photograph');
+  const failed = media.children[0];
+  failed.listeners.get('error')[0]();
+  assert.ok(media.children.some(child => child.textContent === 'Photo unavailable'));
+  const pending = Demo.recipes.find(r => !r.image);
+  select(pending.id);
+  assert.ok(media.children.some(child => child.textContent === 'Photo pending'));
+  failed.listeners.get('error')[0]();
+  assert.ok(media.children.some(child => child.textContent === 'Photo pending'), 'late errors cannot replace new selection');
+});
+
+test('reviewed photo routes cache only same-origin WebP photos on demand', async () => {
+  const origin = 'https://pourstl.com';
+  const handlers = new Map(), entries = new Map();
+  let calls = 0, result = new Response('photo', {headers: {'Content-Type': 'image/webp'}});
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'website', 'web-app-worker.js'), 'utf8'), {
+    self: { location: { origin }, addEventListener: (type, handler) => handlers.set(type, handler) },
+    caches: { open: async () => ({ match: async key => entries.get(key), put: async (key,value) => entries.set(key,value) }) },
+    fetch: async () => {calls++; return result;}, URL, Response,
+  });
+  const dispatch = url => {
+    let response;
+    handlers.get('fetch')({ request: {url,method:'GET',mode:'cors'}, respondWith: value => { response=value; } });
+    return response;
+  };
+  const photo = '/assets/recipes/martini.webp';
+  assert.equal(await (await dispatch(origin+photo)).text(), 'photo');
+  assert.equal(entries.size,1);
+  assert.equal(await (await dispatch(origin+photo)).text(), 'photo');
+  assert.equal(calls,1);
+  result = new Response('<html>', {headers:{'Content-Type':'text/html'}});
+  await dispatch(origin+'/assets/recipes/no-photo.webp');
+  assert.equal(entries.size,1,'HTML fallback must not be cached as a photograph');
+  assert.equal(dispatch(origin+photo+'?changed=1'),undefined);
+  assert.equal(dispatch('https://elsewhere.example'+photo),undefined);
+  assert.equal(dispatch(origin+'/api/bartender'),undefined);
+});
+
 test('service worker redirects /try/ to the cached offline app route', async () => {
   const origin = 'https://pourstl.com';
   const handlers = new Map();
@@ -684,6 +862,7 @@ test('service worker redirects /try/ to the cached offline app route', async () 
   assert.equal(await dispatch({ ...request, url }), appPage);
   assert.equal(dispatch({ ...request, mode: 'cors' }), undefined);
   assert.equal(dispatch({ ...request, url: origin + '/support/' }), undefined);
+  assert.equal(dispatch({ ...request, url: origin + '/api/bartender', mode: 'cors' }), undefined, 'never cache capability/session responses');
 });
 
 test('bar assistant parses intents accurately including scaling, substitutions, dietary, and privacy', () => {
@@ -800,11 +979,17 @@ test('bar assistant answers from My Bar, custom recipes, stand-ins, and scaling 
 
   const outOfStockReply = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: ['gin', 'sweet-vermouth'] });
   assert.match(outOfStockReply.text, /Not currently in My Bar/);
-  assert.match(outOfStockReply.text, /Campari/);
+  const allIDs = Demo.listIngredients(Demo.defaults()).map(item => item.id);
+  assert.ok(outOfStockReply.text.includes('Not currently in My Bar (' + (allIDs.length - 2) + ')'));
+  assert.match(outOfStockReply.text, new RegExp('And ' + (allIDs.length - 14) + ' more'));
+  const campariOut = Assistant.answer("What's out of stock?", {
+    ...Demo.defaults(), inventory: allIDs.filter(id => id !== 'campari'),
+  });
+  assert.match(campariOut.text, /Not currently in My Bar \(1\): Campari\./);
 
-  const allExceptCrushedIce = Demo.listIngredients(Demo.defaults()).map(i => i.id).filter(id => id !== 'crushed-ice');
-  const crushedIceOut = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: allExceptCrushedIce });
-  assert.match(crushedIceOut.text, /Not currently in My Bar \(1\): Crushed Ice\./);
+  const allExceptIce = Demo.listIngredients(Demo.defaults()).map(i => i.id).filter(id => id !== 'ice');
+  const iceOut = Assistant.answer("What's out of stock?", { ...Demo.defaults(), inventory: allExceptIce });
+  assert.match(iceOut.text, /Not currently in My Bar \(1\): Ice\./);
 
   const dietaryReply = Assistant.answer('Is Negroni safe for nut allergies?', state);
   assert.match(dietaryReply.text, /can't verify allergies/);
@@ -1027,6 +1212,29 @@ test('feature analytics counts the first visible open and skips reset and no-op 
   assert.deepEqual(names, ['app_open', 'my_bar_add', 'serving_scale']);
 });
 
+test('a shared recipe link opens that recipe and ignores unknown ones', () => {
+  const selected = page => page.byId.get('recipes').children
+    .find(button => button.getAttribute('aria-current') === 'true').dataset.recipe;
+  assert.equal(selected(bootTryPage()), 'negroni');
+  assert.equal(selected(bootTryPage({ search: '?recipe=corpse-reviver-2' })), 'corpse-reviver-2');
+  assert.equal(selected(bootTryPage({ search: '?recipe=not-a-drink' })), 'negroni');
+
+  // On a phone the recipe sits below the list, so a link has to bring it into view.
+  const phone = bootTryPage({ compact: true, singleColumn: true, search: '?recipe=paloma' });
+  assert.equal(phone.doc.activeElement, phone.byId.get('recipe-title'));
+  const plain = bootTryPage({ compact: true, singleColumn: true });
+  assert.equal(plain.byId.get('recipe-title').focusCount, 0);
+});
+
+test('every classic in the iPhone app has a page a shared link can open', () => {
+  const seed = fs.readFileSync(path.join(__dirname, '..', 'PourSTL', 'Services', 'SeedData.swift'), 'utf8');
+  const names = [...seed.matchAll(/SeedRecipe\(\s*name: ("(?:[^"\\]|\\.)+")/g)].map(match => JSON.parse(match[1]));
+  // The same rule as RecipeLink in PourSTLApp.swift and slug() in export_web_catalog.py.
+  const id = name => name.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/'/g, '').split(/[^a-z0-9]+/).filter(Boolean).join('-');
+  assert.equal(names.length, Demo.recipes.length);
+  assert.deepEqual(names.filter(name => Demo.resolveRecipe(id(name))?.name !== name), []);
+});
+
 test('recipe views count selections and single-column jumps to the detail', () => {
   const names = [];
   const fetchMock = (_url, { body }) => {
@@ -1047,3 +1255,598 @@ test('recipe views count selections and single-column jumps to the detail', () =
   clickRecipe(phone, true);
   assert.deepEqual(names, ['app_open', 'recipe_view', 'app_open', 'recipe_view']);
 });
+
+const onlineTick = () => new Promise(resolve => setImmediate(resolve));
+function fixtureOnline({ secureContext = true, capability = { enabled: true, sessionReady: true }, post, issuer, agent = false, agentPost, saved = {} } = {}) {
+  const sent = [], telemetry = [], agentSent = [];
+  const page = bootTryPage({ secureContext, initialState: { ...Demo.defaults(), inventory: ['gin'], shopping: ['campari'], customRecipes: [], ...saved },
+    fetchMock(url, options) {
+      if (url === '/api/analytics') { telemetry.push(options.body); return Promise.resolve({ ok: true }); }
+      if (url === '/api/bartender-agent') {
+        agentSent.push({ url, ...options });
+        return options.method === 'GET' ? Promise.resolve(Response.json({ agent })) : agentPost(options);
+      }
+      sent.push({ url, ...options });
+      if (url === '/api/bartender-session') {
+        if (!issuer) throw new Error('Unexpected session issuance');
+        return issuer(options);
+      }
+      if (url !== '/api/bartender') throw new Error('Unexpected network destination');
+      if (options.method === 'GET') return Promise.resolve(Response.json(typeof capability === 'function' ? capability() : capability));
+      return post ? post(options) : Promise.resolve(Response.json({ answer: '<b>Online answer</b>\nSecond line' }));
+    }
+  });
+  return {
+    page, sent, telemetry, agentSent, stopOffering() { agent = false; },
+    el: id => page.byId.get(id),
+    open() { this.el('open-assistant').listeners.get('click')[0](); },
+    consent(on) { this.el('assistant-online-consent').checked = on; this.el('assistant-online-consent').listeners.get('change')[0](); },
+    ask(q) { this.el('assistant-input').value = q; this.el('assistant-form').listeners.get('submit')[0]({preventDefault(){}}); },
+    close() { this.el('close-assistant').listeners.get('click')[0](); },
+    last() { return this.el('assistant-log').children.at(-1); },
+  };
+}
+test('online option is hidden without valid server capability, even if checkbox is programmatically checked', async () => {
+  for (const capability of [{enabled:false,sessionReady:false},{enabled:true,sessionReady:false},{enabled:true,sessionReady:true,unexpected:'bad'}]) {
+    const f=fixtureOnline({capability});
+    f.open();
+    assert.equal(f.el('assistant-online-option').hidden,true);
+    await onlineTick();
+    assert.equal(f.el('assistant-online-option').hidden,true);
+    f.consent(true);f.ask('Scale the Negroni for 4');
+    assert.equal(f.sent.filter(x=>x.method==='POST').length,0);
+    assert.equal(f.last().children[1].textContent,Assistant.ON_DEVICE_NOTE);
+  }
+  const insecure=fixtureOnline({secureContext:false}); insecure.open(); await onlineTick();
+  assert.equal(insecure.sent.length,0); assert.equal(insecure.el('assistant-online-option').hidden,true);
+});
+test('verified capability is still unchecked; explicit consent sends only exact gateway question metadata', async () => {
+  const f=fixtureOnline();
+  f.open(); await onlineTick();
+  assert.equal(f.el('assistant-online-option').hidden,false);
+  assert.equal(f.el('assistant-online-consent').checked,false);
+  const get=f.sent[0]; assert.equal(get.method,'GET'); assert.equal(get.body,undefined);
+  f.ask('Scale the Negroni for 4'); assert.equal(f.sent.length,1);
+  f.consent(true);
+  f.ask('What can I make?'); assert.equal(f.sent.length,1,'inventory stays local');
+  f.ask('Is Negroni safe for nut allergies?'); assert.equal(f.sent.length,1,'dietary guard stays local');
+  f.ask('Do you upload my bar?'); assert.equal(f.sent.length,1,'privacy answer stays local');
+  f.ask('Explain shaking technique'); assert.equal(f.el('assistant-send').disabled,true);
+  f.ask('duplicate pending turn'); assert.equal(f.sent.length,2);
+  await onlineTick();
+  const first=f.sent[1];assert.equal(first.url,'/api/bartender');
+  assert.equal(first.credentials,'same-origin');assert.equal(first.mode,'same-origin');assert.equal(first.redirect,'error');assert.equal(first.cache,'no-store');
+  assert.equal(first.headers.Authorization,undefined);
+  const data=JSON.parse(first.body);assert.deepEqual(Object.keys(data).sort(),['conversationId','question','requestDay','requestId']);
+  assert.equal(data.question,'Explain shaking technique');
+  assert.match(data.conversationId,/^[0-9a-f-]{36}$/i);assert.match(data.requestId,/^[0-9a-f-]{36}$/i);
+  assert.notEqual(data.requestId,data.conversationId);assert.match(data.requestDay,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(f.last().children[1].textContent,'OmniAgent · online AI');
+  assert.equal(f.last().children[0].children[0].textContent,'<b>Online answer</b>');
+  assert.equal(f.last().children[0].children[1].tagName,'BR');
+  assert.equal(f.el('assistant-send').disabled,false);
+  f.ask('Scale the Negroni for 3'); await onlineTick();
+  const second=JSON.parse(f.sent[2].body);assert.equal(second.conversationId,data.conversationId);assert.notEqual(second.requestId,data.requestId);
+  assert.doesNotMatch(JSON.stringify(f.telemetry),/Explain shaking|conversationId|requestId|Online answer/);
+  f.close(); f.open(); await onlineTick(); assert.equal(f.el('assistant-online-consent').checked,false);
+  f.consent(true);f.ask('Explain stirring technique');await onlineTick();
+  assert.notEqual(JSON.parse(f.sent.at(-1).body).conversationId,data.conversationId);
+  assert.doesNotMatch(JSON.stringify([...f.page.storage.values()]),/Explain shaking|conversationId|Online answer/);
+});
+test('online deny, unavailable or malformed response falls back once and hides the opt-in', async () => {
+  for (const response of [Response.json({error:'no'},{status:401}),Response.json({error:'unavailable'},{status:503}),Response.json({answer:'',extra:'bad'}),Response.json({answer:'x'.repeat(4001)}),new Response('<html>not-json</html>')]) {
+    const f=fixtureOnline({post:()=>Promise.resolve(response)});
+    f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');await onlineTick();
+    assert.equal(f.sent.length,2);assert.match(f.last().children[1].textContent,/OmniAgent unavailable; local answer instead/);
+    assert.equal(f.el('assistant-online-option').hidden,true);assert.equal(f.el('assistant-send').disabled,false);
+    f.ask('Scale the Martini for 2');assert.equal(f.sent.length,2);
+  }
+});
+test('online timeout aborts and falls back without retry; late replies after close are ignored', async () => {
+  let resolveLate, signal;
+  const f=fixtureOnline({post:options=>{signal=options.signal;return new Promise(resolve=>{resolveLate=resolve;});}});
+  f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');
+  const deadline=[...f.page.timeouts.values()].at(-1);deadline();await onlineTick();
+  assert.equal(signal.aborted,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);assert.equal(f.sent.length,2);
+  resolveLate(Response.json({answer:'Late private answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  let resolveClose;
+  const g=fixtureOnline({post:options=>{signal=options.signal;return new Promise(resolve=>{resolveClose=resolve;});}});
+  g.open();await onlineTick();g.consent(true);g.ask('Explain stirring');
+  g.close();assert.equal(signal.aborted,true);
+  g.open();await onlineTick();resolveClose(Response.json({answer:'Stale online reply'}));await onlineTick();
+  assert.equal(g.last().className,'assistant-empty'); assert.equal(g.el('assistant-online-consent').checked,false);
+});
+test('withdrawing consent mid-request aborts local waiting and renders a local answer, not a late remote answer', async () => {
+  let resolve, signal;
+  const f=fixtureOnline({post:options=>{signal=options.signal;return new Promise(r=>{resolve=r;});}});
+  f.open();await onlineTick();f.consent(true);f.ask('Scale the Negroni for 4');
+  f.consent(false);assert.equal(signal.aborted,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);resolve(Response.json({answer:'Late online answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);assert.equal(f.el('assistant-send').disabled,false);
+});
+
+
+const issuerCapability = { enabled:false, sessionReady:false, challengeReady:true, sitekey:'fixture-public-sitekey' };
+function fixtureChallenge({ issuer, recheck = {enabled:true,sessionReady:true}, post, capability = issuerCapability, secureContext = true, ...rest } = {}) {
+  let getCount = 0;
+  let expired = false;
+  const f=fixtureOnline({...rest, secureContext, post, capability:()=> (++getCount === 1 || expired ? capability : recheck),
+    issuer: issuer || (()=>{ expired=false; return Promise.resolve(Response.json({sessionReady:true})); }) });
+  const widgets=[], removed=[];
+  f.page.win.turnstile={
+    // Match the provider: an async/defer script rejects ready(). The load event is sufficient.
+    ready(fn){const script=f.page.doc.head.children[0];if(script?.async||script?.defer)throw new Error('Turnstile ready() cannot be used with async/defer');fn();},
+    render(el,opts){const id='fixture-widget-'+widgets.length;widgets.push({el,opts,id});return id;},
+    remove(id){removed.push(id);}
+  };
+  return Object.assign(f,{widgets,removed, expired(){expired=true;}, load(){const script=f.page.doc.head.children[0];assert.ok(script);script.listeners.get('load')[0]();return script;}});
+}
+
+test('challenge is explicit opt-in only; local mode remains available while verification is pending', async () => {
+  const f=fixtureChallenge();f.open();await onlineTick();
+  assert.equal(f.el('assistant-online-option').hidden,false);
+  assert.equal(f.el('assistant-challenge-notice').hidden,false);
+  assert.equal(f.el('assistant-online-consent').checked,false);
+  assert.equal(f.page.doc.head.children.length,0);
+  f.ask('Scale the Negroni for 4');
+  assert.equal(f.sent.length,1);
+  f.consent(true);
+  const script=f.page.doc.head.children[0];
+  assert.equal(script.src,'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit');
+  assert.equal(script.referrerPolicy,'no-referrer');
+  assert.equal(f.el('assistant-challenge-widget').hidden,false);
+  f.ask('Explain the shaking technique');assert.equal(f.sent.length,1);
+  assert.equal(f.el('assistant-send').disabled,false);
+  f.load();
+  const {el,opts,id}=f.widgets[0];
+  assert.equal(el,f.el('assistant-challenge-widget'));
+  assert.equal(opts.sitekey,issuerCapability.sitekey);assert.equal(opts.action,'bartender_session');
+  assert.equal(opts['response-field'],false);assert.equal(opts.retry,'never');
+  assert.equal(opts['refresh-expired'],'never');
+  opts.callback('fixture-token-one');
+  opts.callback('fixture-token-duplicate');
+  await onlineTick();
+  const issue=f.sent[1];
+  assert.equal(issue.url,'/api/bartender-session');assert.equal(issue.method,'POST');
+  assert.equal(issue.credentials,'same-origin');assert.equal(issue.mode,'same-origin');assert.equal(issue.redirect,'error');
+  assert.equal(issue.headers.Authorization,undefined);
+  assert.deepEqual(JSON.parse(issue.body),{turnstileToken:'fixture-token-one',consent:'cloud-bartender-v1'});
+  assert.equal(f.sent[2].url,'/api/bartender');assert.equal(f.sent[2].method,'GET');
+  assert.equal(f.el('assistant-online-consent').checked,true);
+  assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  assert.equal(f.el('assistant-challenge-notice').hidden,true);
+  assert.deepEqual(f.removed,[id]);assert.equal(f.page.doc.head.children.length,0);
+  opts.callback('fixture-token-late');assert.equal(f.sent.length,3);
+  f.ask('Explain the stirring technique');await onlineTick();
+  assert.equal(f.sent.length,4);
+  assert.equal(f.sent[3].url,'/api/bartender');
+  assert.deepEqual(Object.keys(JSON.parse(f.sent[3].body)).sort(),['conversationId','question','requestDay','requestId']);
+  assert.doesNotMatch(JSON.stringify(f.telemetry),/fixture-token|consent|Explain the/);
+  assert.doesNotMatch(JSON.stringify([...f.page.storage.values()]),/fixture-token|cloud-bartender-v1|Explain the/);
+});
+
+test('malformed or disabled challenge capability cannot load a third-party script',async()=>{
+  for(const capability of [
+    {...issuerCapability,sitekey:'https://evil.invalid/script'},
+    {...issuerCapability,sitekey:'x'.repeat(129)},
+    {...issuerCapability,unexpected:true},
+    {...issuerCapability,challengeReady:false},
+    {...issuerCapability,enabled:true},
+  ]){
+    const f=fixtureChallenge({capability});f.open();await onlineTick();f.consent(true);
+    assert.equal(f.page.doc.head.children.length,0);assert.equal(f.el('assistant-online-option').hidden,true);
+    f.ask('Scale Negroni for 4');assert.equal(f.sent.length,1);
+  }
+  const f=fixtureChallenge({secureContext:false});f.open();await onlineTick();f.consent(true);
+  assert.equal(f.sent.length,0);assert.equal(f.page.doc.head.children.length,0);
+});
+
+test('verification fails closed on invalid token, rejected issuer or unsuccessful capability recheck',async()=>{
+  for(const response of [Response.json({error:'deny'},{status:403}),Response.json({sessionReady:true,unexpected:true}),Response.json({sessionReady:false})]){
+    const f=fixtureChallenge({issuer:()=>Promise.resolve(response)});f.open();await onlineTick();f.consent(true);f.load();
+    f.widgets[0].opts.callback('fixture-token');await onlineTick();
+    assert.equal(f.sent.length,2);
+    assert.equal(f.el('assistant-online-option').hidden,true);assert.equal(f.el('assistant-send').disabled,false);
+    f.ask('Explain stirring');assert.equal(f.sent.length,2);
+    assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  }
+  const f=fixtureChallenge({recheck:{enabled:false,sessionReady:false}});f.open();await onlineTick();f.consent(true);f.load();
+  f.widgets[0].opts.callback('fixture-token');await onlineTick();
+  assert.equal(f.sent.length,3);assert.equal(f.el('assistant-online-option').hidden,true);
+  f.ask('Explain stirring');assert.equal(f.sent.length,3);
+  const g=fixtureChallenge();g.open();await onlineTick();g.consent(true);g.load();
+  g.widgets[0].opts.callback('x '.repeat(1025));await onlineTick();
+  assert.equal(g.sent.length,1);assert.equal(g.el('assistant-online-option').hidden,true);
+});
+
+test('incomplete Turnstile API fails closed and preserves local mode', async()=>{
+  const f=fixtureChallenge();f.open();await onlineTick();f.consent(true);
+  const validApi=f.page.win.turnstile;
+  f.page.win.turnstile={render:validApi.render};f.load();
+  assert.equal(f.widgets.length,0);assert.equal(f.sent.length,1);
+  assert.equal(f.el('assistant-online-option').hidden,true);
+  assert.equal(f.el('assistant-challenge-widget').hidden,true);
+  f.ask('Explain stirring');assert.equal(f.sent.length,1);
+});
+
+test('challenge cancellation, script errors, and timeout remove widget and ignore late callbacks',async()=>{
+  const f=fixtureChallenge();f.open();await onlineTick();f.consent(true);
+  const script=f.page.doc.head.children[0];f.consent(false);
+  script.listeners.get('load')[0]();assert.equal(f.widgets.length,0);assert.equal(f.sent.length,1);
+  assert.equal(f.page.doc.head.children.length,0);
+  for(const mode of ['error','expired-callback','timeout-callback','deadline']){
+    const g=fixtureChallenge();g.open();await onlineTick();g.consent(true);
+    const challengeDeadline=[...g.page.timeouts.values()].at(-1);
+    if(mode==='error')g.page.doc.head.children[0].listeners.get('error')[0]();
+    else {g.load();if(mode==='deadline')challengeDeadline();else g.widgets[0].opts[mode]();}
+    assert.equal(g.el('assistant-online-option').hidden,true);assert.equal(g.el('assistant-challenge-widget').hidden,true);
+    if(g.widgets.length)g.widgets[0].opts.callback('late-token');
+    await onlineTick();assert.equal(g.sent.length,1);
+  }
+  let resolveIssue, signal;
+  const g=fixtureChallenge({issuer:options=>{signal=options.signal;return new Promise(resolve=>{resolveIssue=resolve;});}});
+  g.open();await onlineTick();g.consent(true);g.load();g.widgets[0].opts.callback('fixture-token');
+  g.close();assert.equal(signal.aborted,true);resolveIssue(Response.json({sessionReady:true}));await onlineTick();
+  assert.equal(g.sent.length,2);assert.equal(g.el('assistant-online-option').hidden,true);
+  assert.equal(g.page.doc.head.children.length,0);
+});
+
+test('session expiry disables further online use and aborts pending inference without retry',async()=>{
+  let resolve, signal;
+  const f=fixtureChallenge({post:options=>{signal=options.signal;return new Promise(r=>{resolve=r;});}});
+  f.open();await onlineTick();f.consent(true);f.load();f.widgets[0].opts.callback('fixture-token');await onlineTick();
+  const expiry=[...f.page.timeouts.values()].at(-1);
+  f.ask('Scale the Negroni for 4');assert.equal(f.sent.length,4);
+  expiry();assert.equal(signal.aborted,true);assert.equal(f.el('assistant-online-option').hidden,true);
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  resolve(Response.json({answer:'Expired online answer'}));await onlineTick();
+  assert.match(f.last().children[1].textContent,/local answer instead/);
+  f.ask('Explain stirring');assert.equal(f.sent.length,4);
+});
+
+test('Turnstile CSP limits new permission to official script and frame origin',()=>{
+  const headers=fs.readFileSync(path.join(__dirname,'..','website','_headers'),'utf8');
+  assert.match(headers,/script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(headers,/frame-src https:\/\/challenges\.cloudflare\.com; frame-ancestors 'none';/);
+  assert.match(headers,/connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+  assert.match(headers,/default-src 'none';/);assert.match(headers,/form-action 'none';/);
+});
+
+// OmniAgent acting on the visitor's bar through the page.
+const settle = async () => { for (let i = 0; i < 25; i += 1) await onlineTick(); };
+const calls = (...list) => ({ calls: list.map(([name, input = {}]) => ({ name, input })) });
+const allText = element => [element.textContent, ...(element.children || []).map(allText)].join(' ').replace(/\s+/g, ' ').trim();
+const findAll = (element, test) => [...(test(element) ? [element] : []), ...(element.children || []).flatMap(child => findAll(child, test))];
+const press = (element, label) => {
+  const button = findAll(element, node => node.tagName === 'BUTTON').find(node => node.textContent === label);
+  assert.ok(button, 'No button called ' + label);
+  button.listeners.get('click')[0]();
+};
+function withAgent(make, { replies = [], ...options } = {}) {
+  const f = make({ agent: true, ...options, agentPost: request => {
+    const next = replies.shift();
+    return typeof next === 'function' ? next(request) : Promise.resolve(next instanceof Response ? next : Response.json(next));
+  } });
+  return Object.assign(f, {
+    replies,
+    allow(on = true) { this.el('assistant-agent-consent').checked = on; this.el('assistant-agent-consent').listeners.get('change')[0](); },
+    turns: () => f.agentSent.filter(request => request.method === 'POST').map(request => JSON.parse(request.body)),
+    log: () => f.el('assistant-log'),
+    saved: () => JSON.parse(f.page.storage.get('pour.browser-demo.v1')),
+    async start() { this.open(); await settle(); this.allow(); return this; },
+  });
+}
+const fixtureAgent = options => withAgent(fixtureOnline, options);
+
+test('the bar option appears only when the server offers it, and starts unticked', async () => {
+  for (const agent of [false, 'true', undefined]) {
+    const f = fixtureAgent({ agent });
+    f.open(); await settle();
+    assert.equal(f.el('assistant-online-option').hidden, false);
+    assert.equal(f.el('assistant-agent-option').hidden, true);
+  }
+  const off = fixtureAgent({ capability: { enabled: false, sessionReady: false } });
+  off.open(); await settle();
+  assert.equal(off.el('assistant-agent-option').hidden, true);
+  const f = fixtureAgent();
+  f.open(); await settle();
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  assert.equal(f.agentSent.length, 1);
+  assert.equal(f.agentSent[0].credentials, 'same-origin');
+  assert.equal(f.agentSent[0].redirect, 'error');
+});
+
+test('the two choices follow each other, and online mode alone never sends the bar', async () => {
+  const f = fixtureAgent();
+  f.open(); await settle();
+  f.consent(true);
+  f.ask('Explain shaking technique'); await settle();
+  f.ask('What can I make?'); await settle();
+  assert.equal(f.turns().length, 0);
+  f.allow();
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.consent(false);
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  f.allow();
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.allow(false);
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  f.close(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+});
+
+test('OmniAgent changes the bar, shows what it did, and undo puts it back', async () => {
+  const f = await fixtureAgent({ replies: [
+    calls(['add_to_bar', { items: ['Campari', 'Sweet Vermouth'] }]),
+    { answer: 'You can now make a **Negroni**.' },
+  ] }).start();
+  f.ask('I also have Campari and sweet vermouth');
+  assert.equal(f.el('assistant-send').hidden, true);
+  assert.equal(f.el('assistant-stop').hidden, false);
+  await settle();
+  const [first, second] = f.turns();
+  assert.deepEqual(Object.keys(first).sort(), ['consent', 'requestDay', 'requestId', 'turn']);
+  assert.equal(first.consent, 'bar-agent-v1');
+  assert.equal(first.requestDay, new Date().toISOString().slice(0, 10));
+  assert.notEqual(first.requestId, second.requestId);
+  assert.deepEqual(first.turn.bar.stocked, ['Gin']);
+  assert.deepEqual(second.turn.rounds[0][0].result.added, ['Campari', 'Sweet Vermouth']);
+  assert.deepEqual(f.saved().inventory, ['gin', 'campari', 'sweet-vermouth']);
+
+  const [asked, change, reply] = f.log().children;
+  assert.match(allText(asked), /I also have Campari/);
+  assert.match(allText(change), /Added Campari and Sweet Vermouth to My Bar Undo/);
+  assert.match(allText(reply), /You can now make a Negroni\. OmniAgent · online AI/);
+  assert.equal(f.el('assistant-send').hidden, false);
+  assert.equal(f.el('assistant-stop').hidden, true);
+  assert.equal(f.page.doc.activeElement, f.el('assistant-input'));
+
+  press(change, 'Undo');
+  assert.deepEqual(f.saved().inventory, ['gin']);
+  assert.match(allText(change), /Undone/);
+  assert.equal(findAll(change, node => node.tagName === 'BUTTON').length, 0);
+  assert.doesNotMatch(JSON.stringify(f.telemetry), /Campari|Negroni|requestId/);
+});
+
+test('an opened recipe is shown as a card, and View recipe goes to it on the page', async () => {
+  const f = await fixtureAgent({ replies: [calls(['open_recipe', { drink: 'Negroni', servings: 2, unit: 'oz' }]), { answer: 'Here it is.' }] }).start();
+  f.ask('Show me a Negroni for 2'); await settle();
+  const card = f.log().children[1];
+  assert.match(allText(card), /Negroni 2 servings/);
+  assert.match(allText(card), /2 oz Gin/);
+  assert.match(allText(card), /Missing: Campari, Sweet Vermouth/);
+  assert.equal(f.saved().servings, 2);
+  let closed = 0;
+  f.el('assistant-dialog').close = () => { closed += 1; };
+  press(card, 'View recipe');
+  assert.equal(closed, 1);
+  assert.equal(f.page.doc.activeElement, f.el('recipe-title'));
+});
+
+test('a drink named in the answer can be opened with one tap and no request', async () => {
+  const f = await fixtureAgent({ replies: [calls(['find_drinks', { search: 'daiquiri' }]), { answer: 'Try a Daiquiri.' }] }).start();
+  f.ask('Something with rum'); await settle();
+  press(f.last(), 'Open Daiquiri');
+  assert.equal(f.saved().selected, 'daiquiri');
+  assert.match(allText(f.last()), /Daiquiri 1 serving/);
+  assert.equal(f.turns().length, 2);
+});
+
+test('deleting waits for the visitor and starts on the safe button', async () => {
+  const own = { id: 'custom-7d8cc6b0-4650-4b35-a9b7-a465a1e3352d', name: 'House Fizz', instructions: 'Shake.', ingredients: [{ name: 'Gin', amount: 1, unit: 'oz' }] };
+  const run = async choice => {
+    const f = await fixtureAgent({ saved: { customRecipes: [own] }, replies: [calls(['delete_recipe', { drink: 'House Fizz' }]), { answer: 'OK.' }] }).start();
+    f.ask('Delete my House Fizz'); await settle();
+    const question = f.last();
+    assert.match(allText(question), /Delete House Fizz\?/);
+    assert.equal(f.page.doc.activeElement.textContent, 'Cancel');
+    assert.equal(f.turns().length, 1);
+    press(question, choice); await settle();
+    assert.equal(findAll(question, node => node.tagName === 'BUTTON').length, 0);
+    return f;
+  };
+  const kept = await run('Cancel');
+  assert.equal(kept.saved().customRecipes.length, 1);
+  assert.match(kept.turns()[1].turn.rounds[0][0].result.error, /said no/i);
+  const deleted = await run('Delete');
+  assert.equal(deleted.saved().customRecipes.length, 0);
+});
+
+test('allergy, diet, medicine and age questions are recognised in ordinary words', () => {
+  for (const question of [
+    'Does this have gluten?', 'Does it contain nuts?', 'Is there dairy in a White Russian?', 'Any peanuts in this?', 'Is it made with wheat?',
+    'I am breastfeeding, what can I drink?', 'I take antidepressants, is gin ok?', 'Can I mix this with my meds?', 'Is it keto friendly?',
+    'Can my kid have a sip?', 'A drink for underage guests', 'I have a peanut allergy', 'Is this vegan?',
+  ]) assert.equal(Assistant.parseIntent(question).type, 'unsupportedDietaryRequest', question);
+  for (const question of [
+    'I have peanut butter whiskey', 'I bought a wheat beer', 'Add coconut cream to my bar', 'Something with nutmeg', 'Add hazelnut liqueur',
+    'Show me a Painkiller', 'Show me a Penicillin', 'Show me the Modern Medicine', 'Which sours have egg white?', 'I ran out of milk',
+  ]) assert.notEqual(Assistant.parseIntent(question).type, 'unsupportedDietaryRequest', question);
+});
+
+test('allergy and privacy questions are always answered here', async () => {
+  const f = await fixtureAgent().start();
+  f.ask('Is a Negroni safe for a nut allergy?');
+  assert.match(allText(f.last()), /can't verify allergies/);
+  f.ask('Do you upload my bar?');
+  assert.match(allText(f.last()), /names in My Bar/);
+  await settle();
+  assert.equal(f.turns().length, 0);
+});
+
+test('earlier questions are not sent when the bar option is turned on later', async () => {
+  const f = fixtureAgent({ replies: [{ answer: 'Hello.' }, { answer: 'Again.' }] });
+  f.open(); await settle();
+  f.ask('What can I make?');
+  f.allow();
+  f.ask('Hi'); await settle();
+  f.ask('And now?'); await settle();
+  assert.deepEqual(f.turns()[0].turn.history, []);
+  assert.deepEqual(f.turns()[1].turn.history, [{ from: 'visitor', text: 'Hi' }, { from: 'omniagent', text: 'Hello.' }]);
+});
+
+test('a failed request falls back to the local answer, and a second failure turns OmniAgent off', async () => {
+  const down = () => Response.json({ error: 'down' }, { status: 502 });
+  const f = await fixtureAgent({ replies: [down(), calls(['add_to_bar', { items: ['Campari'] }]), down(), { answer: 'Back.' }, down(), down()] }).start();
+  f.ask('Scale the Negroni for 4'); await settle();
+  assert.match(allText(f.last()), /Negroni for 4 servings.*OmniAgent unavailable; local answer instead/);
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+
+  const g = await fixtureAgent({ replies: [calls(['add_to_bar', { items: ['Campari'] }]), down()] }).start();
+  g.ask('Add Campari'); await settle();
+  assert.match(allText(g.last()), /change above is saved/i);
+  assert.deepEqual(g.saved().inventory, ['gin', 'campari']);
+
+  const h = await fixtureAgent({ replies: [down(), down()] }).start();
+  h.ask('Hi'); await settle();
+  h.ask('Hi again'); await settle();
+  assert.equal(h.el('assistant-online-option').hidden, true);
+  h.ask('Hello?'); await settle();
+  assert.equal(h.turns().length, 2);
+  assert.equal(h.el('assistant-send').hidden, false);
+});
+
+test('Stop and closing the dialog both end a request, and late replies change nothing', async () => {
+  let release;
+  const wait = () => new Promise(resolve => { release = () => resolve(Response.json(calls(['add_to_bar', { items: ['Campari'] }]))); });
+  const f = await fixtureAgent({ replies: [wait, wait] }).start();
+  f.ask('Add Campari'); await settle();
+  f.el('assistant-stop').listeners.get('click')[0](); await settle();
+  assert.match(allText(f.last()), /Stopped\. Nothing was changed\./);
+  release(); await settle();
+  assert.deepEqual(f.saved()?.inventory ?? ['gin'], ['gin']);
+  f.ask('Add Campari'); await settle();
+  f.close(); release(); await settle();
+  f.open(); await settle();
+  assert.equal(f.last().className, 'assistant-empty');
+  assert.match(allText(f.el('inventory')), /Gin/);
+  assert.equal(findAll(f.el('inventory'), node => node.value === 'campari')[0].checked, false);
+});
+
+test('when the five-minute session ends, the next request verifies again and carries on', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'First.' }, { answer: 'Second.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.ask('Hi'); await settle();
+  const expire = [...f.page.timeouts.values()].at(-1);
+  expire();
+  assert.equal(f.el('assistant-agent-option').hidden, false);
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  await settle();
+  assert.equal(f.widgets.length, 1, 'nothing happens until the visitor asks');
+
+  f.expired();
+  f.ask('Still there?'); await settle();
+  assert.equal(f.turns().length, 1);
+  assert.equal(f.widgets.length, 2);
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.equal(f.turns().length, 2);
+  assert.deepEqual(f.turns()[1].turn.history.map(entry => entry.text), ['Hi', 'First.']);
+  assert.match(allText(f.last()), /Second\./);
+});
+
+test('a request refused because the session lapsed early is verified and sent once more', async () => {
+  const lapsed = () => { f.expired(); return Promise.resolve(Response.json({ error: 'no' }, { status: 401 })); };
+  const f = withAgent(fixtureChallenge, { replies: [lapsed, { answer: 'Hello.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.ask('Hi'); await settle();
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.match(allText(f.last()), /Hello\./);
+  const [first, second] = f.turns();
+  assert.notEqual(first.requestId, second.requestId);
+  assert.deepEqual(first.turn, second.turn);
+});
+
+test('the bar option stays on for the visit until the visitor turns it off, and opening sends nothing', async () => {
+  const f = await fixtureAgent({ replies: [calls(['open_recipe', { drink: 'Negroni' }]), { answer: 'Here it is.' }, { answer: 'Any time.' }] }).start();
+  f.ask('Show me the Negroni'); await settle();
+  press(f.log(), 'View recipe'); await settle();
+  assert.equal(f.last().className, 'assistant-empty');
+  f.open();
+  assert.equal(f.el('assistant-agent-consent').checked, false, 'not before the server offers it again');
+  await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  assert.equal(f.el('assistant-online-consent').checked, true);
+  assert.match(allText(f.log()), /Ask OmniAgent to do it/);
+  assert.equal(f.turns().length, 2);
+  f.ask('Thanks'); await settle();
+  assert.deepEqual(f.turns()[2].turn.history, [], 'the closed conversation is gone');
+  f.allow(false);
+  f.close(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, false);
+  assert.equal(f.el('assistant-online-consent').checked, false);
+
+  const g = await fixtureAgent().start();
+  g.close(); g.stopOffering(); g.open(); await settle();
+  assert.equal(g.el('assistant-agent-option').hidden, true);
+  assert.equal(g.el('assistant-online-consent').checked, false);
+});
+
+test('reopening after the session ended checks the browser only once something is asked', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'Hello again.' }] });
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  f.close(); f.expired(); f.open(); await settle();
+  assert.equal(f.el('assistant-agent-consent').checked, true);
+  assert.equal(f.widgets.length, 1);
+  f.ask('Hi'); await settle();
+  assert.equal(f.widgets.length, 2);
+  f.widgets[1].opts.callback('fixture-token-two'); await settle();
+  assert.match(allText(f.last()), /Hello again\./);
+});
+
+test('turning the bar option off without a session leaves no ticked choice that does nothing', async () => {
+  const f = withAgent(fixtureChallenge, {});
+  f.open(); await settle();
+  f.allow(); f.load();
+  f.widgets[0].opts.callback('fixture-token-one'); await settle();
+  [...f.page.timeouts.values()].at(-1)();
+  f.allow(false);
+  assert.equal(f.el('assistant-online-option').hidden, true);
+  assert.match(f.el('assistant-online-status').textContent, /session expired/i);
+
+  f.close(); f.expired(); f.open(); await settle();
+  f.allow(); f.close(); f.open(); await settle();
+  f.allow(false);
+  assert.equal(f.el('assistant-online-consent').checked, false);
+  f.consent(true);
+  assert.equal(f.el('assistant-challenge-widget').hidden, false);
+});
+
+test('asking while the browser check is still running waits for it', async () => {
+  const f = withAgent(fixtureChallenge, { replies: [{ answer: 'Hello.' }] });
+  f.open(); await settle();
+  f.allow();
+  f.ask('Hi'); await settle();
+  assert.equal(f.turns().length, 0);
+  f.load(); f.widgets[0].opts.callback('fixture-token'); await settle();
+  assert.match(allText(f.last()), /Hello\./);
+
+  const g = withAgent(fixtureChallenge, {});
+  g.open(); await settle();
+  g.allow();
+  g.ask('Scale the Negroni for 4'); await settle();
+  g.page.doc.head.children[0].listeners.get('error')[0](); await settle();
+  assert.match(allText(g.last()), /Negroni for 4 servings.*local answer instead/);
+  assert.equal(g.el('assistant-send').hidden, false);
+});
+
+test('a timer started by asking runs on the page and says when it is done', async () => {
+  const f = await fixtureAgent({ replies: [calls(['start_timer', { seconds: 30 }]), { answer: 'Stir away.' }] }).start();
+  f.ask('Time 30 seconds'); await settle();
+  assert.equal(f.el('timer-running').hidden, false);
+  const line = f.log().children[1];
+  assert.match(allText(line), /Started a 30-second timer/);
+  press(line, 'Stop timer');
+  assert.equal(f.el('timer-running').hidden, true);
+});
+
+// The agent's own tests run with the page's.
+require('./test_bar_agent.cjs');

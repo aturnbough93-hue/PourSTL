@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-// All stored properties are optional or carry defaults, and every relationship is
-// optional — the schema stays CloudKit-compatible so Pro sync can be layered on later.
+// Keep new identifiers optional so existing SwiftData stores migrate without
+// assigning private data to an account before the user chooses to import it.
 
 @Model
 final class Recipe {
@@ -88,6 +88,8 @@ final class IngredientLine {
     }
 
     var canonicalName: String {
+        // IngredientNormalizer memoizes by raw name, so matching can reread this
+        // without refolding the same ingredient on every SwiftUI pass.
         IngredientNormalizer.canonicalName(for: name)
     }
 
@@ -98,6 +100,7 @@ final class IngredientLine {
 
 @Model
 final class InventoryItem {
+    var syncID: String? = nil
     var name: String = ""
     var category: String = InventoryCategory.other.rawValue
     var isInStock: Bool = true
@@ -165,6 +168,7 @@ final class InventoryItem {
 
 @Model
 final class ShoppingListItem {
+    var syncID: String? = nil
     var name: String = ""
     var canonicalName: String = ""
     var isPurchased: Bool = false

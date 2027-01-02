@@ -13,6 +13,45 @@ final class QAPassTests: XCTestCase {
         app.launchArguments = ["-uiTesting", "-demoInventory"]
     }
 
+    func testGuestCanBrowseRecipesAndNeedsAnAccountToSave() {
+        app.launchArguments = ["-uiTesting"]
+        launch(extra: ["-uiTestingGuest"])
+
+        let search = app.searchFields["Search drinks, ingredients, tags"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        search.tap()
+        search.typeText("Negroni")
+        if app.keyboards.buttons["Search"].exists {
+            app.keyboards.buttons["Search"].tap()
+        }
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Negroni, Rocks,")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        for _ in 0..<10 where !card.isHittable { app.swipeUp() }
+        XCTAssertTrue(card.isHittable)
+        card.tap()
+
+        let favorite = app.buttons["Favorite"]
+        XCTAssertTrue(favorite.waitForExistence(timeout: 8))
+        favorite.tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
+    func testFailedAccountStoreCanBeRetriedOrSignedOutWithoutBlockingTheGuestCatalog() {
+        app.launchArguments = ["-uiTesting", "-uiTestingGuest", "-uiTestingAccountStoreRecovery"]
+        app.launch()
+
+        let retry = app.buttons["Retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        retry.tap()
+        XCTAssertTrue(retry.exists)
+        app.buttons["Sign out and browse as guest"].tap()
+
+        // This launch omits `-demoInventory`, so the guest catalog card is unstocked.
+        openNegroni(availability: "not stocked")
+        app.buttons["Favorite"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL Account"].waitForExistence(timeout: 8))
+    }
+
     // MARK: - Camera fallback
 
     func testRevokedOrMissingCameraOffersManualEntry() throws {
@@ -291,6 +330,40 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8))
     }
 
+    func testCustomRecipeCanBeDeletedFromTheEditor() throws {
+        launch()
+        app.buttons["New recipe"].tap()
+        XCTAssertTrue(app.navigationBars["New recipe"].waitForExistence(timeout: 5))
+        let name = app.textFields["Recipe name"]
+        name.tap()
+        name.typeText("Delete Me Later")
+        let ingredient = app.textFields["Ingredient name"]
+        ingredient.tap()
+        ingredient.typeText("Gin")
+        dismissKeyboard()
+        app.navigationBars["New recipe"].buttons["Save recipe"].tap()
+        XCTAssertTrue(app.navigationBars["New recipe"].waitForNonExistence(timeout: 8))
+        let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 8))
+        saved.tap()
+        XCTAssertTrue(app.buttons["Edit recipe"].waitForExistence(timeout: 8))
+        app.buttons["Edit recipe"].tap()
+        XCTAssertTrue(app.navigationBars["Edit recipe"].waitForExistence(timeout: 5))
+        let delete = app.buttons["Delete recipe"]
+        for _ in 0..<6 where !delete.isHittable { app.swipeUp() }
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        XCTAssertTrue(app.staticTexts["Delete this recipe?"].waitForExistence(timeout: 5))
+        let confirm = app.sheets.buttons["Delete recipe"].exists
+            ? app.sheets.buttons["Delete recipe"]
+            : app.buttons["Delete recipe"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(app.navigationBars["Edit recipe"].waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["New recipe"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Delete Me Later")).firstMatch.exists)
+    }
+
     func testRecipeDeepLinkOpensTheDrink() throws {
         launch(extra: ["-deepLink=pourstl://recipe?name=Negroni"])
         XCTAssertTrue(app.buttons["Increase servings"].waitForExistence(timeout: 15))
@@ -309,6 +382,25 @@ final class QAPassTests: XCTestCase {
     func testShoppingDeepLinkSelectsTheTab() throws {
         launch(extra: ["-deepLink=pourstl://tab/shopping"])
         XCTAssertTrue(app.navigationBars["Shopping List"].waitForExistence(timeout: 15))
+    }
+
+    func testReplayOnboardingPresentsAfterSettingsDismisses() throws {
+        launch()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let replay = app.buttons["Replay onboarding"]
+        for _ in 0..<6 where !replay.isHittable { app.swipeUp() }
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+        replay.tap()
+        let confirmReplay = app.sheets.buttons["Replay onboarding"]
+        if confirmReplay.waitForExistence(timeout: 3) {
+            confirmReplay.tap()
+        } else {
+            XCTAssertTrue(app.buttons["Replay onboarding"].waitForExistence(timeout: 5))
+            app.buttons["Replay onboarding"].tap()
+        }
+        XCTAssertTrue(app.staticTexts["Welcome to PourSTL"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.navigationBars["Settings"].exists)
     }
 
     func testSettingsUnitsPersistAcrossLaunch() throws {
@@ -331,6 +423,7 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(preferredUnits().waitForExistence(timeout: 5))
         let expected = [
             ("Get support", "https://pourstl.com/support"),
+            ("Email support", "mailto:aturnbough93-1djw53@mail.grokbot.com"),
             ("Privacy policy", "https://pourstl.com/privacy"),
             ("PourSTL website", "https://pourstl.com")
         ]
@@ -375,6 +468,40 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Negroni"].exists)
     }
 
+    func testVoiceSearchFallbackAppliesTypedQuery() throws {
+        launch()
+        let more = app.buttons["More features"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let voice = app.buttons["Voice search"]
+        XCTAssertTrue(voice.waitForExistence(timeout: 5))
+        voice.tap()
+        XCTAssertTrue(app.navigationBars["Voice Search"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Voice search is coming soon. For now, type a drink, ingredient, or brand into search on Home."].exists)
+        XCTAssertTrue(app.staticTexts["Voice search isn’t available"].waitForExistence(timeout: 8))
+        let field = app.textFields["Spoken search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Negroni")
+        app.buttons["Search recipes"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Negroni, Rocks, can make"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Margarita,")).firstMatch.exists)
+    }
+
+    func testDeniedVoiceSearchOffersSettingsAndTypedFallback() throws {
+        launch(extra: ["-speechStatus=denied"])
+        let more = app.buttons["More features"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        app.buttons["Voice search"].tap()
+        XCTAssertTrue(app.staticTexts["Microphone or speech access is off"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        XCTAssertTrue(app.textFields["Spoken search"].exists)
+        app.buttons["Cancel voice search"].tap()
+        XCTAssertTrue(app.navigationBars["PourSTL"].waitForExistence(timeout: 8))
+    }
+
     func testAssistantAnswersFromTheDemoBar() throws {
         launch()
         let more = app.buttons["More features"]
@@ -385,6 +512,8 @@ final class QAPassTests: XCTestCase {
         // its AX hit point on iOS 26 with Xcode 16.4. Tap that element's center;
         // the menu, sheet, and actual inventory response must still appear.
         more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Voice search"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Coming soon"].exists)
         let assistant = app.buttons["Bar Assistant"]
         XCTAssertTrue(assistant.waitForExistence(timeout: 5))
         assistant.tap()
@@ -409,9 +538,18 @@ final class QAPassTests: XCTestCase {
         upgrade.tap()
         let pro = app.navigationBars["PourSTL Pro"]
         XCTAssertTrue(pro.waitForExistence(timeout: 8))
+        let monthly = app.buttons["bar.pourstl.app.pro.monthly"]
+        let yearly = app.buttons["bar.pourstl.app.pro.yearly"]
+        XCTAssertTrue(monthly.waitForExistence(timeout: 20), "Missing monthly StoreKit offer")
+        XCTAssertTrue(yearly.waitForExistence(timeout: 5), "Missing yearly StoreKit offer")
+        XCTAssertTrue(monthly.label.contains("per month") && monthly.label.contains(where: \.isNumber))
+        XCTAssertTrue(yearly.label.contains("per year") && yearly.label.contains(where: \.isNumber))
         let restore = app.buttons["Restore purchases"]
         for _ in 0..<4 where !restore.isHittable { app.swipeUp() }
-        XCTAssertTrue(restore.exists)
+        XCTAssertTrue(restore.isHittable)
+        XCTAssertTrue(monthly.isHittable && monthly.isEnabled)
+        XCTAssertTrue(yearly.isHittable && yearly.isEnabled)
+        capture("10-pro-local-plans")
         // Navigation only. Never tap a purchase or restore button here.
         pro.buttons["Done"].tap()
         XCTAssertTrue(pro.waitForNonExistence(timeout: 5))
@@ -700,9 +838,11 @@ final class QAPassTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 25))
     }
 
-    private func openNegroni() {
+    private func openNegroni(availability: String = "can make") {
         // The horizontal availability chips can exist outside the viewport.
         // Filter to a visible library card instead of relying on AX scrolling.
+        // Demo-inventory callers keep the default "can make" label; guest launches
+        // with an empty bar must pass the matching unstocked availability.
         let search = app.searchFields["Search drinks, ingredients, tags"]
         XCTAssertTrue(search.waitForExistence(timeout: 15))
         search.tap()
@@ -714,7 +854,7 @@ final class QAPassTests: XCTestCase {
         if app.keyboards.buttons["Search"].exists {
             app.keyboards.buttons["Search"].tap()
         }
-        let card = app.buttons["Negroni, Rocks, can make"]
+        let card = app.buttons["Negroni, Rocks, \(availability)"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         // AX5 layouts are much taller than the default size.
         for _ in 0..<10 where !card.isHittable { app.swipeUp() }

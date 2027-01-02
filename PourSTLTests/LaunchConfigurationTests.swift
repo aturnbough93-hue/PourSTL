@@ -3,7 +3,7 @@ import XCTest
 
 final class LaunchConfigurationTests: XCTestCase {
     func testCameraUsageDescriptionMatchesThePromptCopy() {
-        let expected = "PourSTL uses the camera to scan bottle barcodes into My Bar. Codes are matched on this device and are not sent anywhere."
+        let expected = "PourSTL uses the camera to scan bottle barcodes into My Bar. Camera images stay on this iPhone. Saved product codes sync with your inventory."
         let actual = Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String
         XCTAssertEqual(actual, expected)
     }
@@ -46,9 +46,41 @@ final class LaunchConfigurationTests: XCTestCase {
         XCTAssertNil(LaunchConfiguration.cameraStatus(in: ["-cameraStatus=nope"]))
     }
 
+    func testSpeechStatusArgumentFeedsVoiceSearchReadiness() {
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-uiTesting", "-speechStatus=denied"],
+                uiTesting: true
+            ),
+            .denied
+        )
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-uiTesting"],
+                uiTesting: true
+            ),
+            .unavailable
+        )
+        XCTAssertNil(
+            LaunchConfiguration.simulatedVoiceReadiness(
+                arguments: ["-speechStatus=denied"],
+                uiTesting: false
+            )
+        )
+        XCTAssertEqual(
+            LaunchConfiguration.simulatedVoiceTranscript(
+                arguments: ["-uiTesting", "-voiceTranscript=Paper_Plane"],
+                uiTesting: true
+            ),
+            "Paper Plane"
+        )
+    }
+
     func testSiteLinksPointAtThePourSite() {
         XCTAssertEqual(SiteLinks.home.absoluteString, "https://pourstl.com")
         XCTAssertEqual(SiteLinks.privacy.absoluteString, "https://pourstl.com/privacy")
         XCTAssertEqual(SiteLinks.support.absoluteString, "https://pourstl.com/support")
+        XCTAssertEqual(SiteLinks.supportEmail, "aturnbough93-1djw53@mail.grokbot.com")
+        XCTAssertEqual(SiteLinks.supportMailto.absoluteString, "mailto:aturnbough93-1djw53@mail.grokbot.com")
     }
 }

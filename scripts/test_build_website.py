@@ -1,7 +1,9 @@
 """Regression tests for Cloudflare metadata, preview indexing, and output safety."""
 
 import hashlib
+import json
 from pathlib import Path
+import plistlib
 import shutil
 import tempfile
 import unittest
@@ -131,6 +133,32 @@ class CloudflareBuildTests(unittest.TestCase):
         self.assertEqual((self.output / "robots.txt").read_text(), "User-agent: *\nDisallow: /\n")
         self.assertIn('href="https://confirmed-pourstl.pages.dev/"', (self.output / "index.html").read_text())
         self.assertFalse(deployment_settings({"SITE_URL": origin, "CF_PAGES_BRANCH": "release", "SITE_PRODUCTION_BRANCH": "release"})[1])
+
+    def test_team_id_publishes_the_apple_app_association(self):
+        build_site(self.source, self.output, "https://pourstl.com", apple_team_id="ABCDE12345")
+        association = json.loads((self.output / ".well-known" / "apple-app-site-association").read_text())
+        app = "ABCDE12345.bar.pourstl.app"
+        self.assertEqual(association["webcredentials"], {"apps": [app]})
+        self.assertEqual(association["applinks"]["details"],
+                         [{"appIDs": [app], "components": [{"/": "/try", "?": {"recipe": "?*"}}]}])
+        headers = (self.output / "_headers").read_text()
+        self.assertTrue(headers.startswith((self.source / "_headers").read_text()))
+        self.assertTrue(headers.endswith(
+            "/.well-known/apple-app-site-association\n  Content-Type: application/json\n"))
+
+    def test_no_association_file_without_a_team_id(self):
+        build_site(self.source, self.output, "https://pourstl.com", apple_team_id="")
+        self.assertFalse((self.output / ".well-known").exists())
+
+    def test_rejects_a_malformed_team_id(self):
+        for value in ("95243524", "abcde12345", "ABCDE12345\n", "ABCDE1234\""):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                build_site(self.source, self.output, "https://pourstl.com", apple_team_id=value)
+
+    def test_app_entitlements_match_the_association(self):
+        entitlements = plistlib.loads((REPOSITORY / "PourSTL" / "PourSTLAccount.entitlements").read_bytes())
+        self.assertEqual(entitlements["com.apple.developer.associated-domains"],
+                         ["applinks:pourstl.com", "webcredentials:pourstl.com"])
 
     def test_rejects_invalid_or_missing_origins(self):
         for value in ["http://example.com", "https://user:pass@example.com", "https://example.com/path", "https://example.com:443", "https://example.com?x=1", "https://example.com?", "https://example.com/#anchor", "https://example.com#", "https://bad_host.example", "https://example.com\n", "https://exam\nple.com", "https://example.com%0aevil", "https://[broken"]:

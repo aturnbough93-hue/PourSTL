@@ -12,8 +12,7 @@ targets:
       - path: PourSTL
         excludes:
           - Info.plist
-      - path: PourSTL.storekit
-        buildPhase: resources
+          - PourSTLAccount.entitlements
     info:
       path: PourSTL/Info.plist
       properties:
@@ -27,7 +26,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
-        NSCameraUsageDescription: PourSTL uses the camera to scan bottle barcodes into My Bar. Codes are matched on this device and are not sent anywhere.
+        NSCameraUsageDescription: PourSTL uses the camera to scan bottle barcodes into My Bar. Camera images stay on this iPhone. Saved product codes sync with your inventory.
+        POURSTL_SUPABASE_URL: $(POURSTL_SUPABASE_URL)
+        POURSTL_SUPABASE_PUBLISHABLE_KEY: $(POURSTL_SUPABASE_PUBLISHABLE_KEY)
+        NSMicrophoneUsageDescription: PourSTL uses the microphone for voice search of recipes. Audio stays on this device and is not stored.
+        NSSpeechRecognitionUsageDescription: PourSTL uses speech recognition to search recipes from what you say. Audio is processed on this device and is not stored.
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
@@ -50,9 +53,10 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
-        MARKETING_VERSION: "1.0.0"
+        MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: "$(POURSTL_ACCOUNT_ENTITLEMENTS)"
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
   PourSTLTests:

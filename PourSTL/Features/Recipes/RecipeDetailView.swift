@@ -434,8 +434,10 @@ struct RecipeDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppSettings.self) private var settings
     @Environment(ProEntitlementStore.self) private var entitlement
+    @Environment(\.personalBarAccess) private var access
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
     @Query private var inventory: [InventoryItem]
 
     @State private var servings: Int = 1
@@ -450,9 +452,21 @@ struct RecipeDetailView: View {
     @State private var shoppingConfirmationTask: Task<Void, Never>?
     @State private var showSaveError = false
     @State private var saveErrorTitle = "Changes weren’t saved"
+    @State private var recipeDeleted = false
+    @State private var matchCache: RecipeMatch?
+    @State private var matchKey: RecipeDetailMatchKey?
 
     private var effectiveUnit: UnitPreference { unitOverride ?? settings.unit }
-    private var match: RecipeMatch { RecipeEngine.match(recipe, inventory: inventory) }
+    private var currentMatchKey: RecipeDetailMatchKey {
+        RecipeDetailMatchKey(
+            recipe: RecipeMatchSnapshot([recipe]),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
+    }
+    private func resolvedMatch() -> RecipeMatch {
+        if matchKey == currentMatchKey, let matchCache { return matchCache }
+        return RecipeEngine.match(recipe, inventory: inventory)
+    }
     private var maximumServings: Int {
         ProGate.isLocked(.largeBatches, isPro: entitlement.isPro)
             ? RecipeScaling.maximumServings : RecipeScaling.proMaximumServings
@@ -466,19 +480,50 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
+        Group {
+            if recipeDeleted {
+                PourColor.background
+                    .ignoresSafeArea()
+                    .onAppear {
+                        if !showEdit { dismiss() }
+                    }
+            } else {
+                recipeContent
+            }
+        }
+        .sheet(isPresented: $showEdit, onDismiss: {
+            if recipeDeleted { dismiss() }
+        }) {
+            if recipeDeleted {
+                PourColor.background
+            } else {
+                RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
+                    recipeDeleted = true
+                }
+            }
+        }
+        .onChange(of: showEdit) { _, isPresented in
+            if !isPresented && recipeDeleted { dismiss() }
+        }
+    }
+
+    @ViewBuilder
+    private var recipeContent: some View {
+        let match = resolvedMatch()
+        let ingredients = recipe.sortedIngredients
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     hero
-                    metadataPills
+                    metadataPills(match)
                     if dynamicTypeSize.isAccessibilitySize {
                         actionBar(proxy: proxy)
                     }
                     scalingControls.id("scaling")
-                    ingredientsList
+                    ingredientsList(match: match, ingredients: ingredients)
                     instructionsSection
                     if !recipe.isCustom { variationAction }
-                    shoppingAction
+                    shoppingAction(match)
                     serviceToolsAction
                 }
                 .padding(.horizontal)
@@ -507,9 +552,6 @@ struct RecipeDetailView: View {
             }
         }
         .sheet(isPresented: $showTimer) { TimerSheet(recipeName: recipe.name) }
-        .sheet(isPresented: $showEdit) {
-            RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom)
-        }
         .sheet(isPresented: $showServiceTools) {
             RecipeServiceTools(recipe: recipe, servings: $servings, unit: effectiveUnit, opensMenuPricing: openMenuPricing)
         }
@@ -528,6 +570,11 @@ struct RecipeDetailView: View {
             shoppingConfirmationTask = nil
             addedToList = false
         }
+        .onChange(of: currentMatchKey, initial: true) { _, key in
+            guard matchKey != key else { return }
+            matchKey = key
+            matchCache = RecipeEngine.match(recipe, inventory: inventory)
+        }
     }
 
     // MARK: - Hero
@@ -537,17 +584,15 @@ struct RecipeDetailView: View {
             RoundedRectangle(cornerRadius: 20)
                 .fill(PourColor.surface)
                 .overlay {
-                    Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                        .font(.system(size: 96, weight: .regular))
-                        .foregroundStyle(PourColor.accent.opacity(0.25))
-                        .accessibilityHidden(true)
+                    RecipePhotoArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(PourColor.border))
-                .frame(minHeight: 180)
+                .frame(minHeight: recipe.isCustom ? 180 : 240)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(recipe.name)
@@ -566,14 +611,14 @@ struct RecipeDetailView: View {
 
     // MARK: - Metadata pills
 
-    private var metadataPills: some View {
+    private func metadataPills(_ match: RecipeMatch) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                metadataLabels
+                metadataLabels(match)
             }
             .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 8) {
-                metadataLabels
+                metadataLabels(match)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -581,7 +626,7 @@ struct RecipeDetailView: View {
     }
 
     @ViewBuilder
-    private var metadataLabels: some View {
+    private func metadataLabels(_ match: RecipeMatch) -> some View {
         metaPill(recipe.glassType, symbol: GlassIcon.symbol(for: recipe.glassType))
             .accessibilityLabel("Served in a \(recipe.glassType)")
         if !recipe.method.isEmpty {
@@ -682,13 +727,13 @@ struct RecipeDetailView: View {
 
     // MARK: - Ingredients
 
-    private var ingredientsList: some View {
+    private func ingredientsList(match: RecipeMatch, ingredients: [IngredientLine]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             PourSectionHeader(title: "Ingredients")
                 .padding(.bottom, 8)
-            ForEach(recipe.sortedIngredients, id: \.persistentModelID) { line in
-                ingredientRow(line)
-                if line.persistentModelID != recipe.sortedIngredients.last?.persistentModelID {
+            ForEach(ingredients, id: \.persistentModelID) { line in
+                ingredientRow(line, match: match)
+                if line.persistentModelID != ingredients.last?.persistentModelID {
                     Divider().overlay(PourColor.border)
                 }
             }
@@ -698,7 +743,7 @@ struct RecipeDetailView: View {
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
     }
 
-    private func ingredientRow(_ line: IngredientLine) -> some View {
+    private func ingredientRow(_ line: IngredientLine, match: RecipeMatch) -> some View {
         let isMissingRequired = match.missing.contains { $0.persistentModelID == line.persistentModelID }
         let swap = isMissingRequired ? match.substitute(for: line) : nil
         let isMissingOptional = match.missingOptional.contains { $0.persistentModelID == line.persistentModelID }
@@ -773,7 +818,7 @@ struct RecipeDetailView: View {
             Text("Keep this recipe and save your own version alongside it.")
                 .font(.subheadline)
                 .foregroundStyle(PourColor.textSecondary)
-            Button("Make a variation") { showEdit = true }
+            Button("Make a variation") { access.save { showEdit = true } }
                 .buttonStyle(PourPrimaryButtonStyle())
         }
         .padding(14)
@@ -785,10 +830,10 @@ struct RecipeDetailView: View {
     // MARK: - Shopping
 
     @ViewBuilder
-    private var shoppingAction: some View {
+    private func shoppingAction(_ match: RecipeMatch) -> some View {
         if !match.missing.isEmpty {
             Button {
-                addMissingToShoppingList()
+                access.save { addMissingToShoppingList(match) }
             } label: {
                 Label(addedToList ? "Added to shopping list" : "Add missing ingredients to shopping list",
                       systemImage: addedToList ? "checkmark.circle.fill" : "cart.badge.plus")
@@ -804,7 +849,7 @@ struct RecipeDetailView: View {
         }
     }
 
-    private func addMissingToShoppingList() {
+    private func addMissingToShoppingList(_ match: RecipeMatch) {
         do {
             let existing = try modelContext.fetch(FetchDescriptor<ShoppingListItem>())
             let missing = match.missing + match.missingOptional
@@ -817,7 +862,7 @@ struct RecipeDetailView: View {
             }
             try modelContext.save()
             Haptics.success()
-            withAnimation { addedToList = true }
+            withAnimation(reduceMotion ? nil : .default) { addedToList = true }
             shoppingConfirmationTask?.cancel()
             shoppingConfirmationTask = Task { @MainActor in
                 do {
@@ -845,7 +890,7 @@ struct RecipeDetailView: View {
                 label: recipe.isFavorite ? "Unfavorite" : "Favorite",
                 selected: recipe.isFavorite
             ) {
-                toggleFavorite()
+                access.save { toggleFavorite() }
             }
             actionButton("square.resize", label: "Scale") {
                 withAnimation(reduceMotion ? nil : .default) {
@@ -887,12 +932,14 @@ struct RecipeDetailView: View {
         let lines = recipe.sortedIngredients.map {
             "• \($0.measure.scaled(by: scaleFactor).formatted(for: effectiveUnit)) \($0.name)"
         }
-        return """
+        let text = """
         \(recipe.name) — serves \(activeServings)
         \(lines.joined(separator: "\n"))
 
         \(recipe.instructions)
         """
+        guard let link = RecipeLink.url(for: recipe) else { return text }
+        return "\(text)\n\n\(link.absoluteString)"
     }
 
     private var serviceToolsAction: some View {
@@ -909,8 +956,10 @@ struct RecipeDetailView: View {
         return Button {
             if locked { showPro = true }
             else {
-                openMenuPricing = capability == .menuPricing
-                showServiceTools = true
+                access.save {
+                    openMenuPricing = capability == .menuPricing
+                    showServiceTools = true
+                }
             }
         } label: {
             Label(title, systemImage: locked ? "lock" : symbol)
@@ -942,4 +991,9 @@ struct RecipeDetailView: View {
         .frame(maxWidth: .infinity, minHeight: 48, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
         .contentShape(Rectangle())
     }
+}
+
+private struct RecipeDetailMatchKey: Equatable {
+    var recipe: RecipeMatchSnapshot
+    var inventory: InventoryMatchSnapshot
 }

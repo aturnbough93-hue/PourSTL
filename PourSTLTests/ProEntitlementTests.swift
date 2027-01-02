@@ -529,13 +529,90 @@ final class ProEntitlementStoreTests: XCTestCase {
     }
 
     func testLoadsConfiguredProducts() async throws {
-        await store.loadProducts()
+        let store = self.store!
+        try await bounded("ProEntitlementStore.loadProducts()") { await store.loadProducts() }
         XCTAssertEqual(store.productsState, .loaded)
         XCTAssertEqual(store.offers.map(\.id), ProProductID.ordered)
         for offer in store.offers {
             XCTAssertFalse(offer.title.isEmpty)
             XCTAssertTrue(offer.title.contains(where: \.isNumber))
         }
+        let monthly = try XCTUnwrap(store.products.first { $0.id == ProProductID.monthly })
+        let yearly = try XCTUnwrap(store.products.first { $0.id == ProProductID.yearly })
+        XCTAssertEqual(monthly.type, .autoRenewable)
+        XCTAssertEqual(yearly.type, .autoRenewable)
+        let month = try XCTUnwrap(monthly.subscription)
+        let year = try XCTUnwrap(yearly.subscription)
+        XCTAssertFalse(month.subscriptionGroupID.isEmpty)
+        XCTAssertEqual(month.subscriptionGroupID, year.subscriptionGroupID)
+        XCTAssertEqual(month.subscriptionPeriod.value, 1)
+        XCTAssertEqual(month.subscriptionPeriod.unit, .month)
+        XCTAssertEqual(year.subscriptionPeriod.value, 1)
+        XCTAssertEqual(year.subscriptionPeriod.unit, .year)
+        XCTAssertEqual(ProEntitlementStore.subscriptionOffers([yearly, monthly]).map(\.id), ProProductID.ordered)
+        XCTAssertEqual(ProEntitlementStore.subscriptionOffers([yearly]).map(\.id), [ProProductID.yearly])
+        XCTAssertEqual(ProEntitlementStore.subscriptionOffers([monthly]).map(\.id), [ProProductID.monthly])
+        XCTAssertTrue(ProEntitlementStore.subscriptionOffers([]).isEmpty)
+    }
+
+    func testMonthlyPurchaseThroughPaywallStore() async throws {
+        try await checkPurchase(productID: ProProductID.monthly)
+    }
+
+    func testYearlyPurchaseThroughPaywallStore() async throws {
+        try await checkPurchase(productID: ProProductID.yearly)
+    }
+
+    func testStorefrontChangeBlocksNewPurchaseButAllowsRestore() async throws {
+        var country: String? = "USA"
+        let existing = ProTransactionSnapshot(
+            productID: ProProductID.yearly, revocationDate: nil,
+            expirationDate: Date().addingTimeInterval(3600)
+        )
+        let store = ProEntitlementStore(
+            loadEntitlements: { [existing] }, restorePurchases: {},
+            observesTransactionUpdates: false, storefrontCountry: { country }
+        )
+        defer { store.stop() }
+        try await bounded("Load US offers") { await store.loadProducts() }
+        XCTAssertEqual(store.offers.map(\.id), ProProductID.ordered)
+        country = "CAN"
+        try await bounded("Check the storefront before purchase") {
+            await store.purchase(productID: ProProductID.monthly)
+        }
+        XCTAssertEqual(store.productsState, .outsideUS)
+        XCTAssertTrue(store.products.isEmpty)
+        XCTAssertTrue(session.allTransactions().isEmpty)
+        XCTAssertFalse(store.isPro)
+        await store.restore()
+        XCTAssertEqual(store.restoreStatus, .restored)
+        XCTAssertTrue(store.isPro)
+        country = nil
+        try await bounded("Missing storefront") { await store.loadProducts() }
+        XCTAssertEqual(store.productsState, .unavailable)
+        XCTAssertTrue(store.offers.isEmpty)
+        XCTAssertTrue(store.isPro)
+    }
+
+    /// Exercise Product.purchase() in the local SKTestSession. Each plan starts
+    /// with a clean history so the second purchase cannot be a change of plan.
+    private func checkPurchase(productID: String) async throws {
+        let store = self.store!
+        XCTAssertFalse(store.isPro)
+        try await bounded("ProEntitlementStore.loadProducts()") { await store.loadProducts() }
+        let offer = try XCTUnwrap(store.offers.first { $0.id == productID })
+        try await bounded("ProEntitlementStore.purchase(\(productID))") {
+            await store.purchase(productID: offer.id)
+        }
+        guard store.purchaseStatus == .succeeded else {
+            XCTFail("Purchase of \(productID) returned \(store.purchaseStatus)")
+            return
+        }
+        XCTAssertTrue(store.isPro)
+        XCTAssertEqual(store.activeProductIDs, [productID])
+        // The app unlocks immediately. Allow StoreKit's verified history to catch up.
+        let verified = try await waitUntil { await Self.storeKitProductIDs() == [productID] }
+        XCTAssertTrue(verified, "Expected a verified current entitlement for \(productID)")
     }
 
     func testTransactionUpdatesGrantEntitlement() async throws {
