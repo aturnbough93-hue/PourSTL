@@ -493,12 +493,11 @@ struct RecipeDetailView: View {
         .sheet(isPresented: $showEdit, onDismiss: {
             if recipeDeleted { dismiss() }
         }) {
-            if recipeDeleted {
-                PourColor.background
-            } else {
-                RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
-                    recipeDeleted = true
-                }
+            // Keep the editor mounted until the sheet finishes dismissing.
+            // Replacing it with a blank view tears the editor down before its
+            // dismiss() runs, which leaves this deleted recipe on the stack.
+            RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
+                recipeDeleted = true
             }
         }
         .onChange(of: showEdit) { _, isPresented in

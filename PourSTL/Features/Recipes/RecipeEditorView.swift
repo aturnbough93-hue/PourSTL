@@ -331,8 +331,10 @@ struct RecipeEditorView: View {
         do {
             try modelContext.save()
             Haptics.success()
-            onDeleted?()
+            // Dismiss this sheet before the detail view blanks itself. The
+            // detail then pops, so Home is showing and the deleted recipe is gone.
             dismiss()
+            onDeleted?()
         } catch {
             modelContext.rollback()
             showDeleteError = true
