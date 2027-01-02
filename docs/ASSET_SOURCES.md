@@ -20,14 +20,14 @@ and iPhone bundle after the January 2027 credit review. It does not guess a lice
 | AI-credited recipe photos | `website/assets/recipes/*.webp` and `PourSTL/Assets.xcassets/RecipePhotography` | 10 | Kept. Upstream credit is `AI (openai)` or `AI (gemini)`. |
 | Third-party or uncredited recipe photos | same paths, removed | 0 shipped / 106 removed | Removed from the website and app bundle. Recipes fall back to glass icons or historical DrinkArt. |
 | Legacy homepage photos | `website/assets/{negroni,daiquiri,old-fashioned,boulevardier}.*` | 0 | Removed. Upstream credits were Kitchen Swagger/Reddit, A Couple Cooks, Epicurious, and Reddit. |
-| Native DrinkArt | `PourSTL/Assets.xcassets/DrinkArt` | 31 | Generated on November 18, 2026 with Grok Imagine (xAI). See DrinkArt below. No third-party photography. |
+| Native DrinkArt | `PourSTL/Assets.xcassets/DrinkArt` | 31 | Low launch risk, rights not independently confirmed. See DrinkArt below. No third-party photography. |
 | Site chrome | favicons, app icons, `og-image.jpg`, `hero-old-fashioned.*` | unchanged | Not part of the Bar Assistant recipe-photo set. No separate license file was found in-repo. |
 
 `scripts/check_photo_credits.py` fails if any shipped recipe photo lacks an allowed AI credit, or if a removed legacy homepage photo is still present.
 
 ## DrinkArt
 
-The 31 images in `PourSTL/Assets.xcassets/DrinkArt` were generated on November 18, 2026 with Grok Imagine (xAI). Their raw originals carry embedded C2PA manifests naming Grok Imagine (issuer SpaceXAI, `digitalSourceType` `trainedAlgorithmicMedia`). On January 2, 2027, all 31 shipped PNGs were checked pixel-equivalent to those raw originals. The C2PA signatures have not been cryptographically validated; no `c2patool` run was performed. These images are not third-party photography.
+The 31 images in `PourSTL/Assets.xcassets/DrinkArt` were generated on November 18, 2026 with Grok Imagine (xAI). Release QA ran c2patool 0.27.23 on all 31 raw JPGs. Each has a C2PA manifest naming Grok Imagine with `digitalSourceType` `trainedAlgorithmicMedia`, and each passes the integrity/hash check. All 31 are signed with a `Self-signed ephemeral certificate (Content Authenticity SDK) -- LOCAL USE ONLY` (`signingCredential.untrusted`), so no trusted issuer is established. The shipped PNGs are pixel-equivalent exports of those JPGs; the export stripped the manifests. Low launch risk, rights not independently confirmed. These images are not third-party photography.
 
 `docs/RECIPE_PHOTOGRAPHY_LEGACY.json` still inventories the same 31 files by path and checksum. That inventory predates this provenance note.
 
