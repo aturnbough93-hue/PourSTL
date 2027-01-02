@@ -124,8 +124,8 @@ if [[ "$test_status" -eq 0 ]]; then
       -resultBundlePath "$artifacts/PourSTLQA.xcresult" \
       -parallel-testing-enabled NO \
       -test-timeouts-enabled YES \
-      -default-test-execution-time-allowance 180 \
-      -maximum-test-execution-time-allowance 300 \
+      -default-test-execution-time-allowance 600 \
+      -maximum-test-execution-time-allowance 600 \
       CODE_SIGNING_ALLOWED=NO \
       | tee -a "$artifacts/pourstl-xcodebuild.log"
     test_status=${PIPESTATUS[0]}

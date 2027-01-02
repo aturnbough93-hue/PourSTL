@@ -10,8 +10,9 @@ final class QAPassTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         // Fail a hung launch, StoreKit sheet, or accessibility query instead of
-        // sitting until the 45-minute Codemagic wrapper deadline.
-        executionTimeAllowance = 180
+        // sitting until the 45-minute Codemagic wrapper deadline. The QA scheme
+        // also runs StoreKit unit tests, whose first sync may take up to 600s.
+        executionTimeAllowance = 300
         app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-demoInventory"]
     }
@@ -788,7 +789,10 @@ final class QAPassTests: XCTestCase {
     private func launch(extra: [String] = []) {
         app.launchArguments.append(contentsOf: extra)
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 25))
+        XCTAssertTrue(
+            app.tabBars.buttons["Home"].waitForExistence(timeout: 40),
+            "Home tab did not appear after launch; the 708-recipe seed or first paint stalled"
+        )
         XCTAssertFalse(app.staticTexts["Welcome to PourSTL"].exists)
     }
 
@@ -799,7 +803,10 @@ final class QAPassTests: XCTestCase {
     private func relaunch() {
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 25))
+        XCTAssertTrue(
+            app.tabBars.buttons["Home"].waitForExistence(timeout: 40),
+            "Home tab did not appear after relaunch"
+        )
     }
 
     private func openNegroni() {

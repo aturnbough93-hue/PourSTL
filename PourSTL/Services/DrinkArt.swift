@@ -135,6 +135,10 @@ enum DrinkArt {
            let data = try? Data(contentsOf: url) {
             return data
         }
+        if let url = Bundle.main.url(forResource: fileName, withExtension: "jpg"),
+           let data = try? Data(contentsOf: url) {
+            return data
+        }
         return UIImage(named: assetName)?.pngData()
     }
 }
