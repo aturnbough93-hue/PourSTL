@@ -178,7 +178,8 @@ class WebsiteChecks(unittest.TestCase):
         lines = (SITE / "_headers").read_text().splitlines()
         self.assertEqual(lines[0], "/*")
         headers = dict(line.strip().split(":", 1) for line in lines[1:] if line.strip())
-        self.assert_csp_allows_cloudflare_analytics(csp_directives(headers["Content-Security-Policy"]))
+        self.assert_csp_allows_cloudflare_analytics(
+            csp_directives(headers["Content-Security-Policy"]), allow_turnstile=True)
         self.assertNotIn("*", headers["Content-Security-Policy"])
         for source in self.sources.values():
             for policy in meta_csp_policies(source):
@@ -209,10 +210,16 @@ class WebsiteChecks(unittest.TestCase):
                 self.assertEqual(directives["style-src"], ["'self'", "'unsafe-inline'"])
                 self.assertEqual(directives["connect-src"], ["https://cloudflareinsights.com"])
 
-    def assert_csp_allows_cloudflare_analytics(self, directives):
+    def assert_csp_allows_cloudflare_analytics(self, directives, allow_turnstile=False):
+        allowed_scripts = ["'self'", "https://static.cloudflareinsights.com"]
+        if allow_turnstile:
+            allowed_scripts.append("https://challenges.cloudflare.com")
+            self.assertEqual(directives.get("frame-src"), ["https://challenges.cloudflare.com"])
+        else:
+            self.assertIn(directives.get("frame-src"), (None, ["'none'"]))
         for name, value in {
                 "default-src": ["'none'"],
-                "script-src": ["'self'", "https://static.cloudflareinsights.com"],
+                "script-src": allowed_scripts,
                 "connect-src": ["'self'", "https://cloudflareinsights.com"],
                 "frame-ancestors": ["'none'"], "object-src": ["'none'"],
                 "base-uri": ["'none'"], "form-action": ["'none'"]}.items():
@@ -264,14 +271,16 @@ class WebsiteChecks(unittest.TestCase):
         for name in ("support.html", "privacy.html"):
             with self.subTest(page=name):
                 source = self.sources[SITE / name]
-                self.assertIn(support_email, source)
-                self.assertIn(security_email, source)
+                self.assertIn(support_email.removeprefix("mailto:"), source)
+                self.assertIn(support_email, self.pages[SITE / name].links)
+                self.assertIn(security_email, self.pages[SITE / name].links)
         for name in ("support.html", "privacy.html", "index.html", "try.html", "404.html"):
             with self.subTest(page=name):
                 self.assertNotIn("github.com", self.sources[SITE / name])
         lowered = "\n".join(self.sources.values()).lower()
         self.assertNotIn("support@", lowered)
         self.assertNotIn("@example.com", lowered)
+        self.assertNotIn("support@pourstl.com", lowered)
 
     def test_homepage_explains_both_tiers_and_links_to_the_web_app(self):
         homepage = self.sources[SITE / "index.html"]
@@ -317,6 +326,15 @@ class WebsiteChecks(unittest.TestCase):
     def test_web_catalog_stays_in_sync_with_native_recipes(self):
         subprocess.run([sys.executable, str(SITE.parent / "scripts/export_web_catalog.py"), "--check"], check=True)
 
+    def test_privacy_page_covers_each_online_assistant_choice(self):
+        choices = re.findall(
+            r'<label><input type="checkbox" id="assistant-(?:online|agent)-consent"[^>]*> ([^<]+)</label>',
+            self.sources[SITE / "try.html"],
+        )
+        self.assertEqual(len(choices), 2)
+        for choice in choices:
+            self.assertIn(f"<h3>“{choice}”</h3>", self.sources[SITE / "privacy.html"])
+
     def test_website_privacy_discloses_optional_host_analytics(self):
         privacy = self.sources[SITE / "privacy.html"]
         homepage = self.sources[SITE / "index.html"]
@@ -325,6 +343,13 @@ class WebsiteChecks(unittest.TestCase):
         self.assertIn("cookieless website usage analytics", homepage)
         self.assertNotIn("does not add analytics", privacy)
         self.assertNotIn("website has no analytics scripts", homepage)
+
+    def test_privacy_discloses_on_device_timer_alerts(self):
+        privacy = self.sources[SITE / "privacy.html"]
+        support = self.sources[SITE / "support.html"]
+        self.assertIn("Timer alerts stay on the device", privacy)
+        self.assertIn("does not send timer events anywhere", privacy)
+        self.assertIn("allow notifications when the timer asks", support)
 
     def test_empty_overlay_tap_closes_mobile_menu_without_falling_through(self):
         """AND-6: iPhone Safari often does not click a non-interactive overlay."""

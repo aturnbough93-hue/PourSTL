@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import app_store_connect
 
@@ -150,9 +151,9 @@ class ReleaseChecks(unittest.TestCase):
         self.assertEqual(yaml_fields(self.properties["UILaunchScreen"]).get("UIColorName"), color)
         self.assertTrue((ASSETS / f"{color}.colorset" / "Contents.json").is_file())
 
-    def app_resources(self):
+    def app_resources(self, target=None):
         resources = set()
-        for ref in pbx_ids(self.target, "buildPhases"):
+        for ref in pbx_ids(target or self.target, "buildPhases"):
             phase = self.objects[ref]
             if pbx_value(phase, "isa") != "PBXResourcesBuildPhase":
                 continue
@@ -189,6 +190,8 @@ class ReleaseChecks(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn(f'URL(string: "https://pourstl.com/{page}")', settings)
                 self.assertTrue((ROOT / "website" / f"{page}.html").is_file())
+        self.assertIn('static let supportEmail = "aturnbough93-1djw53@mail.grokbot.com"', settings)
+        self.assertIn('static let supportMailto = URL(string: "mailto:\\(supportEmail)")!', settings)
 
     def test_app_store_metadata_draft(self):
         metadata = ROOT / "appstore/metadata/en-US"
@@ -205,6 +208,7 @@ class ReleaseChecks(unittest.TestCase):
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), limit, f"{filename} exceeds App Store length limit")
         self.assertEqual((metadata / "support_url.txt").read_text().strip(), "https://pourstl.com/support")
+        self.assertEqual((metadata / "support_email.txt").read_text().strip(), "aturnbough93-1djw53@mail.grokbot.com")
         self.assertEqual((metadata / "privacy_url.txt").read_text().strip(), "https://pourstl.com/privacy")
         self.assertEqual((metadata / "marketing_url.txt").read_text().strip(), "https://pourstl.com/")
         for filename in ("beta_description.txt", "what_to_test.txt"):
@@ -212,6 +216,57 @@ class ReleaseChecks(unittest.TestCase):
                 text = (ROOT / "appstore/testflight" / filename).read_text().strip()
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), 4000)
+
+    def test_subscription_drafts_fit_app_store_limits(self):
+        # Limits: developer.apple.com/help/app-store-connect/reference/
+        # in-app-purchases-and-subscriptions/in-app-purchase-information
+        text = (ROOT / "appstore/subscriptions/README.md").read_text()
+        rows = re.findall(r"^\| `(bar\.pourstl\.app\.pro\.\w+)` \|.*\| `([^`]+)` \| `([^`]+)` \|$", text, re.M)
+        swift = (ROOT / "PourSTL/Services/ProProductID.swift").read_text()
+        self.assertEqual(sorted(row[0] for row in rows), sorted(set(re.findall(r"bar\.pourstl\.app\.pro\.\w+", swift))))
+        for product, name, description in rows:
+            with self.subTest(product=product):
+                self.assertTrue(2 <= len(name) <= 30, f"Display name is {len(name)} characters, limit 30")
+                self.assertLessEqual(len(description), 45, f"Description is {len(description)} characters, limit 45")
+
+    def test_pro_subscription_catalog(self):
+        fixture = json.loads((ROOT / "PourSTL.storekit").read_text())
+        group, = fixture["subscriptionGroups"]
+        self.assertEqual(group["name"], "PourSTL Pro")
+        self.assertTrue(group["id"])
+        plans = group["subscriptions"]
+        periods = {BUNDLE_ID + ".pro.monthly": "P1M", BUNDLE_ID + ".pro.yearly": "P1Y"}
+        self.assertCountEqual([p["productID"] for p in plans], list(periods))
+        draft = (ROOT / "appstore/subscriptions/README.md").read_text()
+        for plan in plans:
+            product = plan["productID"]
+            with self.subTest(product=product):
+                self.assertEqual(plan["type"], "RecurringSubscription")
+                self.assertEqual(plan["groupNumber"], 1)
+                self.assertEqual(plan["subscriptionGroupID"], group["id"])
+                self.assertEqual(plan["recurringSubscriptionPeriod"], periods[product])
+                self.assertGreater(float(plan["displayPrice"]), 0)
+                english, = (loc for loc in plan["localizations"] if loc["locale"] == "en_US")
+                row, = (line for line in draft.splitlines() if product in line)
+                self.assertIn(english["displayName"], row)
+                self.assertIn(english["description"], row)
+
+    def test_storekit_fixture_is_test_only(self):
+        tests, = (obj for obj in self.objects.values() if "isa = PBXNativeTarget;" in obj
+                  and pbx_value(obj, "name") == "PourSTLTests")
+        self.assertIn("PourSTL.storekit", self.app_resources(tests))
+        self.assertFalse(any(path.endswith(".storekit") for path in self.app_resources()))
+        self.assertNotIn(".storekit", self.spec["sources"])
+        folder = ROOT / "PourSTL.xcodeproj/xcshareddata/xcschemes"
+        for name in ("PourSTL", "PourSTLQA"):
+            with self.subTest(scheme=name):
+                scheme = ElementTree.parse(folder / (name + ".xcscheme"))
+                for action in ("LaunchAction", "TestAction"):
+                    ref, = scheme.findall(action + "/StoreKitConfigurationFileReference")
+                    self.assertEqual(ref.get("identifier"), "../../PourSTL.storekit")
+                    self.assertEqual(scheme.find(action).get("buildConfiguration"), "Debug")
+                self.assertEqual(scheme.find("ArchiveAction").get("buildConfiguration"), "Release")
+                self.assertEqual(len(scheme.findall(".//StoreKitConfigurationFileReference")), 2)
 
     def test_store_subscription_copy(self):
         source = (ROOT / "PourSTL/Services/ProProductID.swift").read_text()

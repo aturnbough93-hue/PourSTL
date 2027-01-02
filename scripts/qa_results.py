@@ -122,7 +122,7 @@ def main():
         ("12d", "Airplane mode", "needs device", "Search is local, but the radios were not switched off."),
         ("13", "VoiceOver labels on the scan button, Open Settings, picker, and toggles", outcome(found, ["testVoiceOverLabelsOnScannerControls"]), "Scan barcode to add ingredient, Open Settings, Use EAN-8 / Use UPC-E, In stock and Low stock."),
         ("S1", "Search the local library", outcome(found, ["testSearchFiltersTheLocalLibrary"]), "Negroni stays. Margarita is filtered out. No network call in this path."),
-        ("S2", "What can I make", outcome(found, ["testWhatCanIMakeListsAStockedDrink"]), "Demo bar from -demoInventory. Header reports 7 drinks, including Negroni and Gimlet."),
+        ("S2", "What can I make", outcome(found, ["testWhatCanIMakeListsAStockedDrink"]), "Demo bar from -demoInventory. Header reports 17 drinks. Gimlet is in the home carousel; Negroni is makeable and found by search."),
         ("S3", "Scaling and oz/ml", outcome(found, ["testScalingUpdatesTheMeasure"]), "Negroni 1 oz Gin becomes 2 oz, then 59 ml."),
         ("S4", "Shopping list add and delete", outcome(found, ["testShoppingListAddAndDelete"]), "Orange peel is added, then swiped away."),
         ("S5", "Custom recipe save", outcome(found, ["testCustomRecipeSaves"]), "Shift Special with Bourbon appears in search."),
@@ -130,8 +130,8 @@ def main():
         ("S7", "Settings persist", outcome(found, ["testSettingsUnitsPersistAcrossLaunch"]), "Preferred units stay on ml after relaunch."),
         ("S8", "Current testing screenshots", "pass" if shot_ok and outcome(found, ["testCaptureTestingScreenshots"]) == "pass" else "fail", "Eight portrait PNGs captured by this run. The barcode image follows manual entry. These are testing evidence, not App Store approval."),
         ("S9", "Classic variation can be cancelled", outcome(found, ["testClassicVariationCanBeCancelledWithoutChangingTheOriginal"]), "Pre-filled Negroni variation editor is dismissed; the original remains read-only."),
-        ("S10", "Offline Bar Assistant", outcome(found, ["testAssistantAnswersFromTheDemoBar"]), "A supported starter question returns Negroni from the demo inventory. No AI service is connected."),
-        ("S11", "Pro sheet navigation keeps free recipes available", outcome(found, ["testProSheetCanBeDismissedWithoutPurchasing"]), "Subscription sheet opens, exposes Restore purchases, and dismisses. No purchase or restore action is invoked; billing still needs StoreKit and sandbox validation."),
+        ("S10", "Offline Bar Assistant", outcome(found, ["testAssistantAnswersFromTheDemoBar"]), "A supported starter question reports 17 demo-bar drinks, including Gimlet. No AI service is connected."),
+        ("S11", "Pro sheet navigation keeps free recipes available", outcome(found, ["testProSheetCanBeDismissedWithoutPurchasing"]), "Monthly and yearly local prices and Restore purchases appear. Dismissing keeps recipes free. This UI test never buys or restores."),
     ]
 
     failures = []

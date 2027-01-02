@@ -140,12 +140,15 @@ enum ProProductsState: Equatable {
     case loading
     case loaded
     case unavailable
+    case restricted
+    case outsideUS
 }
 
 /// Only verified StoreKit transactions may enter the entitlement decision.
 /// Separating purchase outcomes also lets tests exercise every result without
 /// relying on whether an unsigned simulator can present an App Store sheet.
 enum ProPurchaseOutcome {
+    case offerUnavailable
     case verified(ProTransactionSnapshot)
     case unverified
     case pending
@@ -221,6 +224,8 @@ enum ProStoreCopy {
     static let unexpected = "The App Store returned an unexpected result."
     static let purchaseFailed = "The purchase didn’t go through. Check your connection and try again."
     static let productMissing = "That subscription is no longer available. Try again."
+    static let restricted = "In-app purchases are disabled on this device. You can still restore purchases."
+    static let outsideUS = "New PourSTL Pro subscriptions are available only in the US App Store. You can still restore purchases."
     static let restored = "Purchases restored. PourSTL Pro is active."
     static let nothingToRestore = "No PourSTL Pro subscription was found for this Apple ID."
     static let restoreFailed = "Restore didn’t finish. Try again when you have a connection."

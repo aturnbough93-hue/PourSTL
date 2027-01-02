@@ -80,7 +80,7 @@
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Recipe costing, 200-serving batches, and CSV prep sheets.",
+              "description" : "Costing, big batches, events and CSV export",
               "displayName" : "PourSTL Pro Monthly",
               "locale" : "en_US"
             }
@@ -105,7 +105,7 @@
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Recipe costing, 200-serving batches, and CSV prep sheets.",
+              "description" : "A year of costing, batches, events and CSV",
               "displayName" : "PourSTL Pro Yearly",
               "locale" : "en_US"
             }

@@ -2,7 +2,7 @@
 
 This repository now has a manual TestFlight upload path in [`testflight.yml`](../.github/workflows/testflight.yml). It uses plain `xcodebuild` and a small dependency-free App Store Connect API client; it does **not** use fastlane Match or require a separate certificate repository.
 
-The first launch target is **internal TestFlight** from `main` after all release-blocking pull requests are merged. App Store metadata is drafted in `appstore/`, but Pro subscription prices are intentionally undecided.
+The first launch target is **internal TestFlight** from `main` after all release-blocking pull requests are merged. App Store metadata is drafted in `appstore/`. Both Pro plans are approved by the owner for the US storefront only.
 
 ## What the automation does
 
@@ -35,7 +35,7 @@ Do these in the Apple account before running the workflow:
    - Bundle ID: `bar.pourstl.app`
    - SKU: `pourstl-ios` unless Andrew chooses otherwise
 4. **Prepare internal testers.** Internal TestFlight testers must already be App Store Connect team users. Add the intended people under Users and Access, then enable them as internal testers. The automation uses the built-in `App Store Connect Users` group by default and can create a missing custom group, but it does not invent tester accounts.
-5. **Set TestFlight beta information.** In App Store Connect, set the beta feedback email and review/copy the files in `appstore/testflight/`. Internal builds do not require external beta review, but the feedback contact still needs a real mailbox.
+5. **Set TestFlight beta information.** In App Store Connect, set the beta feedback email to `aturnbough93-1djw53@mail.grokbot.com` and review/copy the files in `appstore/testflight/`. Internal builds do not require external beta review.
 6. **Create an App Store Connect API key.** Create a team key, normally with the App Manager role. Download the `.p8` immediately; Apple offers the download only once. Record the Key ID and Issuer ID. If signing asset creation later fails specifically because of key permissions, regenerate/use a key with Admin access rather than weakening repository security.
 7. **Store secrets securely.** Add these GitHub Actions repository secrets. Never commit or paste them in chat:
    - `ASC_KEY_ID` — the value from **Copy Key ID** next to the team API key in App Store Connect
@@ -87,7 +87,7 @@ Pro subscription products must use the IDs in `PourSTL/Services/ProProductID.swi
 - `bar.pourstl.app.pro.monthly`
 - `bar.pourstl.app.pro.yearly`
 
-For the first internal TestFlight launch, create them as drafts only if desired. Do not choose final prices, free trials/introductory offers, or Family Sharing without Andrew's explicit decision.
+Use the existing subscriptions and US sandbox accounts. Verify $4.99 per month and $39.99 per year against the [approved Pro settings](../appstore/subscriptions/README.md). Leave free trials, introductory offers and Family Sharing off pending a separate owner decision.
 
 ## Required manual release evidence
 

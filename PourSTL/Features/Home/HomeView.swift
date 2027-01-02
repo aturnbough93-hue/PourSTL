@@ -12,69 +12,91 @@ struct HomeView: View {
     @State private var showEventUpsell = false
 
     @State private var searchText = ""
+    @State private var searchPresented = false
     @State private var selectedTag: String? = nil
     @State private var availability: AvailabilityFilter = .all
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private enum AvailabilityFilter: String, CaseIterable {
+    fileprivate enum AvailabilityFilter: String, CaseIterable {
         case all = "All drinks", ready = "Can make", almost = "Almost there"
     }
     @State private var path = NavigationPath()
     @State private var showAssistant = false
-    @State private var showVoiceStub = false
+    @State private var showVoiceSearch = false
     @State private var showSettings = false
     @State private var showVenueSheet = false
     @State private var showNewRecipe = false
+    @State private var matchCache = HomeMatchCache()
+    @State private var filterCache = HomeFilterCache()
 
     private var checkedInVenue: Venue? { venues.first { $0.isCheckedIn } }
 
-    private var filteredRecipes: [Recipe] {
-        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
-        guard availability != .all else { return searched }
-        let eligible = Set(ranked.filter {
-            availability == .ready ? $0.canMake : $0.isAlmost
-        }.map { $0.recipe.persistentModelID })
-        return searched.filter { eligible.contains($0.persistentModelID) }
+    private var matchKey: HomeMatchSnapshotKey {
+        HomeMatchSnapshotKey(
+            recipes: RecipeMatchSnapshot(recipes),
+            inventory: InventoryMatchSnapshot(inventory)
+        )
     }
 
-    private var ranked: [RecipeMatch] {
-        RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
+    private var filterKey: HomeFilterSnapshotKey {
+        HomeFilterSnapshotKey(
+            matches: matchKey,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability.rawValue
+        )
     }
 
-    private var makeable: [RecipeMatch] { ranked.filter { $0.canMake } }
-    private var almost: [RecipeMatch] { ranked.filter { $0.isAlmost } }
+    private var adaptiveRow: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+    }
 
-    /// Most frequent tags across the library become filter chips.
-    private var filterTags: [String] {
-        var counts: [String: Int] = [:]
-        for recipe in recipes {
-            for tag in recipe.tags { counts[tag, default: 0] += 1 }
-        }
-        return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+    /// Level 1: ranked matches change only with recipe or inventory fingerprints.
+    private func resolvedMatches() -> HomeMatchCache {
+        if matchCache.key == matchKey { return matchCache }
+        return HomeMatchCache.make(key: matchKey, recipes: recipes, inventory: inventory)
+    }
+
+    /// Level 2: search, tag, and availability reuse the cached ranked matches.
+    private func resolvedFilters(matches: HomeMatchCache) -> HomeFilterCache {
+        if filterCache.key == filterKey { return filterCache }
+        return HomeFilterCache.make(
+            key: filterKey,
+            recipes: recipes,
+            ranked: matches.ranked,
+            searchText: searchText,
+            selectedTag: selectedTag,
+            availability: availability
+        )
     }
 
     var body: some View {
+        let matches = resolvedMatches()
+        let filters = resolvedFilters(matches: matches)
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                LazyVStack(alignment: .leading, spacing: 20) {
                     if let venue = checkedInVenue {
                         venueIndicator(venue)
                     }
-                    whatCanIMakeSection
+                    whatCanIMakeSection(matches)
                     availabilityPicker
-                    filterChips
-                    drinkGrid
+                    filterChips(filters)
+                    drinkGrid(matches: matches, filters: filters)
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
             }
             .background(PourColor.background)
             .refreshable {
-                // Recipes are local; a refresh still re-runs matching and
-                // gives users the expected pull-to-refresh behavior.
+                // Recipes are local. Matching recomputes when the cache key
+                // changes; pull-to-refresh keeps the expected gesture.
                 Haptics.selection()
             }
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
+            .searchable(text: $searchText, isPresented: $searchPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search drinks, ingredients, tags")
             .navigationTitle("PourSTL")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -98,10 +120,8 @@ struct HomeView: View {
                         Button { showAssistant = true } label: {
                             Label("Bar Assistant", systemImage: "sparkles")
                         }
-                        Section("Coming soon") {
-                            Button { showVoiceStub = true } label: {
-                                Label("Voice search", systemImage: "mic")
-                            }
+                        Button { showVoiceSearch = true } label: {
+                            Label("Voice search", systemImage: "mic")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -121,13 +141,25 @@ struct HomeView: View {
                 }
             }
             .navigationDestination(for: Recipe.self) { recipe in
-                RecipeDetailView(recipe: recipe)
+                RecipeDetailView(recipe: recipe) {
+                    // Drop the deleted recipe from the stack and leave search,
+                    // otherwise Home can stay covered or hide the New recipe button.
+                    path = NavigationPath()
+                    searchText = ""
+                    searchPresented = false
+                }
             }
             .sheet(isPresented: $showAssistant) { AssistantSheet() }
             .sheet(isPresented: $showEventPlanner) { EventPlannerSheet() }
             .sheet(isPresented: $showEventUpsell) { ProUpsellView() }
-            .sheet(isPresented: $showVoiceStub) { VoiceSearchPlaceholderView() }
-            .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showVoiceSearch) {
+                VoiceSearchView { query in
+                    searchText = query
+                    selectedTag = nil
+                    availability = .all
+                }
+            }
+            .sheet(isPresented: $showSettings, onDismiss: replayOnboardingIfRequested) { SettingsView() }
             .sheet(isPresented: $showVenueSheet) { VenueSheet() }
             .sheet(isPresented: $showNewRecipe) { RecipeEditorView() }
         }
@@ -137,6 +169,30 @@ struct HomeView: View {
         .onChange(of: recipes.count) { _, _ in
             openPendingRecipe()
         }
+        .onChange(of: matchKey, initial: true) { _, key in
+            guard matchCache.key != key else { return }
+            matchCache = HomeMatchCache.make(key: key, recipes: recipes, inventory: inventory)
+        }
+        .onChange(of: filterKey, initial: true) { _, key in
+            guard filterCache.key != key else { return }
+            let matches = matchCache.key == matchKey
+                ? matchCache
+                : HomeMatchCache.make(key: matchKey, recipes: recipes, inventory: inventory)
+            filterCache = HomeFilterCache.make(
+                key: key,
+                recipes: recipes,
+                ranked: matches.ranked,
+                searchText: searchText,
+                selectedTag: selectedTag,
+                availability: availability
+            )
+        }
+    }
+
+    private func replayOnboardingIfRequested() {
+        guard settings.shouldReplayOnboarding else { return }
+        settings.shouldReplayOnboarding = false
+        settings.hasCompletedOnboarding = false
     }
 
     private func openPendingRecipe() {
@@ -164,13 +220,13 @@ struct HomeView: View {
         Button {
             showVenueSheet = true
         } label: {
-            HStack(spacing: 10) {
+            adaptiveRow {
                 Image(systemName: "mappin.and.ellipse")
                     .foregroundStyle(PourColor.accent)
                 Text(venue.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PourColor.textPrimary)
-                Spacer()
+                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                 Text("Checked in")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(PourColor.canMake)
@@ -187,17 +243,17 @@ struct HomeView: View {
     // MARK: - What can I make
 
     @ViewBuilder
-    private var whatCanIMakeSection: some View {
+    private func whatCanIMakeSection(_ matches: HomeMatchCache) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PourSectionHeader(
                 title: "What can I make",
-                trailing: inventory.isEmpty ? nil : "\(makeable.count) drinks"
+                trailing: inventory.isEmpty ? nil : "\(matches.makeable.count) drinks"
             )
-            .accessibilityLabel("What can I make, \(makeable.count) drinks")
+            .accessibilityLabel("What can I make, \(matches.makeable.count) drinks")
 
             if inventory.isEmpty {
                 moduleCard {
-                    HStack(spacing: 12) {
+                    adaptiveRow {
                         Image(systemName: "tray.full")
                             .font(.title2)
                             .foregroundStyle(PourColor.accent)
@@ -209,7 +265,7 @@ struct HomeView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(PourColor.textSecondary)
                         }
-                        Spacer()
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                         Button {
                             router.pendingTab = .bar
                         } label: {
@@ -224,7 +280,7 @@ struct HomeView: View {
                         .accessibilityAddTraits(.isButton)
                     }
                 }
-            } else if makeable.isEmpty {
+            } else if matches.makeable.isEmpty {
                 moduleCard {
                     HStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
@@ -234,7 +290,7 @@ struct HomeView: View {
                             Text("Nothing fully stocked yet")
                                 .font(.headline)
                                 .foregroundStyle(PourColor.textPrimary)
-                            Text("\(almost.count) drinks need only 1–2 ingredients.")
+                            Text("\(matches.almostCount) drinks need only 1–2 ingredients.")
                                 .font(.subheadline)
                                 .foregroundStyle(PourColor.textSecondary)
                         }
@@ -244,7 +300,7 @@ struct HomeView: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(makeable.prefix(10), id: \.recipe.persistentModelID) { match in
+                        ForEach(matches.makeable.prefix(10), id: \.recipe.persistentModelID) { match in
                             Button {
                                 path.append(match.recipe)
                             } label: {
@@ -281,10 +337,10 @@ struct HomeView: View {
     // MARK: - Filter chips
 
     @ViewBuilder
-    private var filterChips: some View {
+    private func filterChips(_ filters: HomeFilterCache) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(filterTags, id: \.self) { tag in
+                ForEach(filters.filterTags, id: \.self) { tag in
                     let selected = selectedTag == tag
                     Button {
                         withAnimation(reduceMotion ? nil : .spring(response: 0.3)) {
@@ -310,8 +366,8 @@ struct HomeView: View {
     // MARK: - Grid
 
     @ViewBuilder
-    private var drinkGrid: some View {
-        if filteredRecipes.isEmpty {
+    private func drinkGrid(matches: HomeMatchCache, filters: HomeFilterCache) -> some View {
+        if filters.filteredRecipes.isEmpty {
             EmptyStateView(
                 symbol: "wineglass",
                 title: searchText.isEmpty ? "No drinks found" : "No results for “\(searchText)”",
@@ -325,13 +381,69 @@ struct HomeView: View {
             )
         } else {
             DrinkCardGrid(
-                recipes: filteredRecipes,
+                recipes: filters.filteredRecipes,
                 inventory: inventory,
-                matches: Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) })
+                matches: matches.matchesByID
             ) { recipe in
                 path.append(recipe)
             }
         }
+    }
+}
+
+/// Level-1 cache: ranked matches, rebuilt only when recipes or inventory change.
+private struct HomeMatchCache {
+    var key: HomeMatchSnapshotKey?
+    var ranked: [RecipeMatch] = []
+    var matchesByID: [PersistentIdentifier: RecipeMatch] = [:]
+    var makeable: [RecipeMatch] = []
+    var almostCount = 0
+
+    static func make(key: HomeMatchSnapshotKey, recipes: [Recipe], inventory: [InventoryItem]) -> HomeMatchCache {
+        let ranked = RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
+        return HomeMatchCache(
+            key: key,
+            ranked: ranked,
+            matchesByID: Dictionary(uniqueKeysWithValues: ranked.map { ($0.recipe.persistentModelID, $0) }),
+            makeable: ranked.filter(\.canMake),
+            almostCount: ranked.filter(\.isAlmost).count
+        )
+    }
+}
+
+/// Level-2 cache: search, tag chips, and availability reuse the ranked matches.
+private struct HomeFilterCache {
+    var key: HomeFilterSnapshotKey?
+    var filteredRecipes: [Recipe] = []
+    var filterTags: [String] = []
+
+    static func make(
+        key: HomeFilterSnapshotKey,
+        recipes: [Recipe],
+        ranked: [RecipeMatch],
+        searchText: String,
+        selectedTag: String?,
+        availability: HomeView.AvailabilityFilter
+    ) -> HomeFilterCache {
+        let searched = RecipeEngine.search(recipes: recipes, query: searchText, tag: selectedTag)
+        let filtered: [Recipe]
+        if availability == .all {
+            filtered = searched
+        } else {
+            let eligible = Set(ranked.filter {
+                availability == .ready ? $0.canMake : $0.isAlmost
+            }.map { $0.recipe.persistentModelID })
+            filtered = searched.filter { eligible.contains($0.persistentModelID) }
+        }
+        var counts: [String: Int] = [:]
+        for recipe in recipes {
+            for tag in recipe.tags { counts[tag, default: 0] += 1 }
+        }
+        return HomeFilterCache(
+            key: key,
+            filteredRecipes: filtered,
+            filterTags: counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
+        )
     }
 }
 
@@ -350,11 +462,12 @@ struct DrinkCardGrid: View {
     }
 
     var body: some View {
+        let resolvedMatches = matches ?? RecipeEngine.matchesByID(recipes: recipes, inventory: inventory)
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(recipes) { recipe in
                 DrinkCard(
                     recipe: recipe,
-                    match: matches?[recipe.persistentModelID]
+                    match: resolvedMatches[recipe.persistentModelID]
                         ?? RecipeEngine.match(recipe, inventory: inventory),
                     onSelect: onSelect
                 )
@@ -368,6 +481,7 @@ struct DrinkCard: View {
     let recipe: Recipe
     let match: RecipeMatch
     var onSelect: ((Recipe) -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         card.onSelectHandler(onSelect, recipe: recipe)
@@ -379,10 +493,8 @@ struct DrinkCard: View {
                 RoundedRectangle(cornerRadius: 14)
                     .fill(PourColor.surface)
                     .overlay {
-                        Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                            .font(.system(size: 44, weight: .regular))
-                            .foregroundStyle(PourColor.accent.opacity(0.30))
-                            .accessibilityHidden(true)
+                        RecipePhotoArtwork(recipe: recipe, symbolSize: 44, symbolOpacity: 0.30)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .overlay(alignment: .bottom) {
                         LinearGradient(
@@ -392,14 +504,15 @@ struct DrinkCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(PourColor.border))
-                    .frame(height: 110)
 
                 Text(recipe.name)
                     .font(.headline)
                     .foregroundStyle(.white)
-                    .lineLimit(2)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                     .padding(10)
+                    .frame(maxWidth: .infinity, minHeight: 110, alignment: .bottomLeading)
             }
+            .frame(maxWidth: .infinity)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {

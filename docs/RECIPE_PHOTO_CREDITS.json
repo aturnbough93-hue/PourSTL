@@ -1,0 +1,2438 @@
+{
+  "source_repository": "https://github.com/bar-assistant/data",
+  "source_commit": "5bad994720ebd6815b740d396a40885455ab115e",
+  "allowed_credits": [
+    "AI (openai)",
+    "AI (gemini)"
+  ],
+  "recipes": {
+    "100-year-old-cigar": [
+      "AI (openai)"
+    ],
+    "1934-cosmo": [
+      "LiberAndCo | Caer Maiko Ferguson"
+    ],
+    "2-to-2": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "20th-century": [
+      "Imbibe Magazine"
+    ],
+    "212": [
+      "TuxedoNo2"
+    ],
+    "21st-and-14-century": [
+      "Imbibe Magazine | Cody Baker/Creatives Drink"
+    ],
+    "7-long-years": [
+      "Imbibe Magazine | Alex Staniloff"
+    ],
+    "8-amaro-sazerac": [
+      "AI (Gemini)"
+    ],
+    "a-moment-of-silence": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "a-serious-man": [
+      "AI (openai)"
+    ],
+    "absent-stars": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "absinthe-colada": [
+      "LiberAndCo"
+    ],
+    "absinthe-frappe": [
+      "LiberAndCo | ﻿Juliet ﻿﻿Beletic"
+    ],
+    "absinthe-old-fashioned": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "adonis": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "affinity": [
+      "John Valls"
+    ],
+    "after-all-imperial": [
+      "TuxedoNo2"
+    ],
+    "airbag-cocktail": [
+      "AI (gemini)"
+    ],
+    "airmail": [
+      "Punch |  Daniel Krieger",
+      "Imbibe Magazine"
+    ],
+    "alabama-slammer": [
+      "AI (openai)"
+    ],
+    "alabazam": [
+      "TuxedoNo2"
+    ],
+    "alaska": [
+      "Punch"
+    ],
+    "alchemystique": [
+      "AI (openai)"
+    ],
+    "alexander": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "algonquin": [
+      "Imbibe"
+    ],
+    "amalfi-frappe": [
+      "Imbibe Magazine | RECIPE: Ross Simon, Little Rituals, Phoenix"
+    ],
+    "amaretto-sour": [
+      "The Spruce Eats"
+    ],
+    "amaretto-sour-jeffrey-morgenthaler": [
+      "Punch / Kimberley Hasselbrink"
+    ],
+    "amari-palmer": [
+      "Imbibe Magazine | Jeff Fierberg"
+    ],
+    "amaro-daiquiri": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "amaro-highball": [
+      "Imbibe"
+    ],
+    "amen-corner": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "americano": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "amoxicillin": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "ancho-problem": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "andalusian-buck": [
+      "Jeffrey Morgenthaler"
+    ],
+    "anejo-highball": [
+      "Make Me a Cocktail"
+    ],
+    "angel-face": [
+      "Wine Enthusiast / Tyler Zieliniski"
+    ],
+    "angie": [
+      "Imbibe Magazine | Andrea Grujic"
+    ],
+    "annas-revenge": [
+      "Imbibe Magazine | Cole Saladino"
+    ],
+    "apapacho-cafe": [
+      "Imbibe Magazine | Courtesy of Zapote Bar/Rosewood Mayakoba"
+    ],
+    "apb-melrose-gin-tonic": [
+      "Imbibe Magazine | Kristina Cox/@Kodawari_Global"
+    ],
+    "apero-spritz": [
+      ""
+    ],
+    "aperol-spritz": [
+      "Kitchen Swagger"
+    ],
+    "appetizer-a-litalienne": [
+      "Imbibe Magazine | RECIPE: Adaptation courtesy of Frederic Yarm, Drink, Boston"
+    ],
+    "apple-amaretto-sour": [
+      "Epicurious | Lizzie Munro"
+    ],
+    "apple-kickin": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "apple-pop": [
+      "AI (openai)"
+    ],
+    "apples-all-the-way-down": [
+      "LiberAndCo"
+    ],
+    "apricot-and-coffee-highball": [
+      "Imbibe Magazine | Alex Caffall"
+    ],
+    "archangel": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "army-navy": [
+      "Punch Staff"
+    ],
+    "arrowhead-limited": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "arsenic-and-old-lace": [
+      "Punch Staff | Shawn Campbell"
+    ],
+    "art-of-choke": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "artichoke-hold": [
+      "Punch Staff",
+      "Reddit"
+    ],
+    "as-kingston-negroni": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "aspen-crud": [
+      "Punch Staff | Matthew Snell"
+    ],
+    "assunta": [
+      "Imbibe Magazine | C3 Creative"
+    ],
+    "augie-march": [
+      "AI (openai)"
+    ],
+    "autoretrato": [
+      "grouchy bartender"
+    ],
+    "autumn-leaves": [
+      "AI (openai)"
+    ],
+    "avenue-scotch": [
+      "LiberAndCo"
+    ],
+    "aviation": [
+      "Food and Wine"
+    ],
+    "b-52": [
+      "Alchetron"
+    ],
+    "baby-turtle": [
+      "Punch Staff | Nicola Parisi"
+    ],
+    "bacardi-cocktail": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "backlash-tonic": [
+      "Imbibe Magazine | Jo Fox"
+    ],
+    "backsliding-presbyterian": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "bahama-mama": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "baltimore-southside": [
+      "Punch Staff | Punch"
+    ],
+    "bamboo": [
+      "AI (openai)"
+    ],
+    "banana-daiquiri": [
+      "Imbibe Magazine"
+    ],
+    "barbacoa": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "barmuda-triangle": [
+      "AI (Gemini)"
+    ],
+    "barracuda": [
+      "The Shaken Cocktail"
+    ],
+    "barrel-finished-la-louisiane": [
+      "AI (gemini)"
+    ],
+    "basil-julep": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "batanga": [
+      "Imbibe Magazine"
+    ],
+    "bay-ridge": [
+      "Liquor.com"
+    ],
+    "bebbo": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "bee-sting": [
+      "Liquor.com"
+    ],
+    "bees-knees": [
+      "Kitchen Swagger"
+    ],
+    "beet-it": [
+      "Imbibe Magazine | Kimberly Motos"
+    ],
+    "belleville": [
+      "Imbibe Magazine | Courtesy of Rocket Farm Restaurants"
+    ],
+    "bellini": [
+      "AI (gemini)"
+    ],
+    "bentons-old-fashioned": [
+      "Punch Staff | Nick Brown"
+    ],
+    "best-friend": [
+      "AI (openai)"
+    ],
+    "beton": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "betty-carter": [
+      "grouchy bartender"
+    ],
+    "betty-is-back": [
+      "Imbibe Magazine | Lateef Okunnu"
+    ],
+    "between-the-sheets": [
+      "A Couple Cooks"
+    ],
+    "beuser-angus-special": [
+      "Punch Staff"
+    ],
+    "bijou": [
+      "A Couple Cooks"
+    ],
+    "bijou-blanc": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "bitter-giuseppe": [
+      "Punch | Emma Janzen."
+    ],
+    "bitter-mai-tai": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "black-apple-old-fashioned": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "black-manhattan": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "black-russian": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "black-walnut-old-fashioned": [
+      "cookinginmygenes"
+    ],
+    "blackberry-whiskey-smash": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "blackthorn": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "blinker": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "blood-and-sand": [
+      "TuxedoNo2"
+    ],
+    "blood-moon": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "bloody-caesar": [
+      "Liquor.com"
+    ],
+    "bloody-mary": [
+      "Ocado"
+    ],
+    "bloom-no-5": [
+      "Imbibe Magazine | Victoria Quirk/@victoriaquirkphoto"
+    ],
+    "blue-hawaii": [
+      "Punch Staff | Eric Medsker",
+      "AI (Gemini)"
+    ],
+    "bluebird-eggnog": [
+      "Punch Staff | Justin Tsucalas"
+    ],
+    "bobby-burns": [
+      "AI (openai)"
+    ],
+    "bobby-heugels-tequila-sunrise": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "bon-soiree": [
+      "Imbibe Magazine | Andrew Cebulka"
+    ],
+    "boothby": [
+      "Imbibe Magazine"
+    ],
+    "boozy-shakerato": [
+      "Imbibe Magazine | Sara Norris"
+    ],
+    "boulevardier": [
+      "Reddit"
+    ],
+    "bourbon-lift": [
+      "Liquor.com"
+    ],
+    "bourbon-renewal": [
+      "i0.wp.com"
+    ],
+    "bourbon-stone-sour": [
+      "grouchy bartender"
+    ],
+    "brainstorm": [
+      "Imbibe Magazine"
+    ],
+    "bramble": [
+      "Anders"
+    ],
+    "brandy-crusta": [
+      "Mangosalsa"
+    ],
+    "brasserie-special": [
+      "LiberAndCo | Scott Kallstrand"
+    ],
+    "breakfast-margarita": [
+      "Imbibe Magazine | Gonzalo Loayza"
+    ],
+    "breakfast-martini": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "bright-orchard-gin-and-tonic": [
+      "downtondistillery.com"
+    ],
+    "brooklyn": [
+      "AI (openai)"
+    ],
+    "brown-bomber": [
+      "Flickr"
+    ],
+    "brown-derby": [
+      "Liquor.com"
+    ],
+    "burning-times": [
+      "AI (gemini)"
+    ],
+    "bywater": [
+      "Punch Staff | Cory Fontenot"
+    ],
+    "cable-car": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "cafe-calva": [
+      "Punch Staff | Rob Hoffman"
+    ],
+    "cafe-ireland": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "cafe-martini": [
+      "Imbibe Magazine | Kathryn Sheldon"
+    ],
+    "cafe-racer": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "caipirinha": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "calvados-tonic": [
+      "Punch Staff",
+      "Punch Staff"
+    ],
+    "calypso": [
+      "Imbibe Magazine | Melissa Horn"
+    ],
+    "cameo": [
+      "AI (gemini)"
+    ],
+    "cameron-park-spritz": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "camerons-kick": [
+      "AI (openai)"
+    ],
+    "camparajillo": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "campari-spritz": [
+      "ACoupleCooks"
+    ],
+    "campbeltown": [
+      "Liquor.com"
+    ],
+    "canary-nest": [
+      "AI (gemini)"
+    ],
+    "canchanchara": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "cane-tables-royal-hawaiian": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "cantaritos": [
+      "A Couple Cooks"
+    ],
+    "carajillo": [
+      "Imbibe Magazine"
+    ],
+    "cardinale": [
+      "Imbibe |  Daniel Krieger"
+    ],
+    "caribbean-ember": [
+      "Imbibe Magazine | Kat Kimball"
+    ],
+    "caribbean-ember-2": [
+      "grouchy bartender"
+    ],
+    "caribbean-parachute": [
+      "Imbibe Magazine"
+    ],
+    "caribeno": [
+      "AI (openai)"
+    ],
+    "casino": [
+      "AI (gemini)"
+    ],
+    "ce-soir": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "celery-gin-sour": [
+      "Reddit"
+    ],
+    "central-park-to-lumphini": [
+      "Imbibe Magazine | Heather Willensky"
+    ],
+    "champagne-cocktail": [
+      "A Couple Cooks"
+    ],
+    "champs-elysees": [
+      "AI (openai)"
+    ],
+    "charles-dickens-punch": [
+      "Imbibe Magazine"
+    ],
+    "chauncey": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "chesapeake-junction": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "chocolate-martica": [
+      ""
+    ],
+    "chrysanthemum": [
+      "Imbibe Magazine"
+    ],
+    "ciderhouse-mule": [
+      "Imbibe Magazine | Max Flatow/@mflatowphoto"
+    ],
+    "cienfuegos-shake": [
+      "Imbibe Magazine | Gabi Porter"
+    ],
+    "cinder-bloom": [
+      "Imbibe Magazine | Dan Ahn"
+    ],
+    "clara-bow": [
+      "AI (openai)"
+    ],
+    "clarified-new-york-sour": [
+      "Imbibe Magazine | Andrew Cebulka"
+    ],
+    "clover-club": [
+      "A Couple Cooks"
+    ],
+    "clover-leaf": [
+      "Liquor.com"
+    ],
+    "coco-geisha": [
+      "AI (openai)"
+    ],
+    "coffee-cigarettes": [
+      "Steve the Bartender"
+    ],
+    "coffee-cobbler": [
+      "AI (Gemini)"
+    ],
+    "coffee-cocktail": [
+      "grouchy bartender"
+    ],
+    "coffee-enzoni": [
+      "Steve the Bartender"
+    ],
+    "coffee-julep": [
+      "LiberAndCo | ﻿Juliet Beletic"
+    ],
+    "coffee-negroni": [
+      ""
+    ],
+    "cold-girl-fever": [
+      "AI (openai)"
+    ],
+    "comte-de-sureau": [
+      "Eric's Cocktail Guide"
+    ],
+    "conference-cocktail": [
+      "LiberAndCo | Dustin Popp"
+    ],
+    "coronado-cocktail": [
+      "LiberAndCo"
+    ],
+    "corpse-reviver-2": [
+      "Punch Drink"
+    ],
+    "cosa-nostra-2": [
+      "Reddit"
+    ],
+    "cosmopolitan": [
+      "Amanda's Cookin'"
+    ],
+    "countermand": [
+      "Punch Staff | Janice Chung"
+    ],
+    "cradle-to-the-grave": [
+      "Punch Staff"
+    ],
+    "creole-gimlet": [
+      "AI (Gemini)"
+    ],
+    "crimson-affair": [
+      "Punch Staff | Kravat Bar"
+    ],
+    "crown-chelsea": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "cuba-libre": [
+      "Jamie Oliver"
+    ],
+    "cucumber-gimlet": [
+      ""
+    ],
+    "cynar-flip": [
+      "TuxedoNo2"
+    ],
+    "daiquiri": [
+      "A Couple Cooks"
+    ],
+    "daiquiri-4": [
+      "Punch Staff | Anthony J. Rayburn"
+    ],
+    "daiquiri-with-benefits": [
+      "AI (openai)"
+    ],
+    "dantes-garibaldi": [
+      "Punch Staff"
+    ],
+    "dark-n-stormy": [
+      "The Spruce / Madhumita Sathishkumar"
+    ],
+    "day-o-fashioned": [
+      "Punch Staff | Quit Nguyen"
+    ],
+    "dead-mans-handle": [
+      ""
+    ],
+    "dead-sea-mule": [
+      "Liquor.com"
+    ],
+    "death-flip": [
+      "Punch"
+    ],
+    "debbie-dont": [
+      "TuxedoNo2"
+    ],
+    "deep-south": [
+      "LiberAndCo"
+    ],
+    "delta-t": [
+      "Reddit"
+    ],
+    "diki-diki": [
+      "TuxedoNo2"
+    ],
+    "dirty-martini": [
+      "Imbibe Magazine |  Lindsay Eberly"
+    ],
+    "disgruntled-mai-tai": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "division-bell": [
+      "Punch Staff"
+    ],
+    "don-lockwood": [
+      "Steve the Bartender"
+    ],
+    "dons-mai-tai": [
+      "Punch Staff | Caitlin Isola"
+    ],
+    "doubleplusgood": [
+      "AI (Gemini)",
+      "cocktailvirgin"
+    ],
+    "dreamy-dorini-smoking-martini": [
+      "Liquor.com"
+    ],
+    "drifter": [
+      "Punch Staff | Nicola Parisi"
+    ],
+    "drunk-uncle": [
+      "grouchy bartender"
+    ],
+    "e-tonico": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "eastside": [
+      "Steve The Bartender's Cocktail Guide"
+    ],
+    "eel-bars-marianito": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "eeyores-requiem": [
+      "Punch Staff | Eric Medsker"
+    ],
+    "eggnog": [
+      "Punch Staff | Lisa Nichols"
+    ],
+    "el-abuelo": [
+      "Imbibe Magazine | Gaz Creative"
+    ],
+    "el-borracho": [
+      "AI (openai)"
+    ],
+    "el-gibson": [
+      "Imbibe Magazine | Andrew Hyslop"
+    ],
+    "el-pepe": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "el-presidente": [
+      "A Couple Cooks"
+    ],
+    "el-viajero": [
+      "AI (openai)"
+    ],
+    "elder-fashion-gin": [
+      "Reddit"
+    ],
+    "electric-current-fizz": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "electro-lit": [
+      "Punch Staff | Dylan + Jeni"
+    ],
+    "elusive-dreams": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "employees-onlys-mezcal-margarita": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "endless-summer": [
+      "Punch Staff | Jim Sullivan"
+    ],
+    "english-garden": [
+      "Steve the Bartender"
+    ],
+    "enzo": [
+      "Punch Staff | Scott Suchman"
+    ],
+    "enzoni": [
+      "Reddit",
+      "It's a drink"
+    ],
+    "eponine-collins": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "eric-alperins-tuxedo-no-2": [
+      "Punch Staff | Dylan + Jeni"
+    ],
+    "espresso-martini": [
+      "It's Liv B."
+    ],
+    "european-union": [
+      "AI (openai)"
+    ],
+    "fairy-sugar-momma": [
+      "Reddit"
+    ],
+    "fancy-free": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "femme-fatale": [
+      "Imbibe Magazine | Richard Casteel/@dandeliongatherings"
+    ],
+    "fernandito": [
+      "AI (openai)"
+    ],
+    "ferrari": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "field-trip": [
+      "AI (openai)"
+    ],
+    "final-ward": [
+      "The Educated Barfly"
+    ],
+    "fiore-di-francia": [
+      "Punch Staff"
+    ],
+    "fire-brimstone": [
+      "AI (openai)"
+    ],
+    "first-frost": [
+      "Imbibe Magazine | Gab Bonghi"
+    ],
+    "fish-sauce-vesper": [
+      "Punch Staff | Smithereens"
+    ],
+    "fitzgerald": [
+      "AI (openai)"
+    ],
+    "five-point-palm-exploding-heart-technique": [
+      "Reddit"
+    ],
+    "flannel-shirt": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "floppydisk": [
+      ""
+    ],
+    "flor-de-pina": [
+      "imbibemagazine"
+    ],
+    "floradora": [
+      "LiberAndCo"
+    ],
+    "for-mezcalicus-sake": [
+      "AI (Gemini)"
+    ],
+    "four-points": [
+      "LiberAndCo | Caer Maiko Ferguson"
+    ],
+    "fourth-regiment": [
+      "AI (openai)"
+    ],
+    "french-75": [
+      "Sip and Feast"
+    ],
+    "french-connection": [
+      "Punch Drink"
+    ],
+    "french-gimlet": [
+      "Steve the Bartender"
+    ],
+    "french-martini": [
+      "Supergolden Bakes"
+    ],
+    "french-pearl": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "french-pearl-2": [
+      ""
+    ],
+    "frozen-margarita": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "frozen-mudslide": [
+      "Steve the Bartender"
+    ],
+    "full-sun": [
+      "AI (openai)"
+    ],
+    "fumata-bianca": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "garibaldi-spritz": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "gaz-regans-negroni": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "gemist": [
+      ""
+    ],
+    "gentlemans-exchange": [
+      "TuxedoNo2"
+    ],
+    "getaway-car": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "ghost-coast": [
+      "TuxedoNo2"
+    ],
+    "gibson": [
+      "Liquor.com"
+    ],
+    "gilda": [
+      "AI (openai)"
+    ],
+    "gimlet": [
+      "A Couple Cooks"
+    ],
+    "gin-basil-smash": [
+      "Punch Staff",
+      ""
+    ],
+    "gin-blossom": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "gin-daisy-new-school": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "gin-fizz": [
+      "AI (gemini)"
+    ],
+    "gin-gin-mule": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "gin-it": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "gin-pahit": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "gin-rickey": [
+      "Punch Staff | Reema Desai"
+    ],
+    "gin-tonic": [
+      "A Couple Cooks"
+    ],
+    "ginger-baker": [
+      "Imbibe Magazine | Melissa Robotti"
+    ],
+    "giving-basil": [
+      "Imbibe Magazine | Bailey Rucker/The Jones Assembly"
+    ],
+    "go-to": [
+      "Steve the Bartender"
+    ],
+    "godfather": [
+      "A Couple Cooks"
+    ],
+    "godfather-iv": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "going-out-west": [
+      "Reddit"
+    ],
+    "gold-rush": [
+      "Liquor.com"
+    ],
+    "golden-beautiful": [
+      "AI (openai)"
+    ],
+    "golden-dream": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "golden-sbagliato": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "good-christian-pear": [
+      "Haus Alpenz | Lee Edwards"
+    ],
+    "gram-arita": [
+      "Punch Staff"
+    ],
+    "grand-armys-amaretto-sour": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "grand-collins": [
+      "Cocktails Distilled"
+    ],
+    "grapefruit-reviver": [
+      "Imbibe Magazine | Frankie Fiore"
+    ],
+    "grasshopper": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "grasshopper-blanco": [
+      "Imbibe Magazine | Sam Hanna"
+    ],
+    "green-eyes": [
+      "Imbibe Magazine"
+    ],
+    "greta-garbo": [
+      "Punch Staff"
+    ],
+    "grog": [
+      "phoenixmag"
+    ],
+    "guillotine": [
+      "Punch Staff | Nicola Parisi"
+    ],
+    "gunshop-fizz": [
+      "Punch Staff | Cory James Photo"
+    ],
+    "halekulani": [
+      "TuxedoNo2"
+    ],
+    "hanky-panky": [
+      "Punch / Daniel Krieger"
+    ],
+    "happy-bastard": [
+      "Punch Staff"
+    ],
+    "hard-sell": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "harvard": [
+      "TuxedoNo2"
+    ],
+    "harvey-wallbanger": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "hastings": [
+      "AI (openai)"
+    ],
+    "haymaker": [
+      "Imbibe Magazine | Jason Varney"
+    ],
+    "heart-of-stone": [
+      "Imbibe Magazine | Connor Stehr"
+    ],
+    "hedge-maze": [
+      "Punch Staff | Nicola Parisi"
+    ],
+    "hell-or-high-water": [
+      "Imbibe Magazine"
+    ],
+    "hemingway-daiquiri": [
+      "TuxedoNo2"
+    ],
+    "hemingway-special": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "her-majesty-the-wife": [
+      "AI (gemini)"
+    ],
+    "highland-diver": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "hillside-cocktail": [
+      "AI (openai)"
+    ],
+    "home-on-the-range": [
+      "Barfaith"
+    ],
+    "honey-nut-old-fashioned": [
+      "AI (gemini)"
+    ],
+    "honeyed-coffee-gin-tonic": [
+      "Honeyed CG&T. | Photo by Emma Janzen."
+    ],
+    "honeymoon": [
+      "TuxedoNo2"
+    ],
+    "honeymoon-cocktail": [
+      "drunkardsalmanac"
+    ],
+    "honeysuckle-daiquiri": [
+      "AI (openai)"
+    ],
+    "hoodwinked": [
+      "Imbibe Magazine | Caroline Pardilla"
+    ],
+    "horses-neck": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "hot-buttered-rum": [
+      "Punch Staff | Emily Ferretti"
+    ],
+    "hot-oaxacan-penicillin": [
+      "Imbibe Magazine | Stephen Recchia"
+    ],
+    "hot-toddy": [
+      "Cocktail Club",
+      "Punch Staff | Daniel Krieger"
+    ],
+    "hotel-valentine": [
+      "Imbibe Magazine | Aubrie LeGault"
+    ],
+    "house-of-gucci-mane": [
+      "Imbibe Magazine | Ryan Huber"
+    ],
+    "how-bout-them-salty-apples": [
+      "LiberAndCo | @anushu802"
+    ],
+    "hugo-spritz": [
+      "sipandfeast",
+      "Liquor.com / Tim Nusog",
+      "liveeatlearn",
+      "Cocktailclub"
+    ],
+    "humm-martini": [
+      "Punch Staff | Jovani Demetrie"
+    ],
+    "hummingbird": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "humuhumunukunukuapuaa": [
+      "LiberAndCo | Subtle Tiki"
+    ],
+    "hurricane": [
+      "TuxedoNo2"
+    ],
+    "hurricane-2": [
+      "Steve the Bartender"
+    ],
+    "illegal": [
+      "The Shaken Cocktail"
+    ],
+    "im-on-fire": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "income-tax": [
+      "TuxedoNo2"
+    ],
+    "industry-sour": [
+      "The Educated Barfly"
+    ],
+    "insanely-good-gin-tonic": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "irish-coffee": [
+      "VinePair"
+    ],
+    "irish-coffee-2": [
+      "Punch Staff | Eric Wolfinger"
+    ],
+    "irish-maid": [
+      "Liquor.com"
+    ],
+    "island-time": [
+      "Imbibe Magazine | Courtney McKamey",
+      "AI (gemini)"
+    ],
+    "italicus-spritz": [
+      "LiberAndCo"
+    ],
+    "j-tonys-kold-brew-americano": [
+      "Punch Staff | Arlene Ibarra"
+    ],
+    "jack-rose": [
+      "TuxedoNo2"
+    ],
+    "jagerita": [
+      "Reddit"
+    ],
+    "jakartian-peardition": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "jamaican-milk-punch": [
+      "Imbibe Magazine"
+    ],
+    "japanese-cocktail": [
+      "The Drink Blog"
+    ],
+    "jasmine": [
+      "Punch Staff | Kelly Puleio"
+    ],
+    "jimmy-dean": [
+      "Imbibe Magazine | Beall & Thomas"
+    ],
+    "john-collins": [
+      "The Spruce Eats",
+      "A Couple Cooks"
+    ],
+    "john-debarys-singapore-sling": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "juliet-romeo": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "jungle-bird": [
+      "LiberAndCo"
+    ],
+    "jungle-cruise": [
+      "Imbibe Magazine | Carver Road Hospitality"
+    ],
+    "jungle-spritz": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "kahunas-atoll": [
+      "AI (openai)"
+    ],
+    "ken-burns-effect": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "kentucky-flyer": [
+      "Liquor.com"
+    ],
+    "keoke-coffee": [
+      "Punch Staff"
+    ],
+    "keystone-highball": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "kill-devil": [
+      "AI (gemini)"
+    ],
+    "killer-cocktail": [
+      "AI (openai)"
+    ],
+    "kings-breakfast": [
+      "AI (Gemini)"
+    ],
+    "kingston-club": [
+      "Punch Staff"
+    ],
+    "kingstone-negroni": [
+      "Reddit",
+      "Imbibe"
+    ],
+    "kir": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "kiwi-swizzle": [
+      "LiberAndCo | Subtle Tiki"
+    ],
+    "kiwito": [
+      "Imbibe Magazine"
+    ],
+    "kiwito-2": [
+      "Imbibe Magazine"
+    ],
+    "koffie-van-brunt": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "la-concha": [
+      "Imbibe Magazine | Courtesy of Kalimoxto Austin"
+    ],
+    "la-dominicana": [
+      "TuxedoNo2"
+    ],
+    "la-louisiane": [
+      "A couple cooks"
+    ],
+    "la-rosita": [
+      "Imbibe Magazine | Emma Janzen"
+    ],
+    "la-vida-buena": [
+      "delmaguey.com"
+    ],
+    "lantern-fly": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "last-word": [
+      "Punch",
+      "Gastronomer Lifestyle"
+    ],
+    "lavender-espresso": [
+      "Imbibe Magazine | RECIPE: LP O’Brien, Washington DC"
+    ],
+    "layover-in-paris": [
+      "Imbibe Magazine | Shannon Partrick"
+    ],
+    "left-hand": [
+      "AI (gemini)"
+    ],
+    "lemon-drop-martini": [
+      "Basil & Bubbly"
+    ],
+    "lena": [
+      "Punch Staff | Michael Persico"
+    ],
+    "limoncello-spritz": [
+      "Delish"
+    ],
+    "lions-tail": [
+      "AI (openai)"
+    ],
+    "lite-treason": [
+      "Imbibe Magazine | Charles Campos"
+    ],
+    "little-italy": [
+      "Punch Staff"
+    ],
+    "lodge-negroni": [
+      "Imbibe Magazine"
+    ],
+    "lone-ranger": [
+      "Punch Staff"
+    ],
+    "long-island-ice-tea": [
+      "Kitchen Stories"
+    ],
+    "lost-lake": [
+      "Punch Staff | Cole Saladino"
+    ],
+    "love-murder": [
+      "Steve the Bartender"
+    ],
+    "lucien-gaudin": [
+      "Serious Eats"
+    ],
+    "lust-for-life": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "mai-tai": [
+      "Reddit",
+      "TuxedoNo2"
+    ],
+    "mamie-taylor": [
+      "grouchy bartender"
+    ],
+    "man-o-war": [
+      "AI (openai)"
+    ],
+    "managers-meeting": [
+      "preview.redd.it"
+    ],
+    "mango-mule": [
+      ""
+    ],
+    "manhattan": [
+      "A Spicy Perspective",
+      "Sainsbury's Magazine / Toby Scott"
+    ],
+    "maracuya-caipirinha": [
+      "Imbibe Magazine | MediumRaw Arts"
+    ],
+    "maracuya-mojito": [
+      "LiberAndCo"
+    ],
+    "margarita": [
+      "Punch"
+    ],
+    "margarita-soda": [
+      "Punch Staff | Nico Schinco"
+    ],
+    "maria-mole": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "marigold-mule": [
+      ""
+    ],
+    "marseilles-rhum": [
+      "Food and Wine"
+    ],
+    "martinez": [
+      "Wikipedia"
+    ],
+    "martini": [
+      "Punch |  Lizzie Munro",
+      "Getty Images/iStockphoto"
+    ],
+    "mary-celeste": [
+      "Imbibe Magazine | Anna Wick"
+    ],
+    "mary-pickford": [
+      "AI (gemini)"
+    ],
+    "matador": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "medicina-latina": [
+      "Steve the Bartender"
+    ],
+    "merry-spritzmas": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "metexa": [
+      "Punch Staff"
+    ],
+    "mexican-firing-squad": [
+      "Punch Staff"
+    ],
+    "mexican-razor-blade": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "mezcal-margarita": [
+      "Punch Staff"
+    ],
+    "mezcal-mule": [
+      "Punch Staff"
+    ],
+    "mezcal-sour": [
+      "AI (Gemini)"
+    ],
+    "mezchine-head": [
+      "Imbibe Magazine | Damian AhChing"
+    ],
+    "michelada": [
+      ""
+    ],
+    "mickey-finn": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "midnight-marauder-no-2": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "mig-royale": [
+      "AI (openai)"
+    ],
+    "mimosa": [
+      "Inspired Taste"
+    ],
+    "mint-julep": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "mis-mas": [
+      "Coolinarka"
+    ],
+    "misis-negroni-sour": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "miss-behavin": [
+      "AI (openai)"
+    ],
+    "missionarys-downfall": [
+      "Punch Staff | Joann Pai"
+    ],
+    "mm-mezcal-montenegro": [
+      "Lizzie Munro / Broken Shaker"
+    ],
+    "modern-medicine": [
+      "Reddit"
+    ],
+    "mojito": [
+      "Bon Apetite"
+    ],
+    "molasses-energy-balances": [
+      "Instagram"
+    ],
+    "moment-in-the-sun": [
+      "Imbibe Magazine"
+    ],
+    "monkey-gland": [
+      "The Spruce"
+    ],
+    "monks-respite": [
+      "Imbibe Magazine"
+    ],
+    "monks-respite-2": [
+      "Imbibe Magazine"
+    ],
+    "monte-cassino": [
+      "Liquor.com"
+    ],
+    "monte-mule-recipe": [
+      "Imbibe | Galdones Photography"
+    ],
+    "montenegro-spritz": [
+      "grouchy bartender"
+    ],
+    "more-supreme": [
+      "Punch Staff | Angie Webb"
+    ],
+    "morning-glory-fizz": [
+      "Imbibe Magazine"
+    ],
+    "moscow-mule": [
+      "Bake It With Love"
+    ],
+    "mosquito": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "mr-brown": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "mucho-picchu": [
+      "AI (openai)"
+    ],
+    "mule-in-paradise": [
+      "LiberAndCo |  Scott Kallstrand"
+    ],
+    "mulled-wine": [
+      "Reddit"
+    ],
+    "naked-and-famous": [
+      "Epicurious"
+    ],
+    "navel-duties": [
+      "Imbibe Magazine"
+    ],
+    "navy-grog": [
+      "Imbibe Magazine"
+    ],
+    "needle-in-the-hay": [
+      "Steve The Bartender"
+    ],
+    "negroni": [
+      "Kitchen Swagger",
+      "Reddit"
+    ],
+    "negroni-sbagliato": [
+      "John Valls"
+    ],
+    "negroni-tredici": [
+      "Reddit"
+    ],
+    "negroski": [
+      "agratefulmeal"
+    ],
+    "neruda": [
+      "Imbibe"
+    ],
+    "new-fashioned": [
+      "Lara Ferroni"
+    ],
+    "new-york-sour": [
+      "Kitchen Swagger"
+    ],
+    "nice-by-way-of-antibes": [
+      ""
+    ],
+    "night-nurse": [
+      "Imbibe Magazine | Madeline Gray"
+    ],
+    "nightstand": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "non-alc-hurricane": [
+      "LiberAndCo"
+    ],
+    "norwegian-paralysis": [
+      "grouchy bartender"
+    ],
+    "not-far-from-a-tree": [
+      "grouchy bartender"
+    ],
+    "nuclear-daiquiri": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "oak-kin": [
+      "Imbibe Magazine | Eugene Lee/@eugeneshoots"
+    ],
+    "oaxaca-negroni": [
+      "AI (gemini)"
+    ],
+    "oaxaca-old-fashioned": [
+      "Epicurious",
+      "zestfulkitchen"
+    ],
+    "oaxacanite": [
+      "Steve the Bartender"
+    ],
+    "obituary": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "ol-poets-smoke": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "old-cuban": [
+      "NYT Cooking"
+    ],
+    "old-fashioned": [
+      "Epicurious"
+    ],
+    "old-fashioned-romance": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "old-flame": [
+      "AI (openai)"
+    ],
+    "old-friend": [
+      "Steve the Bartender"
+    ],
+    "old-haitian": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "old-pal": [
+      "A couple cooks"
+    ],
+    "old-salt": [
+      "Punch Staff"
+    ],
+    "on-the-avenue": [
+      "Imbibe Magazine | Rebecca Nottonson"
+    ],
+    "padua-paloma": [
+      "Punch Staff | Dylan + Jeni"
+    ],
+    "painkiller": [
+      ""
+    ],
+    "painkiller-na": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "palmetto-no-1": [
+      "Haus Alpenz"
+    ],
+    "palmetto-no-2": [
+      "Haus Alpenz"
+    ],
+    "paloma": [
+      "Epicurious"
+    ],
+    "pan-american-clipper": [
+      "AI (openai)"
+    ],
+    "pancho-villa": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "paper-airplane": [
+      ""
+    ],
+    "paper-plane": [
+      "Bon Apetite",
+      "Reddit"
+    ],
+    "paradise": [
+      "Wikipedia"
+    ],
+    "paris-is-burning": [
+      "TuxedoNo2"
+    ],
+    "parisian-dispatch": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "parisien-mojito": [
+      "AI (Gemini)"
+    ],
+    "pasion": [
+      "LiberAndCo | @subtletiki"
+    ],
+    "pear-martini": [
+      "Haus Alpenz | Lauren Clark"
+    ],
+    "pearl-diver": [
+      "Punch Staff"
+    ],
+    "pegu-club": [
+      "The Spruce Eats"
+    ],
+    "penicillin": [
+      "Unknown"
+    ],
+    "petes-word": [
+      "grouchy bartender"
+    ],
+    "picante-de-la-casa": [
+      "SohoHouse"
+    ],
+    "pie-for-the-people": [
+      "Imbibe Magazine | Kate Blohm"
+    ],
+    "pimms-cup": [
+      "Imbibe | Pieter Estersohn"
+    ],
+    "pina-colada": [
+      "A Couple Cooks"
+    ],
+    "pina-colada-cuban-style": [
+      "AI (openai)"
+    ],
+    "pina-verde": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "pinch-hitter": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "pineapple-daiquiri": [
+      "Punch Staff"
+    ],
+    "pink-lady": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "pinky-gonzales": [
+      "Punch Staff | Garrett Sweet"
+    ],
+    "pisco-sour": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "pistachio-martini": [
+      "AI (openai)"
+    ],
+    "planters-punch": [
+      "Wikipedia"
+    ],
+    "poached-pear": [
+      "Imbibe Magazine | Gab Bonghi"
+    ],
+    "poets-dream": [
+      "Reddit"
+    ],
+    "poolside-gossip": [
+      "Imbibe Magazine | James Tran"
+    ],
+    "poppas-pride": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "porn-star-martini": [
+      "Punch / Jamie Lau"
+    ],
+    "port-light": [
+      "Punch | Lizzie Munro"
+    ],
+    "porto-flip": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "poseidon": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "pousse-cafe": [
+      "AI (Gemini)"
+    ],
+    "prado": [
+      "grouchy bartender"
+    ],
+    "prime-inspector": [
+      "grouchy bartender"
+    ],
+    "prince-charles-dont-surf": [
+      "Imbibe Magazine"
+    ],
+    "prodigal-son": [
+      "AI (openai)"
+    ],
+    "prospector-cocktail": [
+      "AI (openai)"
+    ],
+    "puebla-york": [
+      "Imbibe Magazine | Eric Medsker"
+    ],
+    "puka-punch": [
+      "AI (openai)"
+    ],
+    "puritan": [
+      "Punch Staff | Cleveland Jennings"
+    ],
+    "queen-of-the-rodeo": [
+      "Imbibe"
+    ],
+    "queens-park-hotel-super-cocktail": [
+      "Anders Erickson",
+      "Steve The Bartender"
+    ],
+    "queens-park-swizzle": [
+      "TuxedoNo2",
+      "Epicurious | Andy Sewell"
+    ],
+    "quilty": [
+      "Punch Staff | Lizzie Munro",
+      "Reddit"
+    ],
+    "rabbit-szn": [
+      "Punch Staff | Stephen Recchia"
+    ],
+    "rabo-de-galo": [
+      "Punch Staff"
+    ],
+    "rainy-day-fund": [
+      "Imbibe Magazine | Courtney McKamey"
+    ],
+    "rainy-day-fund-2": [
+      "Imbibe Magazine | Courtney McKamey"
+    ],
+    "ramos-fizz": [
+      "Punch |  Lizzie Munro"
+    ],
+    "ranglum": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "rapscallion": [
+      "Punch Staff | Cory Smith"
+    ],
+    "rattlesnake": [
+      "Punch Staff"
+    ],
+    "reading-nook": [
+      "Imbibe Magazine | Morgan Eckroth"
+    ],
+    "real-charmers-daiquiri": [
+      "Punch Staff | Real Charmer"
+    ],
+    "red-hook": [
+      "TuxedoNo2"
+    ],
+    "red-morning-light": [
+      "Imbibe Magazine"
+    ],
+    "refajo": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "remember-the-alimony": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "remember-the-maine": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "reno": [
+      "AI (Gemini)"
+    ],
+    "revolver": [
+      "TuxedoNo2"
+    ],
+    "rib-tickler": [
+      "Steve the Bartender"
+    ],
+    "ric-pear-blanc": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "risorgimento-ditalia": [
+      "Punch Staff"
+    ],
+    "ritz-cocktail": [
+      "Imbibe Magazine"
+    ],
+    "rob-roy-no-3": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "rocinante": [
+      "Imbibe Magazine | Connor Stehr/@shake_and_stehr"
+    ],
+    "rocket-power": [
+      "State Line Distillery"
+    ],
+    "roman-holiday": [
+      "grouchy bartender"
+    ],
+    "rome-with-a-view": [
+      "Sips From Scripts",
+      "Grouchy Bartender",
+      "Punch Staff | Lizzie Munro"
+    ],
+    "room-key": [
+      "Gemini"
+    ],
+    "rubino-tequila-spritz": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "rudolphs-apple-sling": [
+      "AI (openai)"
+    ],
+    "rum-and-ramazzotti": [
+      "AI (Gemini)"
+    ],
+    "rum-old-fashioned": [
+      ""
+    ],
+    "russian-spring-punch": [
+      "Liquido Spirits"
+    ],
+    "rusty-nail": [
+      "Serious Eats"
+    ],
+    "rusty-ringo": [
+      "Punch Staff"
+    ],
+    "sage-gibson": [
+      "Imbibe Magazine | Nicholas Ruiz"
+    ],
+    "saisonniere": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "sakura-martini": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "saladito": [
+      "AI (openai)"
+    ],
+    "salmoncito": [
+      "Punch Staff | Alan Carranza"
+    ],
+    "san-luis-sour": [
+      "AI (Gemini)"
+    ],
+    "sana-sana": [
+      "Punch Staff | Danielle Adkins"
+    ],
+    "sang-amer": [
+      "Sang Amer tequila aperitif cocktail"
+    ],
+    "sangria": [
+      "A Couple Cooks"
+    ],
+    "saturn": [
+      "LiberAndCo | Subtle Tiki"
+    ],
+    "sauvignon-blanc-punch": [
+      "Liquor.com"
+    ],
+    "save-the-robots": [
+      "AI (openai)"
+    ],
+    "savoy-special-1": [
+      "LiberAndCo | Caer Maiko Ferguson"
+    ],
+    "sawyer": [
+      "Punch Staff | Ed Anderson"
+    ],
+    "sazerac": [
+      "The Spruce Eats",
+      "Steve The Bartender"
+    ],
+    "scofflaw": [
+      "Liquor.com"
+    ],
+    "scorched-earth": [
+      "TuxedoNo2"
+    ],
+    "scorched-earth-2": [
+      "AI (gemini)"
+    ],
+    "scorpion-bowl": [
+      "Total Mixology"
+    ],
+    "scorpion-reef": [
+      "Steve the Bartender"
+    ],
+    "scotch-and-coconut": [
+      "Imbibe Magazine"
+    ],
+    "scotch-dram": [
+      "AI (openai)"
+    ],
+    "scotch-sling": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "screaming-orgasm": [
+      "AI (openai)"
+    ],
+    "screwdriver": [
+      "Julia Zakrzewski"
+    ],
+    "sea-breeze": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "sea-legs": [
+      "Liber &amp;amp; Co."
+    ],
+    "second-line-season": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "second-serve": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "second-serve-2": [
+      "Punch Staff | Shannon Sturgis"
+    ],
+    "see-you-on-wednesday": [
+      "Liquor.com"
+    ],
+    "seelbach": [
+      "The Educated Barfly"
+    ],
+    "sentimental-gentleman": [
+      "Reddit"
+    ],
+    "seven-seas-swizzle": [
+      "Punch Staff"
+    ],
+    "sex-on-the-beach": [
+      "Copy Kat Recipes"
+    ],
+    "sex-work-is-real-work": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "shade-thrower": [
+      "Boulevardier Riff: Shade Thrower"
+    ],
+    "shady-grove": [
+      "punchdrink.com"
+    ],
+    "shaft": [
+      "AI (openai)"
+    ],
+    "shaken-hands": [
+      "Imbibe Magazine | Alexandro Loayza/@alexandroloayza"
+    ],
+    "shannon-tebays-paloma": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "shirley-temple": [
+      "Spruce"
+    ],
+    "shliva-sour": [
+      "Bar Assistant"
+    ],
+    "shoot-the-moon": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "sidecar": [
+      "A Couple Cooks"
+    ],
+    "siesta": [
+      "Punch"
+    ],
+    "silhouettes": [
+      "AI (gemini)"
+    ],
+    "sin-cyn": [
+      "Liquor.com"
+    ],
+    "singapore-sling": [
+      "The Spruce Eats"
+    ],
+    "single-village-fix": [
+      "Punch Staff | Nicola Parisi"
+    ],
+    "sitting-pretty": [
+      "Punch Staff | Eric Medsker"
+    ],
+    "skeleton-key": [
+      "Sonja Overhiser"
+    ],
+    "sleeping-tiger": [
+      "AI (openai)"
+    ],
+    "slow-comfortable-screw-against-the-wall": [
+      "AI (openai)"
+    ],
+    "smoke-follows-beauty": [
+      "Liquor.com"
+    ],
+    "smokeroni": [
+      "A Couple Cooks"
+    ],
+    "smoky-embrace": [
+      "AI (openai)"
+    ],
+    "smooth-kiss": [
+      "Botanica"
+    ],
+    "snake-bit-sprout": [
+      "Imbibe Magazine"
+    ],
+    "snake-eyes": [
+      "Punch Staff"
+    ],
+    "sno-cone": [
+      "Brian Tasch"
+    ],
+    "society-street": [
+      "Imbibe Magazine | Jonathan Cooper"
+    ],
+    "sour-strawberry-highball": [
+      "Imbibe Magazine"
+    ],
+    "south-slope": [
+      "Steve the Bartender"
+    ],
+    "southside": [
+      "Limoncello Kitchen"
+    ],
+    "spaceface-from-young-american": [
+      "Imbibe Magazine | Young American"
+    ],
+    "spaghetti-western": [
+      "Reddit"
+    ],
+    "spanish-monk": [
+      "Punch Staff | Seth Marquez"
+    ],
+    "spiced-cranberry-orange-punch": [
+      "Imbibe Magazine"
+    ],
+    "spicy-fifty": [
+      "MixolopediA"
+    ],
+    "spindrift": [
+      "Totalmixology"
+    ],
+    "split-decision": [
+      "LiberAndCo"
+    ],
+    "squeaky-wheel": [
+      "Imbibe Magazine | Eric Medsker"
+    ],
+    "st-john-frizells-irish-coffee": [
+      "Punch Staff"
+    ],
+    "st-regis-julep": [
+      "Imbibe Magazine"
+    ],
+    "star": [
+      "TuxedoNo2"
+    ],
+    "step-into-liquid": [
+      "Cocktail Slut"
+    ],
+    "stinger": [
+      "A Couple Cooks"
+    ],
+    "stones-throw": [
+      "Imbibe Magazine | Courtesy of Juniper and Ivy"
+    ],
+    "stork-club": [
+      "grouchy bartender"
+    ],
+    "strawberry-daiquiri": [
+      "Strawberry Daiquiri | Photo by John Valls"
+    ],
+    "strawberry-roan": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "strictly-business": [
+      "Imbibe Magazine | Shannon Partrick"
+    ],
+    "strukani-pelin": [
+      "Tasteatlas"
+    ],
+    "suffering-bastard": [
+      "Keg Works"
+    ],
+    "sunflower-cocktail-recipe": [
+      "Steve the Bartender"
+    ],
+    "surfer-on-acid": [
+      "Punch Staff | Madeline P. Gray"
+    ],
+    "suze-greenburg": [
+      "AI (openai)"
+    ],
+    "t-summer-night": [
+      "Cocktail Club"
+    ],
+    "tango-nuevo": [
+      "TuxedoNo2"
+    ],
+    "tea-time": [
+      "LiberAndCo"
+    ],
+    "telekinesis": [
+      "TuxedoNo2"
+    ],
+    "temperance-grapefruit-collins": [
+      "barpretending"
+    ],
+    "tequila-daisy": [
+      "Punch Staff | Nitya Jain"
+    ],
+    "tequila-matador": [
+      "Punch Staff"
+    ],
+    "tequila-old-fashioned": [
+      "Eric's Cocktail Guide"
+    ],
+    "tequila-spritz": [
+      "Imbibe Magazine | Yuliya Razudkevichus."
+    ],
+    "tequila-sunrise": [
+      "Homemade Hooplah"
+    ],
+    "terra-firma": [
+      "Punch Staff | Kelly Puleio"
+    ],
+    "teton-tanya": [
+      "Imbibe Magazine | Carly Diaz"
+    ],
+    "thad-voglers-el-presidente": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "the-bainbridge": [
+      "Reddit"
+    ],
+    "the-brave": [
+      "Imbibe Magazine | Kelly Puleio"
+    ],
+    "the-coffee-house": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "the-cutter": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "the-dead-rabbit": [
+      "Imbibe Magazine | Mistey Nguyen"
+    ],
+    "the-doctors-orders": [
+      "Imbibe Magazine | Andrew Cebulka"
+    ],
+    "the-end-of-the-road": [
+      "galumbi"
+    ],
+    "the-flatliner": [
+      "Imbibe Magazine"
+    ],
+    "the-greenpoint": [
+      "Punch Staff"
+    ],
+    "the-infante": [
+      "Punch Staff"
+    ],
+    "the-last-chateau": [
+      "preview.redd.it"
+    ],
+    "the-last-rainstorm": [
+      "Barfaith"
+    ],
+    "the-last-spritz": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "the-mahatma": [
+      "Punch Staff | Adam DeTour"
+    ],
+    "the-mean-fiddler": [
+      "grouchy bartender"
+    ],
+    "the-modern": [
+      "AI (gemini)"
+    ],
+    "the-mystical-one": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "the-nutty-oaxacan": [
+      "AI (gemini)"
+    ],
+    "the-old-man-and-the-sea": [
+      "Imbibe Magazine"
+    ],
+    "the-ole-bull": [
+      "Reddit"
+    ],
+    "the-outlander": [
+      "theeducatedbarfly"
+    ],
+    "the-perfect-bqe": [
+      "Punch Staff"
+    ],
+    "the-quill": [
+      "Imbibe Magazine"
+    ],
+    "the-right-hand": [
+      "AI (gemini)"
+    ],
+    "the-second-marriage": [
+      ""
+    ],
+    "the-st-germain-spritz": [
+      "Punch Staff"
+    ],
+    "the-tartan-cocktail": [
+      "grouchy bartender"
+    ],
+    "the-turnbuckle": [
+      "Punch |  Lizzie Munro"
+    ],
+    "the-vanderbilt": [
+      "AI (openai)"
+    ],
+    "the-wardays": [
+      "Grouchy Bartender"
+    ],
+    "the-west-8th": [
+      "Imbibe Magazine | Asia Coladner"
+    ],
+    "thief-of-hearts": [
+      "Imbibe Magazine | Aubrie LeGault"
+    ],
+    "three-dots-and-a-dash": [
+      "Punch Staff | Daniel Krieger"
+    ],
+    "three-of-a-kind": [
+      "Imbibe Magazine | John Valls"
+    ],
+    "three-scots-and-a-dash": [
+      "AI (openai)"
+    ],
+    "thunderbird": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "thyme-after-thyme": [
+      "Kirk Robert Chambers."
+    ],
+    "ti-punch": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "ti-punch-highball": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "tia-mia": [
+      "Liquor.com"
+    ],
+    "tigers-claw": [
+      "Punch Staff | Valerie Durham"
+    ],
+    "tiki-tiki-tom-tom": [
+      "AI (openai)"
+    ],
+    "tipperary": [
+      "MixolopediA"
+    ],
+    "tobacco-road": [
+      "AI (Gemini)"
+    ],
+    "toby-cecchinis-gin-tonic": [
+      "Punch Staff | PUNCH"
+    ],
+    "tom-macys-gimlet": [
+      "Punch Staff"
+    ],
+    "tommys-margarita": [
+      "Moody Mixologist"
+    ],
+    "tonic-rickey": [
+      "Liquor.com"
+    ],
+    "tonico-di-corte": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "toronto": [
+      "Sonja Overhiser"
+    ],
+    "trader-vics-sour": [
+      "Steve the Bartender"
+    ],
+    "tradewinds-negroni": [
+      "Serious eats"
+    ],
+    "trasatlantico-fizz": [
+      "Imbibe Magazine | Ashley Hearn for Leading DC"
+    ],
+    "treacle": [
+      "Grok"
+    ],
+    "trinidad-sour": [
+      "A Couple Cooks"
+    ],
+    "tropical-popsicle": [
+      "LiberAndCo | Connor Stehr"
+    ],
+    "tropical-storm": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "truly-scrumptious": [
+      "Imbibe Magazine | Anna Wick"
+    ],
+    "tucupi-martini": [
+      "Punch Staff | Ben Hon"
+    ],
+    "tunnel": [
+      "Punch Staff | Puxan Photo"
+    ],
+    "tunnel-vision": [
+      "Punch Staff | Dylan + Jeni"
+    ],
+    "turf-club": [
+      "Liquor.com"
+    ],
+    "tuxedo": [
+      "Punch"
+    ],
+    "tuxedo-no-3": [
+      "AI (openai)"
+    ],
+    "twelve-mile-limit": [
+      "Steve the Bartender"
+    ],
+    "ultima-palabra": [
+      "Simone De Luca"
+    ],
+    "umami-martini": [
+      "AI (gemini)"
+    ],
+    "ume-paloma": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "under-the-mistletoe": [
+      "Punch Staff | Victoria Quirk"
+    ],
+    "valkyrie": [
+      ""
+    ],
+    "velvet-tuxedo-no-2": [
+      "AI (openai)"
+    ],
+    "vento": [
+      "AI (gemini)"
+    ],
+    "verte-chaud": [
+      "TuxedoNo2"
+    ],
+    "vesper": [
+      "A Couple Cooks"
+    ],
+    "vieille-place": [
+      "Reddit"
+    ],
+    "vieux-carre": [
+      "Liquor.com / Tim Nusog"
+    ],
+    "vitamin-parade": [
+      "Liquor.com"
+    ],
+    "wah-wah": [
+      "AI (openai)"
+    ],
+    "ward-eight": [
+      "Imbibe",
+      "Reddit"
+    ],
+    "wardman-park": [
+      "AI (Gemini)"
+    ],
+    "washingtons-mule": [
+      "LiberAndCo | Juliet Beletic"
+    ],
+    "whiskey-apple-highball": [
+      "Educated Bar Fly"
+    ],
+    "whiskey-business": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "whiskey-peach-smash": [
+      "Punch Staff"
+    ],
+    "whiskey-smash": [
+      "Punch Staff | Nicole Franzen"
+    ],
+    "whiskey-sour": [
+      "VinePair"
+    ],
+    "whisky-highball": [
+      "Cocktail Club"
+    ],
+    "white-lady": [
+      "BBC Good Food"
+    ],
+    "white-mezcal-negroni": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "white-negroni": [
+      "A Couple Cooks"
+    ],
+    "white-negroni-corpse-revived": [
+      "Brian Tasch"
+    ],
+    "white-negroni-sbagliato": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "white-russian": [
+      "Brent Hofackereber"
+    ],
+    "white-russian-gus-sip-and-dip": [
+      "Imbibe Magazine | Lindsay Eberly"
+    ],
+    "whitechapel-gt": [
+      "Imbibe Magazine | Lara Ferroni"
+    ],
+    "widows-kiss": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "widows-laurel": [
+      "AI (openai)"
+    ],
+    "wildest-redhead": [
+      "Punch Staff | Michael Anthony"
+    ],
+    "willsour": [
+      ""
+    ],
+    "winter-lady": [
+      "AI (openai)"
+    ],
+    "winterized-negroni": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "wisconsin-old-fashioned": [
+      "A Couple Cooks"
+    ],
+    "wiz-fizz": [
+      "Punch Staff"
+    ],
+    "wray-and-ting": [
+      "AI (Gemini)"
+    ],
+    "yacht-rock": [
+      "Punch Staff | Lizzie Munro"
+    ],
+    "yellow": [
+      "Punch Staff | Puxan Photo"
+    ],
+    "yellow-bird": [
+      "Cooking to Entertain"
+    ],
+    "your-mothers-spritz": [
+      "Imbibe Magazine"
+    ],
+    "yuzu-negroni": [
+      "Imbibe Magazine | Victoria Chan/@victoriachanw"
+    ],
+    "zombie": [
+      "Punch Drink"
+    ],
+    "zombie-apocalypse": [
+      "LiberAndCo"
+    ],
+    "zombie-spritz": [
+      "Punch Staff"
+    ]
+  }
+}

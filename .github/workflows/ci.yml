@@ -41,6 +41,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check_release.py -v
+      - run: python3 scripts/check_photo_credits.py
+      - run: python3 scripts/test_check_subscriptions.py -v
+      - run: python3 -m unittest discover -s scripts -p 'test_run_macos_ci.py' -v
+      - run: python3 -m unittest discover -s scripts -p 'test_check_photo_credits.py' -v
 
   ios:
     name: iOS tests and downloadable simulator app
@@ -86,7 +90,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "22.19"
           cache: npm
           cache-dependency-path: workers/bar-assistant/package-lock.json
       - run: npm ci

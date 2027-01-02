@@ -1,1 +1,1 @@
-Find cocktails you can make with your inventory, scale recipes, and build a shopping list. PourSTL Pro adds costing, larger batches, and CSV prep sheets.
+Pour 1.0 brings 708 drink recipes, offline search and on-device voice search, haptic prep timers, a batch calculator, and custom recipes.

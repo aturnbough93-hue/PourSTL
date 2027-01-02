@@ -41,13 +41,14 @@ source review or a historical simulator run.
 - [ ] What can I make matches correctly (normalized ingredients)
 - [ ] Free scaling (1–24) + oz/ml conversion accurate
 - [ ] Verified Pro access unlocks batches up to 200, ingredient costing and CSV prep sheets; Free opens the upgrade sheet instead
-- [ ] With configured products in Apple’s sandbox, verify purchase, restore and expiration, and, if Billing Grace Period is on in App Store Connect, that Pro stays active until grace ends and then locks; Free tools remain usable
+- [ ] On the signed candidate, use separate sandbox accounts to buy monthly and yearly. Verify each localized offer, cancellation, unlock, relaunch, restore and expiration. If billing grace is enabled, check access through the end of grace. Keep free tools available throughout.
 - [ ] Timer haptics + Reduce Motion
+- [ ] Timer local alerts fire when the phone is locked, and the timer still works if notifications are declined
 - [ ] Shopping list add/delete/clear
 - [ ] Custom recipe save/edit
 - [ ] Deep links `pourstl://` (legacy `pour://` remains supported)
 - [ ] Settings persist (appearance, units)
-- [ ] Settings → Support links open the expected pages in the browser: [Get support](https://pourstl.com/support), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com)
+- [ ] Settings → Support links open the expected destinations: [Get support](https://pourstl.com/support), Email support (`mailto:aturnbough93-1djw53@mail.grokbot.com`), [Privacy policy](https://pourstl.com/privacy), and [PourSTL website](https://pourstl.com)
 
 ## Accessibility (required for App Store)
 - [ ] VoiceOver full navigation, meaningful labels on all controls
@@ -64,10 +65,16 @@ source review or a historical simulator run.
 - [ ] Archive + upload performed with the manual **TestFlight upload** workflow or `scripts/testflight_upload.sh`; record build number and commit
 - [ ] Build reaches App Store Connect `VALID` and is assigned to the intended internal group
 - [ ] Beta App Description + What to Test filled from `appstore/testflight/`
-- [ ] TestFlight beta feedback email set in App Store Connect (separate from the app’s **Get support** link)
+- [ ] TestFlight beta feedback email set in App Store Connect to `aturnbough93-1djw53@mail.grokbot.com` (the same official support mailbox as the website and app)
 - [ ] Internal testers are App Store Connect users and members of the selected internal group
 - [ ] External requires first build review
 - [ ] Screenshots match actual UI (no mockups) and are freshly captured from the candidate build
+
+## Before releasing paid subscriptions
+
+- [ ] Verify the Paid Apps Agreement, banking and tax status in App Store Connect.
+- [ ] Attach both subscriptions and their review screenshots to the first submission. Keep release manual.
+- [ ] After review, run the [live catalog check](appstore/subscriptions/README.md#check-the-live-catalog). Confirm US-only availability, no automatic expansion, $4.99 monthly and $39.99 yearly. Record the date and results alongside the sandbox evidence.
 
 ## Security / Privacy
 - [ ] No API keys or secrets in source

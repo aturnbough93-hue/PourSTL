@@ -16,7 +16,7 @@ PourSTL Web is live at https://pourstl.com/try. The iPhone beta needs a verified
 
 ### Days 1–2 · Owner and engineering (R1, R2)
 
-- [ ] Resolve the GitHub Actions billing lock observed in [Quality checks](https://github.com/aturnbough93-hue/PourSTL/actions/runs/52971771332). Rerun checks. Reserve a Mac and two physical iPhones for testing.
+- [ ] Run the Codemagic Mac workflows first: **PourSTL unit tests and unsigned simulator app**, then **PourSTL simulator UI QA and screenshots**, on Xcode 26.2. GitHub Actions is billing-locked and is not the Mac CI. Reserve two physical iPhones for device testing after the Codemagic runs pass.
 - [ ] Confirm Developer membership, signing team and App Store Connect record for `bar.pourstl.app`. Complete Paid Apps agreements, banking and tax. Record the decisions below before configuring products.
 - [ ] Match both product IDs in `appstore/subscriptions/README.md` to StoreKit. Configure monthly and yearly at the same service level in one PourSTL Pro group. Add localized names, benefits, approved prices and review screenshots for both. The Xcode fixture doesn't create products.
 

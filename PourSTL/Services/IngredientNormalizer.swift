@@ -47,6 +47,8 @@ enum InventoryCategory: String, CaseIterable, Codable {
 /// ingredient names. Canonical names power inventory matching, "What can I make"
 /// and search; display names are never replaced.
 enum IngredientNormalizer {
+    /// Process-wide memo so recipe matching does not re-fold the same names.
+    private static let canonicalCache = CanonicalNameCache()
 
     /// Lowercase, diacritic-folded, punctuation-collapsed form.
     static func normalize(_ raw: String) -> String {
@@ -62,14 +64,16 @@ enum IngredientNormalizer {
 
     /// Canonical ingredient name for a display name or alias.
     static func canonicalName(for raw: String) -> String {
-        let key = normalize(raw)
-        if let canonical = aliasMap[key] { return canonical }
-        // Handle leading modifiers ("fresh lime juice", "chilled water") as a fallback.
-        for modifier in ["fresh ", "chilled ", "dry ", "sweet ", "premium "] where key.hasPrefix(modifier) {
-            let trimmed = String(key.dropFirst(modifier.count))
-            if let canonical = aliasMap[trimmed] { return canonical }
+        canonicalCache.value(for: raw) {
+            let key = normalize(raw)
+            if let canonical = aliasMap[key] { return canonical }
+            // Handle leading modifiers ("fresh lime juice", "chilled water") as a fallback.
+            for modifier in ["fresh ", "chilled ", "dry ", "sweet ", "premium "] where key.hasPrefix(modifier) {
+                let trimmed = String(key.dropFirst(modifier.count))
+                if let canonical = aliasMap[trimmed] { return canonical }
+            }
+            return key
         }
-        return key
     }
 
     /// Ingredients a bar always has — excluded from "can make" computation.
@@ -147,10 +151,12 @@ enum IngredientNormalizer {
         "citrus vodka": "vodka", "vanilla vodka": "vodka", "citron vodka": "vodka",
         // Rum
         "white rum": "white rum", "light rum": "white rum", "rum": "white rum",
+        "silver rum": "white rum",
         "bacardi": "white rum", "havana club": "white rum", "flor de cana": "white rum",
         "dark rum": "dark rum", "black rum": "dark rum", "goslings": "dark rum",
         "myerss": "dark rum", "kraken": "dark rum",
         "aged rum": "aged rum", "anejo rum": "aged rum", "appleton": "aged rum",
+        "brown rum": "aged rum",
         "diplomatico": "aged rum", "plantation rum": "aged rum", "jamaican rum": "aged rum",
         "overproof rum": "overproof rum", "151 rum": "overproof rum", "wray and nephew": "overproof rum",
         "lemon hart 151": "overproof rum", "plantation oftd": "overproof rum",
@@ -159,6 +165,7 @@ enum IngredientNormalizer {
         "tequila": "tequila", "blanco tequila": "tequila", "silver tequila": "tequila",
         "tequila blanco": "tequila", "reposado tequila": "tequila", "reposado": "tequila",
         "anejo tequila": "tequila", "patron": "tequila", "patron silver": "tequila",
+        "tequila reposado": "tequila",
         "don julio": "tequila", "espolon": "tequila", "herradura": "tequila", "casamigos": "tequila",
         "mezcal": "mezcal", "del maguey": "mezcal", "del maguey vida": "mezcal", "vida mezcal": "mezcal",
         "joven mezcal": "mezcal",
@@ -167,6 +174,7 @@ enum IngredientNormalizer {
         "jim beam": "bourbon", "wild turkey": "bourbon", "bulleit": "bourbon", "bulleit bourbon": "bourbon",
         "woodford reserve": "bourbon", "evan williams": "bourbon", "four roses": "bourbon",
         "knob creek": "bourbon", "elijah craig": "bourbon",
+        "bourbon whiskey": "bourbon",
         "rye": "rye whiskey", "rye whiskey": "rye whiskey", "rittenhouse": "rye whiskey",
         "sazerac rye": "rye whiskey", "old overholt": "rye whiskey", "whistlepig": "rye whiskey",
         "bulleit rye": "rye whiskey", "dickel rye": "rye whiskey",
@@ -175,6 +183,7 @@ enum IngredientNormalizer {
         "scotch": "scotch", "scotch whisky": "scotch", "blended scotch": "scotch",
         "single malt": "scotch", "single malt scotch": "scotch", "johnnie walker": "scotch",
         "famous grouse": "scotch", "monkey shoulder": "scotch", "dewars": "scotch",
+        "scotch whiskey": "scotch", "blended scotch whisky": "scotch",
         "irish whiskey": "irish whiskey", "jameson": "irish whiskey", "bushmills": "irish whiskey",
         "redbreast": "irish whiskey", "proper twelve": "irish whiskey", "tullamore dew": "irish whiskey",
         // Brandy
@@ -199,12 +208,14 @@ enum IngredientNormalizer {
         "coffee liqueur": "coffee liqueur", "kahlua": "coffee liqueur", "tia maria": "coffee liqueur",
         "mr black": "coffee liqueur",
         "irish cream": "irish cream", "baileys": "irish cream",
+        "baileys irish cream": "irish cream",
         "amaretto": "amaretto", "disaronno": "amaretto",
         "green chartreuse": "green chartreuse", "chartreuse verte": "green chartreuse",
         "yellow chartreuse": "yellow chartreuse", "chartreuse jaune": "yellow chartreuse",
         "fernet": "fernet", "fernet branca": "fernet",
         "amaro nonino": "amaro nonino", "nonino": "amaro nonino",
         "amaro": "amaro", "averna": "amaro", "montenegro": "amaro", "ramazzotti": "amaro",
+        "amaro averna": "amaro", "amaro montenegro": "amaro", "amaro ramazzotti": "amaro",
         "aperol": "aperol", "campari": "campari", "cynar": "cynar",
         "benedictine": "benedictine", "dom benedictine": "benedictine",
         "drambuie": "drambuie", "frangelico": "frangelico", "hazelnut liqueur": "frangelico",
@@ -214,6 +225,7 @@ enum IngredientNormalizer {
         "green creme de menthe": "creme de menthe",
         "creme de cacao": "creme de cacao", "white creme de cacao": "creme de cacao",
         "dark creme de cacao": "creme de cacao",
+        "creme de cacao white": "creme de cacao", "creme de cacao dark": "creme de cacao",
         "creme de violette": "creme de violette", "violet liqueur": "creme de violette",
         "peach schnapps": "peach schnapps", "peach liqueur": "peach schnapps",
         "apricot brandy": "apricot brandy", "apricot liqueur": "apricot brandy",
@@ -221,12 +233,13 @@ enum IngredientNormalizer {
         "limoncello": "limoncello", "galliano": "galliano", "galliano l autentico": "galliano",
         "sambuca": "sambuca", "jagermeister": "jagermeister",
         "melon liqueur": "melon liqueur", "midori": "melon liqueur",
-        "pimms": "pimms", "pimms no 1": "pimms", "suze": "suze",
+        "pimms": "pimms", "pimms no 1": "pimms", "pimms 1": "pimms", "suze": "suze",
         "allspice dram": "allspice dram", "pimento dram": "allspice dram",
         "falernum": "falernum", "velvet falernum": "falernum",
 
         // Vermouth & wine
         "sweet vermouth": "sweet vermouth", "vermouth rosso": "sweet vermouth",
+        "rosso vermouth": "sweet vermouth",
         "vermouth rouge": "sweet vermouth", "red vermouth": "sweet vermouth",
         "carpano antica": "sweet vermouth", "dolin rouge": "sweet vermouth",
         "martini rosso": "sweet vermouth", "cocchi torino": "sweet vermouth",
@@ -235,11 +248,14 @@ enum IngredientNormalizer {
         "martini dry": "dry vermouth", "vermouth sec": "dry vermouth",
         "blanc vermouth": "blanc vermouth", "vermouth blanc": "blanc vermouth",
         "bianco vermouth": "blanc vermouth", "dolin blanc": "blanc vermouth",
+        "vermouth bianco": "blanc vermouth",
         "lillet blanc": "lillet blanc", "lillet": "lillet blanc", "kina lillet": "lillet blanc",
         "cocchi americano": "lillet blanc", "lillet rose": "lillet blanc",
+        "cocchi aperitivo americano": "lillet blanc",
         "champagne": "champagne", "prosecco": "champagne", "sparkling wine": "champagne",
         "cava": "champagne", "brut sparkling wine": "champagne",
         "sherry": "sherry", "fino sherry": "sherry", "oloroso": "sherry", "amontillado": "sherry",
+        "fino": "sherry", "manzanilla sherry": "sherry", "tawny port": "port",
         "manzanilla": "sherry", "port": "port", "ruby port": "port", "madeira": "madeira",
         "marsala": "marsala", "dubonnet": "dubonnet",
         "red wine": "red wine", "white wine": "white wine",
@@ -247,6 +263,7 @@ enum IngredientNormalizer {
         // Bitters
         "angostura bitters": "angostura bitters", "aromatic bitters": "angostura bitters",
         "angostura": "angostura bitters", "bitters": "angostura bitters", "ango": "angostura bitters",
+        "angostura aromatic bitters": "angostura bitters",
         "orange bitters": "orange bitters", "regans orange bitters": "orange bitters",
         "angostura orange": "orange bitters",
         "peychauds bitters": "peychauds bitters", "peychauds": "peychauds bitters",
@@ -254,13 +271,15 @@ enum IngredientNormalizer {
 
         // Syrups & sweeteners
         "simple syrup": "simple syrup", "sugar syrup": "simple syrup", "syrup": "simple syrup",
-        "gomme": "simple syrup", "gomme syrup": "simple syrup",
+        "gomme": "simple syrup", "gomme syrup": "simple syrup", "rich simple syrup": "simple syrup",
         "demerara syrup": "demerara syrup", "rich syrup": "demerara syrup",
         "rich demerara syrup": "demerara syrup",
         "honey syrup": "honey syrup", "honey": "honey syrup", "honey water": "honey syrup",
         "agave syrup": "agave syrup", "agave nectar": "agave syrup",
         "orgeat": "orgeat", "almond syrup": "orgeat",
+        "orgeat syrup": "orgeat",
         "grenadine": "grenadine", "pomegranate syrup": "grenadine",
+        "grenadine syrup": "grenadine",
         "raspberry syrup": "raspberry syrup", "ginger syrup": "ginger syrup",
         "vanilla syrup": "vanilla syrup", "lavender syrup": "lavender syrup",
         "lime cordial": "lime cordial", "roses lime": "lime cordial", "roses lime juice": "lime cordial",
@@ -283,6 +302,7 @@ enum IngredientNormalizer {
         "pineapple": "pineapple", "pineapple wedge": "pineapple", "pineapple leaf": "pineapple",
         "apple juice": "apple juice", "passion fruit puree": "passion fruit puree",
         "passionfruit syrup": "passion fruit puree",
+        "passionfruit puree": "passion fruit puree",
         "tomato juice": "tomato juice", "clamato": "tomato juice",
         "raspberry": "raspberry", "raspberries": "raspberry", "strawberry": "strawberry",
         "strawberries": "strawberry", "apple": "apple",
@@ -323,7 +343,27 @@ enum IngredientNormalizer {
         "white sugar": "sugar", "superfine sugar": "sugar", "powdered sugar": "sugar",
         "ice": "ice", "ice cubes": "ice", "crushed ice": "ice", "pebble ice": "ice",
         "water": "water", "hot water": "water", "boiling water": "water", "warm water": "water",
-        "worcestershire sauce": "worcestershire sauce", "tabasco": "worcestershire sauce",
-        "hot sauce": "worcestershire sauce", "pepper sauce": "worcestershire sauce",
+        "worcestershire sauce": "worcestershire sauce",
+        "hot sauce": "hot sauce", "tabasco": "hot sauce", "pepper sauce": "hot sauce",
     ]
+}
+
+/// Thread-safe memo for canonical ingredient names. Keys are the raw display strings.
+private final class CanonicalNameCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var values: [String: String] = [:]
+
+    func value(for raw: String, compute: () -> String) -> String {
+        lock.lock()
+        if let cached = values[raw] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let computed = compute()
+        lock.lock()
+        values[raw] = computed
+        lock.unlock()
+        return computed
+    }
 }

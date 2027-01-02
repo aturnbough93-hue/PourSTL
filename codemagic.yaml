@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://codemagic.io/codemagic-schema.json
+# Tests only. No schedules, signing groups or publishing.
+# Both workflows run on each push to the PourSTL 1.0 release branch, the
+# launch-candidate branch and the combined launch branch, and can be started by
+# hand on any branch.
+# scripts/run_macos_ci.py refuses other automatic runs and all scheduled runs.
+# Add [skip ci] to a commit message to save free Mac minutes.
+# Apple requires Xcode 26 or later for App Store builds. Xcode 26.2 is the newest
+# version here whose simulator can run the purchase tests. scripts/run_macos_ci.py
+# explains why.
+workflows:
+  pourstl-unit-tests:
+    name: PourSTL unit tests and unsigned simulator app
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: claude/bold-cori-w5gfc6
+          include: true
+          source: true
+        - pattern: cursor/pourstl-1.0-launch-candidate-4625
+          include: true
+          source: true
+        - pattern: claude/confident-albattani-apdkyt
+          include: true
+          source: true
+        - pattern: cursor/pourstl-1.0-verified-launch-a5f2
+          include: true
+          source: true
+      cancel_previous_builds: true
+    environment:
+      xcode: "26.2"
+    scripts:
+      - name: Run existing unit tests and preserve evidence
+        script: |
+          python3 scripts/run_macos_ci.py unit || {
+            code=$?
+            # The wrapper keeps test output in a file. Show its end, then the errors.
+            tail -n 200 .ci-artifacts/mac-testing/unit-*/console.log || true
+            grep -h 'error:' .ci-artifacts/mac-testing/unit-*/console.log | sort -u | tail -n 40 || true
+            python3 scripts/print_qa_failures.py .ci-artifacts/mac-testing/unit-*/console.log | tee .ci-artifacts/mac-testing/unit-failure-summary.txt || true
+            python3 scripts/publish_ci_failure.py .ci-artifacts/mac-testing/unit-failure-summary.txt || true
+            exit "$code"
+          }
+    artifacts:
+      - .ci-artifacts/mac-testing/unit-*
+      - .ci-artifacts/mac-testing/unit-failure-summary.txt
+
+  pourstl-simulator-qa:
+    name: PourSTL simulator UI QA and screenshots
+    instance_type: mac_mini_m2
+    max_build_duration: 50
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: claude/bold-cori-w5gfc6
+          include: true
+          source: true
+        - pattern: cursor/pourstl-1.0-launch-candidate-4625
+          include: true
+          source: true
+        - pattern: claude/confident-albattani-apdkyt
+          include: true
+          source: true
+        - pattern: cursor/pourstl-1.0-verified-launch-a5f2
+          include: true
+          source: true
+      cancel_previous_builds: true
+    environment:
+      xcode: "26.2"
+    scripts:
+      - name: Run existing simulator QA and preserve evidence
+        script: |
+          python3 scripts/run_macos_ci.py qa || {
+            code=$?
+            # The wrapper keeps test output in a file. Show its end, then the errors.
+            tail -n 200 .ci-artifacts/mac-testing/qa-*/console.log || true
+            grep -h 'error:' .ci-artifacts/mac-testing/qa-*/console.log | sort -u | tail -n 40 || true
+            python3 scripts/print_qa_failures.py .ci-artifacts/mac-testing/qa-*/console.log | tee .ci-artifacts/mac-testing/qa-failure-summary.txt || true
+            python3 scripts/publish_ci_failure.py .ci-artifacts/mac-testing/qa-failure-summary.txt || true
+            exit "$code"
+          }
+    artifacts:
+      - .ci-artifacts/mac-testing/qa-*
+      - .ci-artifacts/mac-testing/qa-failure-summary.txt

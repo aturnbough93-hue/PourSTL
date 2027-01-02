@@ -1,0 +1,89 @@
+# GitLab CI: the checks that run on Linux, plus the pourstl.com deploy.
+# iPhone builds, tests and TestFlight uploads run in Xcode Cloud.
+# See docs/GITLAB_MIGRATION.md. Until the GitHub repository is retired, keep the
+# test jobs in step with .github/workflows/ci.yml and release-checks.yml.
+
+stages: [test, deploy]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v/
+
+default:
+  image: node:24-bookworm
+  interruptible: true
+  timeout: 10 minutes
+
+website:
+  stage: test
+  script:
+    - python3 scripts/check_website.py
+    - node --check website/site.js
+    - node --check website/try.js
+    - node --check website/demo-core.js
+    - node scripts/test_demo.cjs
+    - python3 -m unittest discover -s scripts -p 'test_build_website.py' -v
+
+release-metadata:
+  stage: test
+  script:
+    - python3 scripts/check_release.py -v
+    - python3 scripts/test_check_subscriptions.py -v
+    - python3 -m unittest discover -s scripts -p 'test_run_macos_ci.py' -v
+
+bar-assistant-worker:
+  stage: test
+  cache:
+    key:
+      files: [workers/bar-assistant/package-lock.json]
+    paths: [.npm/]
+  script:
+    - cd workers/bar-assistant
+    - npm ci --cache "$CI_PROJECT_DIR/.npm" --prefer-offline
+    - npm run format:check
+    - npm run typecheck
+    - npm test
+
+# A v* tag must raise the build number above every earlier reachable v* tag.
+release-build-number:
+  stage: test
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - |
+      set --
+      head_tags=$(git tag --points-at HEAD)
+      for tag in $(git tag --merged HEAD --list 'v*'); do
+        if ! printf '%s\n' "$head_tags" | grep -qxF "$tag"; then
+          set -- "$@" --version-bumped-since "refs/tags/$tag"
+        fi
+      done
+      if [ "$#" -eq 0 ]; then
+        echo "No earlier reachable v* tag, so there is no build number to compare."
+        exit 0
+      fi
+      python3 scripts/check_release.py -v "$@"
+
+# Publishes to the existing Cloudflare Pages project, so the pourstl.com domain,
+# DNS and analytics binding stay as they are. The job is absent until both
+# CI/CD variables exist. Add them only after Cloudflare's GitHub auto-deploy is
+# off, or both hosts will publish the site.
+deploy-website:
+  stage: deploy
+  interruptible: false
+  resource_group: pourstl-website
+  environment:
+    name: production
+    url: https://pourstl.com
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID
+  variables:
+    SITE_URL: https://pourstl.com
+    WRANGLER_SEND_METRICS: "false"
+  script:
+    - python3 scripts/build_website.py
+    - npx --yes wrangler@4 pages deploy --branch main --commit-hash "$CI_COMMIT_SHA" --commit-message "$CI_COMMIT_TITLE"

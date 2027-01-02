@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Palette
 
@@ -245,5 +246,77 @@ struct PourPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(PourColor.accentFill.opacity(configuration.isPressed ? 0.85 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - Reviewed recipe photography
+enum RecipePhotography {
+    // BEGIN GENERATED APPROVED RECIPE PHOTOS
+    static let approvedNames: [String: String] = [
+        "100 Year Old Cigar": "RecipePhotography/recipe-100-year-old-cigar",
+        "8 Amaro Sazerac": "RecipePhotography/recipe-8-amaro-sazerac",
+        "A Serious Man": "RecipePhotography/recipe-a-serious-man",
+        "Airbag Cocktail": "RecipePhotography/recipe-airbag-cocktail",
+        "Alabama Slammer": "RecipePhotography/recipe-alabama-slammer",
+        "Alchemystique": "RecipePhotography/recipe-alchemystique",
+        "Apple Pop": "RecipePhotography/recipe-apple-pop",
+        "Augie March": "RecipePhotography/recipe-augie-march",
+        "Autumn Leaves": "RecipePhotography/recipe-autumn-leaves",
+        "Bellini": "RecipePhotography/recipe-bellini",
+    ]
+    // END GENERATED APPROVED RECIPE PHOTOS
+
+    static func assetName(recipeName: String, isCustom: Bool) -> String? {
+        guard !isCustom else { return nil }
+        return approvedNames[recipeName]
+    }
+}
+
+struct RecipePhotoArtwork: View {
+    let recipe: Recipe
+    var symbolSize: CGFloat
+    var symbolOpacity: Double
+
+    var body: some View {
+        if let asset = RecipePhotography.assetName(recipeName: recipe.name, isCustom: recipe.isCustom) {
+            RecipePhotoThumbnail(assetName: asset, symbolSize: symbolSize, symbolOpacity: symbolOpacity, glassType: recipe.glassType)
+        } else if let asset = DrinkArt.assetName(for: recipe) {
+            // Historical native drink art remains available when a recipe photo
+            // is absent. Cards still fall back to the glass icon if decoding fails.
+            DrinkArtwork(recipe: recipe, symbolSize: symbolSize, symbolOpacity: symbolOpacity)
+        } else {
+            Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
+                .font(.system(size: symbolSize, weight: .regular))
+                .foregroundStyle(PourColor.accent.opacity(symbolOpacity))
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct RecipePhotoThumbnail: View {
+    let assetName: String
+    var symbolSize: CGFloat
+    var symbolOpacity: Double
+    var glassType: String
+    @State private var thumbnail: UIImage?
+
+    var body: some View {
+        Group {
+            if let thumbnail {
+                Image(uiImage: thumbnail)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Image(systemName: GlassIcon.fillSymbol(for: glassType))
+                    .font(.system(size: symbolSize, weight: .regular))
+                    .foregroundStyle(PourColor.accent.opacity(symbolOpacity))
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+        .task(id: assetName) {
+            thumbnail = await DrinkArt.thumbnail(named: assetName)
+        }
     }
 }

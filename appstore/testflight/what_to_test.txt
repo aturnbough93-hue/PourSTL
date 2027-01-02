@@ -1,6 +1,9 @@
 Please focus on:
 • first-launch onboarding and the seeded recipe library;
 • browsing, searching, scaling, sharing, and timing recipes;
+• voice search from Home → More features, including the first permission request;
+• timer alerts while the phone is locked or another app is open;
+• drink photos on Home and in recipes;
 • manual inventory entry and camera barcode scanning;
 • shopping-list creation and clearing;
 • Settings appearance/unit persistence and support/privacy links;
