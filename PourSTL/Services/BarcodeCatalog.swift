@@ -395,7 +395,9 @@ enum BarcodeCatalog {
 
     static func displayName(matching parsed: ParsedBarcode) -> String? {
         for key in parsed.lookupKeys {
-            if let name = byGTIN[key] { return name }
+            if let name = byGTIN[key] {
+                return AppStoreScreenshotOrder.barcodeDisplayName(name)
+            }
         }
         return nil
     }

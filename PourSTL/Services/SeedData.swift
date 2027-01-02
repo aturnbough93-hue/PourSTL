@@ -36,7 +36,7 @@ enum SeedData {
 
         #if DEBUG
         if existing.isEmpty && ProcessInfo.processInfo.arguments.contains("-demoInventory") {
-            seedDemoInventory(in: context)
+            seedDemoInventory(in: context, arguments: ProcessInfo.processInfo.arguments)
         }
         #endif
 
@@ -49,23 +49,80 @@ enum SeedData {
     }
 
     #if DEBUG
+    /// Small starter bar used for demos and the existing QA screenshots.
+    static let demoInventory: [(String, InventoryCategory, Bool)] = [
+        ("London Dry Gin", .spirits, true),
+        ("Bourbon", .spirits, true),
+        ("Sweet Vermouth", .vermouthWine, true),
+        ("Dry Vermouth", .vermouthWine, true),
+        ("Campari", .liqueurs, true),
+        ("Angostura Bitters", .bitters, true),
+        ("Simple Syrup", .syrups, true),
+        ("Lime Juice", .juices, true),
+        ("Lemon Juice", .juices, true),
+        ("Soda Water", .mixers, true),
+        ("Mint", .produce, true),
+        ("Aperol", .liqueurs, false),
+    ]
+
+    /// Bar that makes every DrinkArt classic. Gin is stocked as "Gin" so the
+    /// barcode confirm sheet can show the generic name "London Dry Gin".
+    static let appStoreScreenshotInventory: [(String, InventoryCategory, Bool)] = [
+        ("Gin", .spirits, true),
+        ("Bourbon", .spirits, true),
+        ("Rye Whiskey", .spirits, true),
+        ("Irish Whiskey", .spirits, true),
+        ("Vodka", .spirits, true),
+        ("Citrus Vodka", .spirits, true),
+        ("Tequila", .spirits, true),
+        ("White Rum", .spirits, true),
+        ("Dark Rum", .spirits, true),
+        ("Cognac", .spirits, true),
+        ("Sweet Vermouth", .vermouthWine, true),
+        ("Dry Vermouth", .vermouthWine, true),
+        ("Lillet Blanc", .vermouthWine, true),
+        ("Champagne", .vermouthWine, true),
+        ("Prosecco", .vermouthWine, true),
+        ("Campari", .liqueurs, true),
+        ("Aperol", .liqueurs, true),
+        ("Orange Liqueur", .liqueurs, true),
+        ("Coffee Liqueur", .liqueurs, true),
+        ("Amaretto", .liqueurs, true),
+        ("Maraschino Liqueur", .liqueurs, true),
+        ("Green Chartreuse", .liqueurs, true),
+        ("Amaro Nonino", .liqueurs, true),
+        ("Absinthe", .liqueurs, true),
+        ("Angostura Bitters", .bitters, true),
+        ("Peychaud's Bitters", .bitters, true),
+        ("Simple Syrup", .syrups, true),
+        ("Demerara Syrup", .syrups, true),
+        ("Honey Syrup", .syrups, true),
+        ("Raspberry Syrup", .syrups, true),
+        ("Orgeat", .syrups, true),
+        ("Lime Juice", .juices, true),
+        ("Lemon Juice", .juices, true),
+        ("Cranberry Juice", .juices, true),
+        ("Grapefruit Juice", .juices, true),
+        ("Soda Water", .mixers, true),
+        ("Ginger Beer", .mixers, true),
+        ("Grapefruit Soda", .mixers, true),
+        ("Espresso", .mixers, true),
+        ("Hot Coffee", .mixers, true),
+        ("Mint Leaves", .produce, true),
+        ("Egg White", .dairy, true),
+        ("Sugar Cube", .other, true),
+    ]
+
+    static func demoInventoryRows(arguments: [String]) -> [(String, InventoryCategory, Bool)] {
+        if LaunchConfiguration.appStoreScreenshots(arguments: arguments) {
+            return appStoreScreenshotInventory
+        }
+        return demoInventory
+    }
+
     /// Small starter bar used for demos and screenshots (debug builds only).
-    private static func seedDemoInventory(in context: ModelContext) {
-        let demo: [(String, InventoryCategory, Bool)] = [
-            ("London Dry Gin", .spirits, true),
-            ("Bourbon", .spirits, true),
-            ("Sweet Vermouth", .vermouthWine, true),
-            ("Dry Vermouth", .vermouthWine, true),
-            ("Campari", .liqueurs, true),
-            ("Angostura Bitters", .bitters, true),
-            ("Simple Syrup", .syrups, true),
-            ("Lime Juice", .juices, true),
-            ("Lemon Juice", .juices, true),
-            ("Soda Water", .mixers, true),
-            ("Mint", .produce, true),
-            ("Aperol", .liqueurs, false),
-        ]
-        for (name, category, inStock) in demo {
+    private static func seedDemoInventory(in context: ModelContext, arguments: [String]) {
+        for (name, category, inStock) in demoInventoryRows(arguments: arguments) {
             context.insert(InventoryItem(name: name, category: category, isInStock: inStock))
         }
     }

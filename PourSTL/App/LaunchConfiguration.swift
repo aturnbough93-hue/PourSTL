@@ -4,7 +4,9 @@ import Foundation
 ///
 /// `-demoInventory` remains the seeding path in `SeedData`. `-uiTesting` does not
 /// add bottles. It skips onboarding and, when asked, feeds `BarcodeCameraPolicy`
-/// a simulated authorization. Neither flag changes a normal launch.
+/// a simulated authorization. `-appStoreScreenshots` is a DEBUG screenshot seam:
+/// it stocks the DrinkArt classics and ranks those drinks first. None of these
+/// flags change a normal launch, and a Release build ignores them.
 enum LaunchConfiguration {
     static func cameraStatus(in arguments: [String]) -> CameraAuthorizationState? {
         guard let raw = arguments.first(where: { $0.hasPrefix("-cameraStatus=") }) else { return nil }
@@ -44,6 +46,16 @@ enum LaunchConfiguration {
 
     static var isUITesting: Bool { debugFlag("-uiTesting") }
     static var testsWithPro: Bool { isUITesting && debugFlag("-uiTestingPro") }
+    /// Screenshot launches only. Release builds always return false.
+    static var appStoreScreenshots: Bool { debugFlag("-appStoreScreenshots") }
+
+    static func appStoreScreenshots(arguments: [String]) -> Bool {
+        #if DEBUG
+        return arguments.contains("-appStoreScreenshots")
+        #else
+        return false
+        #endif
+    }
 
     static var settingsDefaults: UserDefaults {
         #if DEBUG

@@ -400,7 +400,7 @@ private struct HomeMatchCache {
     var almostCount = 0
 
     static func make(key: HomeMatchSnapshotKey, recipes: [Recipe], inventory: [InventoryItem]) -> HomeMatchCache {
-        let ranked = RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory)
+        let ranked = AppStoreScreenshotOrder.matches(RecipeEngine.rankedMatches(recipes: recipes, inventory: inventory))
         return HomeMatchCache(
             key: key,
             ranked: ranked,
@@ -435,13 +435,14 @@ private struct HomeFilterCache {
             }.map { $0.recipe.persistentModelID })
             filtered = searched.filter { eligible.contains($0.persistentModelID) }
         }
+        let ordered = AppStoreScreenshotOrder.recipes(filtered)
         var counts: [String: Int] = [:]
         for recipe in recipes {
             for tag in recipe.tags { counts[tag, default: 0] += 1 }
         }
         return HomeFilterCache(
             key: key,
-            filteredRecipes: filtered,
+            filteredRecipes: ordered,
             filterTags: counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map(\.key).prefix(12).map { $0 }
         )
     }

@@ -634,6 +634,30 @@ final class QAPassTests: XCTestCase {
         alert.buttons["Add"].tap()
         XCTAssertTrue(app.staticTexts["Orange peel"].waitForExistence(timeout: 5))
         capture("06-shopping-list")
+
+        // App Store shots only. The assertions above still use the 17-drink demo
+        // bar and the Tanqueray confirm name.
+        app.terminate()
+        app.launchArguments = ["-uiTesting", "-demoInventory", "-appStoreScreenshots"]
+        launch()
+        XCTAssertTrue(app.buttons["Amaretto Sour, Rocks, can make"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["1934 Cosmo, Coupe, can make"].exists)
+        capture("01-home")
+
+        app.segmentedControls["Filter drinks by availability"].buttons["Can make"].tap()
+        XCTAssertTrue(app.buttons["Amaretto Sour, Rocks, can make"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["1934 Cosmo, Coupe, can make"].exists)
+        capture("02-what-can-i-make")
+
+        openMyBar()
+        openScanner()
+        _ = waitForScannerFallback()
+        enterBarcode("088110110307")
+        XCTAssertTrue(app.navigationBars["Confirm ingredient"].waitForExistence(timeout: 8))
+        XCTAssertEqual(app.textFields["Bottle name"].value as? String, "London Dry Gin")
+        dismissKeyboard()
+        capture("05-barcode-confirm")
+        app.buttons["Cancel"].tap()
     }
 
     /// At the largest accessibility size every picker option must stay its
