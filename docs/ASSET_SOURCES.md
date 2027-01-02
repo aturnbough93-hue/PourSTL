@@ -20,10 +20,16 @@ and iPhone bundle after the January 2027 credit review. It does not guess a lice
 | AI-credited recipe photos | `website/assets/recipes/*.webp` and `PourSTL/Assets.xcassets/RecipePhotography` | 10 | Kept. Upstream credit is `AI (openai)` or `AI (gemini)`. |
 | Third-party or uncredited recipe photos | same paths, removed | 0 shipped / 106 removed | Removed from the website and app bundle. Recipes fall back to glass icons or historical DrinkArt. |
 | Legacy homepage photos | `website/assets/{negroni,daiquiri,old-fashioned,boulevardier}.*` | 0 | Removed. Upstream credits were Kitchen Swagger/Reddit, A Couple Cooks, Epicurious, and Reddit. |
-| Historical native DrinkArt | `PourSTL/Assets.xcassets/DrinkArt` | 31 | Still bundled. `docs/RECIPE_PHOTOGRAPHY_LEGACY.json` marks rights as unverified. Not relicensed here. |
+| Native DrinkArt | `PourSTL/Assets.xcassets/DrinkArt` | 31 | Generated on November 18, 2026 with Grok Imagine (xAI). See DrinkArt below. No third-party photography. |
 | Site chrome | favicons, app icons, `og-image.jpg`, `hero-old-fashioned.*` | unchanged | Not part of the Bar Assistant recipe-photo set. No separate license file was found in-repo. |
 
 `scripts/check_photo_credits.py` fails if any shipped recipe photo lacks an allowed AI credit, or if a removed legacy homepage photo is still present.
+
+## DrinkArt
+
+The 31 images in `PourSTL/Assets.xcassets/DrinkArt` were generated on November 18, 2026 with Grok Imagine (xAI). Their raw originals carry signed C2PA content credentials (`digitalSourceType` `trainedAlgorithmicMedia`). The shipped PNGs were verified pixel-identical to those raw originals on January 2, 2027. These images are not third-party photography.
+
+`docs/RECIPE_PHOTOGRAPHY_LEGACY.json` still inventories the same 31 files by path and checksum. That inventory predates this provenance note.
 
 ## Kept recipe photos
 
@@ -155,4 +161,4 @@ and iPhone bundle after the January 2027 credit review. It does not guess a lice
 
 - Shipped files were matched to upstream credits by recipe slug. Byte hashes of the shipped WebP/JPEG derivatives did not match the upstream WebP files; the credit decision uses the upstream `images[].copyright` value for that slug, as approved for this launch review.
 - House recipes with no Bar Assistant slug were treated as uncredited and removed.
-- Andrew approved removing the third-party and uncredited photographs. Historical DrinkArt remains until a separate rights review.
+- Andrew approved removing the third-party and uncredited photographs. DrinkArt provenance is recorded in the DrinkArt section above.
