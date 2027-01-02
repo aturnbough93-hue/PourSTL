@@ -436,6 +436,7 @@ struct RecipeDetailView: View {
     @Environment(ProEntitlementStore.self) private var entitlement
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
     @Query private var inventory: [InventoryItem]
 
     @State private var servings: Int = 1
@@ -450,6 +451,7 @@ struct RecipeDetailView: View {
     @State private var shoppingConfirmationTask: Task<Void, Never>?
     @State private var showSaveError = false
     @State private var saveErrorTitle = "Changes weren’t saved"
+    @State private var recipeDeleted = false
 
     private var effectiveUnit: UnitPreference { unitOverride ?? settings.unit }
     private var match: RecipeMatch { RecipeEngine.match(recipe, inventory: inventory) }
@@ -466,6 +468,34 @@ struct RecipeDetailView: View {
     }
 
     var body: some View {
+        Group {
+            if recipeDeleted {
+                PourColor.background
+                    .ignoresSafeArea()
+                    .onAppear {
+                        if !showEdit { dismiss() }
+                    }
+            } else {
+                recipeContent
+            }
+        }
+        .sheet(isPresented: $showEdit, onDismiss: {
+            if recipeDeleted { dismiss() }
+        }) {
+            if recipeDeleted {
+                PourColor.background
+            } else {
+                RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom) {
+                    recipeDeleted = true
+                }
+            }
+        }
+        .onChange(of: showEdit) { _, isPresented in
+            if !isPresented && recipeDeleted { dismiss() }
+        }
+    }
+
+    private var recipeContent: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -507,9 +537,6 @@ struct RecipeDetailView: View {
             }
         }
         .sheet(isPresented: $showTimer) { TimerSheet(recipeName: recipe.name) }
-        .sheet(isPresented: $showEdit) {
-            RecipeEditorView(recipe: recipe, makingVariation: !recipe.isCustom)
-        }
         .sheet(isPresented: $showServiceTools) {
             RecipeServiceTools(recipe: recipe, servings: $servings, unit: effectiveUnit, opensMenuPricing: openMenuPricing)
         }
@@ -537,17 +564,15 @@ struct RecipeDetailView: View {
             RoundedRectangle(cornerRadius: 20)
                 .fill(PourColor.surface)
                 .overlay {
-                    Image(systemName: GlassIcon.fillSymbol(for: recipe.glassType))
-                        .font(.system(size: 96, weight: .regular))
-                        .foregroundStyle(PourColor.accent.opacity(0.25))
-                        .accessibilityHidden(true)
+                    DrinkArtwork(recipe: recipe, symbolSize: 96, symbolOpacity: 0.25)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
                 .overlay(RoundedRectangle(cornerRadius: 20).stroke(PourColor.border))
-                .frame(minHeight: 180)
+                .frame(minHeight: recipe.isCustom ? 180 : 240)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(recipe.name)
@@ -817,7 +842,7 @@ struct RecipeDetailView: View {
             }
             try modelContext.save()
             Haptics.success()
-            withAnimation { addedToList = true }
+            withAnimation(reduceMotion ? nil : .default) { addedToList = true }
             shoppingConfirmationTask?.cancel()
             shoppingConfirmationTask = Task { @MainActor in
                 do {

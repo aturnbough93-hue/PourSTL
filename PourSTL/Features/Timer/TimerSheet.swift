@@ -2,15 +2,19 @@ import SwiftUI
 
 /// Cocktail timer with a large circular progress ring and calibrated haptics
 /// at the 10s, 5s and completion milestones. Respects Reduce Motion.
+/// A local notification covers lock and background if the bartender allows alerts.
 struct TimerSheet: View {
     var recipeName: String? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var selectedSeconds: TimeInterval = 30
     @State private var endsAt: Date? = nil
     @State private var lastWholeSecond: Int? = nil
     @State private var didComplete = false
+    @State private var alerts = TimerAlertController()
 
     private let presets: [TimeInterval] = [15, 30, 45, 60, 90, 120]
 
@@ -18,23 +22,48 @@ struct TimerSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 28) {
-                presetChips
-                ring
-                controls
-                Spacer()
+            ScrollView {
+                VStack(spacing: 28) {
+                    presetChips
+                    ring
+                    controls
+                    if alerts.showsDeniedCaption {
+                        Text(TimerAlertCopy.deniedCaption)
+                            .font(.footnote)
+                            .foregroundStyle(PourColor.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .accessibilityLabel(TimerAlertCopy.deniedCaption)
+                    }
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
             }
-            .padding()
             .background(PourColor.background)
             .navigationTitle(recipeName ?? "Timer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    Button("Done") { dismissTimer() }
                         .accessibilityLabel("Done")
                         .accessibilityAddTraits(.isButton)
                 }
             }
+        }
+        .onAppear { updateLiveFeedback() }
+        .onChange(of: scenePhase) { _, phase in
+            updateLiveFeedback()
+            if phase == .active {
+                completeIfNeeded(at: Date())
+                Task { await refreshAlertsAfterBecomingActive() }
+            }
+        }
+        .onChange(of: isRunning) { _, _ in
+            updateLiveFeedback()
+        }
+        .onDisappear {
+            endsAt = nil
+            TimerAlertSession.shared.liveTimerProvidesFeedback = false
+            cancelAlert(clearDelivered: true)
         }
     }
 
@@ -65,48 +94,65 @@ struct TimerSheet: View {
         .frame(minHeight: 40)
     }
 
+    private var ringSide: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 220 : 260
+    }
+
     private var ring: some View {
-        TimelineView(.periodic(from: .now, by: 0.05)) { context in
-            let remaining = remaining(at: context.date)
-            let progress = didComplete ? 0 : (isRunning ? remaining / selectedSeconds : 1)
-            ZStack {
-                Circle()
-                    .stroke(PourColor.surface, lineWidth: 14)
-                Circle()
-                    .trim(from: 0, to: max(0, min(1, progress)))
-                    .stroke(
-                        PourColor.accent,
-                        style: StrokeStyle(lineWidth: 14, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : .linear(duration: 0.05), value: progress)
-                VStack(spacing: 4) {
-                    Text(formatRemaining(remaining))
-                        .font(.system(size: 52, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(PourColor.textPrimary)
-                        .accessibilityAddTraits(.updatesFrequently)
-                    Text(didComplete ? "Complete" : (isRunning ? "remaining" : "ready"))
-                        .font(.subheadline)
-                        .foregroundStyle(PourColor.textTertiary)
+        Group {
+            if isRunning {
+                TimelineView(.periodic(from: .now, by: 0.05)) { context in
+                    ringContent(at: context.date)
                 }
+            } else {
+                ringContent(at: .now)
             }
-            .onChange(of: Int(remaining.rounded(.up))) { _, whole in
-                fireHaptics(at: whole)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(didComplete ? "Timer complete" : "Timer, \(formatRemaining(remaining)) remaining")
         }
-        .frame(width: 260, height: 260)
+        .frame(maxWidth: ringSide)
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .padding(.top, 8)
+    }
+
+    private func ringContent(at date: Date) -> some View {
+        let remaining = remaining(at: date)
+        let progress = didComplete ? 0 : (isRunning ? remaining / selectedSeconds : 1)
+        return ZStack {
+            Circle()
+                .stroke(PourColor.surface, lineWidth: 14)
+            Circle()
+                .trim(from: 0, to: max(0, min(1, progress)))
+                .stroke(
+                    PourColor.accent,
+                    style: StrokeStyle(lineWidth: 14, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .linear(duration: 0.05), value: progress)
+            VStack(spacing: 4) {
+                Text(formatRemaining(remaining))
+                    .font(.largeTitle.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(PourColor.textPrimary)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                Text(didComplete ? "Complete" : (isRunning ? "remaining" : "ready"))
+                    .font(.subheadline)
+                    .foregroundStyle(PourColor.textTertiary)
+            }
+            .padding(.horizontal, 24)
+        }
+        .onChange(of: Int(remaining.rounded(.up))) { _, whole in
+            fireHaptics(at: whole)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(didComplete ? "Timer complete" : "Timer, \(formatRemaining(remaining)) remaining")
+        .accessibilityAddTraits(isRunning ? .updatesFrequently : [])
     }
 
     private var controls: some View {
         HStack(spacing: 16) {
             if isRunning {
                 Button {
-                    endsAt = nil
-                    lastWholeSecond = nil
-                    Haptics.warning()
+                    stopTimer()
                 } label: {
                     Text("Stop")
                         .font(.body.weight(.semibold))
@@ -118,10 +164,7 @@ struct TimerSheet: View {
                 .accessibilityAddTraits(.isButton)
             } else {
                 Button {
-                    endsAt = Date().addingTimeInterval(selectedSeconds)
-                    lastWholeSecond = Int(selectedSeconds)
-                    didComplete = false
-                    Haptics.mediumTap()
+                    startTimer()
                 } label: {
                     Text("Start")
                         .font(.body.weight(.semibold))
@@ -151,12 +194,77 @@ struct TimerSheet: View {
         } else if wholeSeconds <= 5 && wholeSeconds > 0 {
             Haptics.lightTick()
         } else if wholeSeconds <= 0 {
-            if !didComplete {
-                didComplete = true
-                Haptics.success()
-            }
-            endsAt = nil
+            finishTimer(playHaptic: true)
         }
+    }
+
+    private func startTimer() {
+        let ends = Date().addingTimeInterval(selectedSeconds)
+        endsAt = ends
+        lastWholeSecond = Int(selectedSeconds)
+        didComplete = false
+        Haptics.mediumTap()
+        updateLiveFeedback()
+        Task {
+            await alerts.prepareForStart()
+            guard endsAt == ends else { return }
+            await alerts.arm(endsAt: ends, recipeName: recipeName)
+        }
+    }
+
+    private func stopTimer() {
+        endsAt = nil
+        lastWholeSecond = nil
+        updateLiveFeedback()
+        cancelAlert(clearDelivered: true)
+        Haptics.warning()
+    }
+
+    private func completeIfNeeded(at date: Date) {
+        guard isRunning, remaining(at: date) <= 0 else { return }
+        finishTimer(playHaptic: true)
+    }
+
+    private func finishTimer(playHaptic: Bool) {
+        guard !didComplete else {
+            endsAt = nil
+            return
+        }
+        didComplete = true
+        if playHaptic {
+            Haptics.success()
+        }
+        endsAt = nil
+        // Keep live feedback until the pending alert is removed so a late willPresent
+        // cannot banner a completion the timer sheet already signaled.
+        Task {
+            await alerts.cancel(clearDelivered: scenePhase == .active)
+            updateLiveFeedback()
+        }
+    }
+
+    private func dismissTimer() {
+        endsAt = nil
+        cancelAlert(clearDelivered: true)
+        dismiss()
+    }
+
+    private func cancelAlert(clearDelivered: Bool) {
+        Task { await alerts.cancel(clearDelivered: clearDelivered) }
+    }
+
+    private func refreshAlertsAfterBecomingActive() async {
+        let runningEndsAt = endsAt
+        await alerts.refreshAfterSettingsChange(runningEndsAt: runningEndsAt, recipeName: recipeName)
+        guard endsAt == runningEndsAt else { return }
+    }
+
+    private func updateLiveFeedback() {
+        TimerAlertSession.shared.liveTimerProvidesFeedback = TimerAlertPolicy.timerIsLive(
+            isRunning: isRunning,
+            didComplete: didComplete,
+            sceneIsActive: scenePhase == .active
+        )
     }
 
     private func formatPreset(_ seconds: TimeInterval) -> String {

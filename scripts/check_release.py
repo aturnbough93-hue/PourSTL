@@ -189,6 +189,8 @@ class ReleaseChecks(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn(f'URL(string: "https://pourstl.com/{page}")', settings)
                 self.assertTrue((ROOT / "website" / f"{page}.html").is_file())
+        self.assertIn('static let supportEmail = "aturnbough93-1djw53@mail.grokbot.com"', settings)
+        self.assertIn('static let supportMailto = URL(string: "mailto:\\(supportEmail)")!', settings)
 
     def test_app_store_metadata_draft(self):
         metadata = ROOT / "appstore/metadata/en-US"
@@ -205,6 +207,7 @@ class ReleaseChecks(unittest.TestCase):
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), limit, f"{filename} exceeds App Store length limit")
         self.assertEqual((metadata / "support_url.txt").read_text().strip(), "https://pourstl.com/support")
+        self.assertEqual((metadata / "support_email.txt").read_text().strip(), "aturnbough93-1djw53@mail.grokbot.com")
         self.assertEqual((metadata / "privacy_url.txt").read_text().strip(), "https://pourstl.com/privacy")
         self.assertEqual((metadata / "marketing_url.txt").read_text().strip(), "https://pourstl.com/")
         for filename in ("beta_description.txt", "what_to_test.txt"):
@@ -212,6 +215,18 @@ class ReleaseChecks(unittest.TestCase):
                 text = (ROOT / "appstore/testflight" / filename).read_text().strip()
                 self.assertTrue(text, f"{filename} is empty")
                 self.assertLessEqual(len(text), 4000)
+
+    def test_subscription_drafts_fit_app_store_limits(self):
+        # Limits: developer.apple.com/help/app-store-connect/reference/
+        # in-app-purchases-and-subscriptions/in-app-purchase-information
+        text = (ROOT / "appstore/subscriptions/README.md").read_text()
+        rows = re.findall(r"^\| `(bar\.pourstl\.app\.pro\.\w+)` \|.*\| `([^`]+)` \| `([^`]+)` \|$", text, re.M)
+        swift = (ROOT / "PourSTL/Services/ProProductID.swift").read_text()
+        self.assertEqual(sorted(row[0] for row in rows), sorted(set(re.findall(r"bar\.pourstl\.app\.pro\.\w+", swift))))
+        for product, name, description in rows:
+            with self.subTest(product=product):
+                self.assertTrue(2 <= len(name) <= 30, f"Display name is {len(name)} characters, limit 30")
+                self.assertLessEqual(len(description), 45, f"Description is {len(description)} characters, limit 45")
 
     def test_testflight_upload_automation(self):
         workflow = (ROOT / ".github/workflows/testflight.yml").read_text()
